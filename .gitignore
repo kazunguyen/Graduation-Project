@@ -217,4 +217,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-Joern/
+Joern
+train_sbt_cache.pkl
