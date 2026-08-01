@@ -81,21 +81,21 @@ def main():
         for demo in demos:
             demo_code = demo.get('code', '')[:3000]
             demo_label = demo.get('label', '')
-            demo_text += f"
+            demo_text += f"""
 {templates[4]}
 {demo_code}
 This example is {demo_label}.
-"
+"""
 
         # Fallback: backward-compatible single example
         if not demo_text:
             inputex = row.get('example', '')[:4000]
             example_label = row.get('example_label', '')
-            demo_text = f"
+            demo_text = f"""
 {templates[4]}
 {inputex}
 This example is {example_label}.
-"
+"""
 
         # === Prompt: code + task + graph + demonstrations ===
         prompt = (
