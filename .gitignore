@@ -221,3 +221,4 @@ Joern
 train_sbt_cache.pkl
 bm25_cache.pkl
 qdrant_db/
+step4_sbt.pkl
