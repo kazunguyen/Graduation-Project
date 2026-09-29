@@ -219,7 +219,12 @@ def encode_missing_bge(codes: list[str], batch_size: int) -> np.ndarray:
         raise RuntimeError("Missing FlagEmbedding. Install Step 03 requirements first.") from error
     if not codes:
         return np.empty((0, MODEL_DIMENSION), dtype=np.float32)
-    model = FlagModel(MODEL_NAME, query_instruction_for_retrieval="", use_fp16=False)
+    try:
+        import torch
+        use_fp16 = torch.cuda.is_available()
+    except ImportError:
+        use_fp16 = False
+    model = FlagModel(MODEL_NAME, query_instruction_for_retrieval="", use_fp16=use_fp16)
     encoded: list[np.ndarray] = []
     for start in range(0, len(codes), batch_size):
         batch = [code[:4000] for code in codes[start : start + batch_size]]

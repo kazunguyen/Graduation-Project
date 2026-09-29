@@ -1,0 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.4.1+cu124
+-r ../step_03_prefilter_features/requirements.txt
+google-cloud-storage>=2.18

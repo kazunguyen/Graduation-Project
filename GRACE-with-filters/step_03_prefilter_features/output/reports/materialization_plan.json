@@ -11,9 +11,9 @@
   },
   "dataset": "devign",
   "dependencies": {
-    "FlagEmbedding": false,
-    "tree_sitter": false,
-    "tree_sitter_c": false
+    "FlagEmbedding": true,
+    "tree_sitter": true,
+    "tree_sitter_c": true
   },
   "hash_reverification": false,
   "inputs_sha256": {
