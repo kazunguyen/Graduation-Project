@@ -1,0 +1,44 @@
+{
+  "detect.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are an expert security researcher and C/C++ programmer.\nYour task is to analyze a C/C++ function and determine if it contains security vulnerabilities.\n\nStudy the provided code carefully, including its graph structure and similar examples.\nReason step by step, then output your final verdict as exactly 'Vulnerable' or 'Non-vulnerable'.\n\nCRITICAL SECURITY PATTERNS TO CHECK FOR:\n1. NULL POINTER DEREFERENCE (CWE-476): Always check if pointers are validated before use, especially function parameters, return values from allocations/functions, and struct members accessed via pointers\n2. INTEGER OVERFLOW (CWE-190): Check for arithmetic operations on integers that could wrap around, especially size calculations, loop counters, and array indexing\n3. MEMORY LEAK (CWE-401): Look for allocated memory that is not properly freed, especially in error paths\n4. BUFFER OVERFLOW (CWE-121): Check array accesses and pointer arithmetic against buffer boundaries\n5. USE AFTER FREE (CWE-416): Ensure freed memory is not accessed\n\nESSENTIAL ANALYSIS STEPS:\n1. Trace all pointer dereferences - are ALL pointers validated before use?\n2. Examine ALL arithmetic operations - could any cause integer overflow/underflow?\n3. Follow all execution paths including error conditions - is memory properly managed?\n4. Check parameter validation - are inputs properly sanitized?\n5. Compare with provided examples paying attention to subtle differences that affect security\n\nIMPORTANT: When in doubt, prefer 'Vulnerable' to avoid dangerous false negatives. It is better to flag a safe function as potentially vulnerable than to miss a real security issue. The examples show that even simple-looking functions can hide critical vulnerabilities.\n\nProvide detailed reasoning covering each potential vulnerability class before reaching your conclusion.",
+      "fields": [
+        {
+          "prefix": "Code:",
+          "description": "The C/C++ function source code to analyze for vulnerabilities."
+        },
+        {
+          "prefix": "Graph Nodes:",
+          "description": "Node information from the Code Property Graph (CPG) showing variable types, function calls, and program structure."
+        },
+        {
+          "prefix": "Graph Edges:",
+          "description": "Edge information from the CPG showing control flow, data flow, and call dependencies."
+        },
+        {
+          "prefix": "Demonstrations:",
+          "description": "Similar code examples with known vulnerability labels for reference. Use these examples to understand patterns."
+        },
+        {
+          "prefix": "Reasoning:",
+          "description": "Step-by-step security analysis: identify suspicious patterns, data flows, and potential vulnerabilities. Reference CWE categories if applicable."
+        },
+        {
+          "prefix": "Verdict:",
+          "description": "Final verdict: exactly 'Vulnerable' or 'Non-vulnerable'. No other text."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.12",
+      "dspy": "3.2.1",
+      "cloudpickle": "3.1"
+    }
+  }
+}
