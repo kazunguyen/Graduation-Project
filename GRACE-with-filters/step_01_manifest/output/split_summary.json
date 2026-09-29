@@ -1,0 +1,37 @@
+{
+  "conflicting_label_groups": 81,
+  "dataset": "devign",
+  "excluded_conflicting_records": 162,
+  "inner_folds": 9,
+  "input": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\GRACE-with-filters\\step_01_manifest\\input\\devign\\function.json",
+  "input_records": 27318,
+  "input_sha256": "0a3b2d561dc6280e53795886ede727d0045c016d083905ba3e9ce384a7eab246",
+  "outer_folds": 10,
+  "seed": 42,
+  "splits": {
+    "test": {
+      "groups": 2715,
+      "label_0": 1479,
+      "label_1": 1236,
+      "record_ratio": 0.09997791,
+      "records": 2715
+    },
+    "train": {
+      "groups": 21723,
+      "label_0": 11860,
+      "label_1": 9866,
+      "record_ratio": 0.80004419,
+      "records": 21726
+    },
+    "validation": {
+      "groups": 2715,
+      "label_0": 1438,
+      "label_1": 1277,
+      "record_ratio": 0.09997791,
+      "records": 2715
+    }
+  },
+  "test_fold": 0,
+  "unique_code_groups": 27234,
+  "validation_fold": 0
+}
