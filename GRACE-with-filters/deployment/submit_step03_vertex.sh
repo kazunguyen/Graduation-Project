@@ -29,7 +29,7 @@ COMMAND=(
   --region="$GCP_REGION"
   --display-name="grace-filter-step03-$RUN_ID"
   --worker-pool-spec="replica-count=1,machine-type=$MACHINE_TYPE,accelerator-type=$ACCELERATOR_TYPE,accelerator-count=$ACCELERATOR_COUNT,container-image-uri=$ARTIFACT_IMAGE_URI"
-  --args="--input-uri=$INPUT_URI,--output-uri=$OUTPUT_URI,--batch-size=32"
+  --args="step03,--input-uri=$INPUT_URI,--output-uri=$OUTPUT_URI,--batch-size=32"
   --format="value(name)"
 )
 if [[ -n "${VERTEX_SERVICE_ACCOUNT:-}" ]]; then

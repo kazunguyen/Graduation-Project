@@ -2,3 +2,7 @@ v1_train_sbt.pkl
 .env.gcloud
 __pycache__/
 *.pyc
+step_04_prefilter_training/input/
+step_04_prefilter_training/output/
+step_05_threshold_policy/input/
+step_05_threshold_policy/output/

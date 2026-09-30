@@ -66,6 +66,14 @@ otherwise                           -> verifier or review
 
 All thresholds are chosen on validation data and frozen before test evaluation. Start with no direct high-risk prefilter branch; enable it only after its false-positive cost is measured.
 
+## Implemented steps
+
+1. Step 01 creates the duplicate-safe split manifest.
+2. Step 02 audits/reuses historical feature caches.
+3. Step 03 materializes canonical BGE and SimSBT features.
+4. Step 04 trains, calibrates, and freezes the conservative pre-filter routing threshold. See `step_04_prefilter_training/README.md`.
+5. Step 05 performs the validation-only threshold sweep and freezes one routing policy before GRACE is invoked. See `step_05_threshold_policy/README.md`.
+
 ## Imported artifacts
 
 Only caches and outputs that are useful for reproducibility or feature extraction are copied here. The source V1/V2 folders remain the provenance of record; copied files preserve their origin in their filenames.

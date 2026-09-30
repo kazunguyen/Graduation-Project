@@ -12,4 +12,8 @@ step_01_manifest/
 step_02_feature_store/
 step_03_prefilter_features/input/
 step_03_prefilter_features/output/
+step_04_prefilter_training/input/
+step_04_prefilter_training/output/
+step_05_threshold_policy/input/
+step_05_threshold_policy/output/
 v1_train_sbt.pkl
