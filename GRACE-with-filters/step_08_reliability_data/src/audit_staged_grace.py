@@ -22,6 +22,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stage07-dir", type=Path, required=True)
     parser.add_argument("--contract-dir", type=Path, required=True)
     parser.add_argument("--posthoc-contract-dir", type=Path, help="Optional output directory from create_posthoc_staged_contract.py.")
+    parser.add_argument("--staged-execution-contract", type=Path, help="Pre-run contract from Stage 07 freeze_execution_contract.py.")
+    parser.add_argument("--execution-traces", type=Path, help="Stage 07 trace JSONL written by write_execution_traces.py.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--overwrite", action="store_true", help="Replace only this audit report atomically.")
     return parser.parse_args()
@@ -175,6 +177,27 @@ def main() -> int:
                         contract_grace_version=contract.get("grace", {}).get("grace_version")))
 
     posthoc_attested = False
+    fresh_provenance_verified = False
+    if bool(args.staged_execution_contract) != bool(args.execution_traces):
+        raise ValueError("Pass --staged-execution-contract and --execution-traces together.")
+    if args.staged_execution_contract:
+        fresh_contract_path = args.staged_execution_contract.resolve()
+        trace_path = args.execution_traces.resolve()
+        if not fresh_contract_path.is_file() or not trace_path.is_file():
+            raise FileNotFoundError("Staged execution contract or trace file is missing.")
+        fresh_contract = json.loads(fresh_contract_path.read_text(encoding="utf-8"))
+        fresh_hash = sha256(fresh_contract_path)
+        trace_rows = list(jsonl(trace_path))
+        trace_ids = {row.get("execution_unit_id") for row in trace_rows}
+        fresh_provenance_verified = (
+            fresh_contract.get("contract_version") == "grace_staged_execution_contract_v1"
+            and fresh_contract.get("frozen_before_stage") == "01_prepare_units"
+            and trace_ids == unit_ids and len(trace_rows) == len(trace_ids)
+            and all(row.get("execution_contract_sha256") == fresh_hash and row.get("grace_version") == fresh_contract.get("grace_version") and row.get("cache_key") for row in trace_rows)
+        )
+        checks.append(check("pre_run_contract_and_trace_match", fresh_provenance_verified,
+                            trace_execution_units=len(trace_ids), expected_execution_units=len(unit_ids),
+                            contract_sha256=fresh_hash, grace_version=fresh_contract.get("grace_version")))
     if args.posthoc_contract_dir:
         posthoc_root = args.posthoc_contract_dir.resolve()
         posthoc_file = posthoc_root / "contract" / "grace_execution_contract_posthoc.json"
@@ -195,7 +218,7 @@ def main() -> int:
         posthoc_attested = posthoc_check
 
     integrity_passed = all(item["passed"] for item in checks if item["name"] != "frozen_execution_provenance_recorded")
-    provenance_verified = next(item["passed"] for item in checks if item["name"] == "frozen_execution_provenance_recorded")
+    provenance_verified = fresh_provenance_verified or next(item["passed"] for item in checks if item["name"] == "frozen_execution_provenance_recorded")
     integrity_blockers = [
         f"Integrity check failed: {item['name']}."
         for item in checks
