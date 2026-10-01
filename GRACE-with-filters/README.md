@@ -73,6 +73,8 @@ All thresholds are chosen on validation data and frozen before test evaluation. 
 3. Step 03 materializes canonical BGE and SimSBT features.
 4. Step 04 trains, calibrates, and freezes the conservative pre-filter routing threshold. See `step_04_prefilter_training/README.md`.
 5. Step 05 performs the validation-only threshold sweep and freezes one routing policy before GRACE is invoked. See `step_05_threshold_policy/README.md`.
+6. Step 06 freezes GRACE V2 CoT + GraphVerb (without prompt optimization), its trace schema, cache key, and OOF work manifest. See `step_06_grace_contract/README.md`.
+7. Step 07 runs five-fold OOF GRACE V2 with a held-out retrieval pool for every code hash. See `step_07_oof_grace/README.md`.
 
 ## Imported artifacts
 

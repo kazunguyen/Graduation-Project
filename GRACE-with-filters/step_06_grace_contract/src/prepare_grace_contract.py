@@ -127,9 +127,10 @@ def trace_schema() -> dict[str, Any]:
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "GRACE execution trace v1",
         "type": "object",
-        "required": ["record_id", "code_hash", "fold_id", "grace_version", "execution_status", "prediction", "cache_key"],
+        "required": ["record_id", "code_hash", "execution_unit_id", "member_record_ids", "fold_id", "grace_version", "execution_status", "prediction", "cache_key"],
         "properties": {
             "record_id": {"type": "string"}, "code_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "execution_unit_id": {"type": "string"}, "member_record_ids": {"type": "array", "items": {"type": "string"}},
             "fold_id": {"type": "integer", "minimum": 0}, "grace_version": {"type": "string"},
             "execution_status": {"enum": ["ok", "cached", "llm_failed", "parse_failed", "feature_failed"]},
             "prediction": {"type": ["integer", "null"], "enum": [0, 1, 2, None]},
