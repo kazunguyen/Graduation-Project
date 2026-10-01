@@ -28,6 +28,33 @@ every later stage to process the full dataset in a batch.
 | 04 build requests | CPU notebook | units + candidates + GraphVerb | `04_llm_requests/llm_requests.jsonl` |
 | 05 call LLM | separate Python script | requests | `05_llm_responses/responses.shard_*.jsonl` |
 | 06 parse + validate | CPU notebook | requests + responses | `06_predictions/grace_predictions.jsonl` |
+| 07 execution trace | CPU notebook | contract + stages 01–05 | `07_execution_traces/grace_execution_traces.jsonl` |
+
+## Freeze provenance before a new run
+
+Before Stage 01, create a new immutable contract directory. It snapshots every
+staged source file and fixes the GRACE version, LLM model and cache-key
+algorithm. Do not reuse an existing contract directory for a new experiment.
+
+```bash
+python src/freeze_execution_contract.py \
+  --output-dir output/devign/00_execution_contract
+```
+
+Pass `--execution-contract output/devign/00_execution_contract/contract/grace_execution_contract.json`
+to Stage 04. Requests then carry `grace_version`, contract SHA-256 and
+`cache_key`; workers copy them into responses. After Stage 06, write the trace:
+
+```bash
+python src/write_execution_traces.py \
+  --contract output/devign/00_execution_contract/contract/grace_execution_contract.json \
+  --units output/devign/01_units/units.jsonl \
+  --retrieval output/devign/02_retrieval/retrieval_candidates.jsonl \
+  --graphverb output/devign/03_graphverb/graphverb.jsonl \
+  --requests output/devign/04_llm_requests/llm_requests.jsonl \
+  --responses output/devign/05_llm_responses \
+  --output output/devign/07_execution_traces/grace_execution_traces.jsonl
+```
 
 The LLM caller is deliberately a separate script: it can be sharded and
 resumed without rebuilding retrieval indexes or rerunning Joern.
