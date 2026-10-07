@@ -1,0 +1,12 @@
+{
+  "artifact_version": "step_14_05_graphverb_v2",
+  "graphverb_source_sha256": "efc1748c374897d46fe7b9e44e5e80f7942adfcac5adfe0918d9a81294f52fe7",
+  "graphverb_version": "joern_neo4jcsv_fail_fast_v2",
+  "input_sha256": "7851e86dadda68801951d52f45dd0a38b810dcba5c8f8320d6311f15deaa7e26",
+  "joern_export": "/mnt/c/MY-FILES/LAB-THAY-THO/Grace-Paper-Based/GRACE/joern-cli/joern-cli/joern-export",
+  "joern_parse": "/mnt/c/MY-FILES/LAB-THAY-THO/Grace-Paper-Based/GRACE/joern-cli/joern-cli/joern-parse",
+  "placeholders": 0,
+  "rows": 2690,
+  "test_labels_used": false,
+  "workers": 2
+}
