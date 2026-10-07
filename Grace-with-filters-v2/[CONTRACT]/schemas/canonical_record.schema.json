@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "grace-canonical-record-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset", "split", "record_id", "source_id", "code", "label"],
+  "properties": {
+    "dataset": {"type": "string", "enum": ["devign", "reveal", "bigvul"]},
+    "split": {"type": "string", "enum": ["train", "validation", "test"]},
+    "record_id": {"type": "string"},
+    "source_id": {"type": "string"},
+    "code": {"type": "string", "minLength": 1},
+    "label": {"type": "integer", "enum": [0, 1]},
+    "project": {"type": ["string", "null"]},
+    "commit_id": {"type": ["string", "null"]},
+    "code_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
