@@ -93,7 +93,7 @@
       "trace_execution_units": 27153
     }
   ],
-  "contract_dir": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE-with-filters/step_06_grace_contract/output/devign_oof_contract",
+  "contract_dir": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\GRACE-with-filters\\step_06_grace_contract\\output\\devign_oof_contract",
   "counts": {
     "execution_units": 27153,
     "raw_records": 27156,
@@ -117,7 +117,7 @@
   "posthoc_attested": true,
   "provenance_status": "posthoc_attested",
   "provenance_verified": false,
-  "stage07_dir": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE-with-filters/step_07_grace_staged",
+  "stage07_dir": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\GRACE-with-filters\\step_07_grace_staged",
   "warnings": [
     "This run is post-hoc attested. It reuses existing responses and is not evidence that identity was frozen before execution."
   ]

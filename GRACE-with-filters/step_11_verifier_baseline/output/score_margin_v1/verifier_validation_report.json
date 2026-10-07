@@ -1,0 +1,43 @@
+{
+  "artifact_version": "verifier_validation_report_v1",
+  "changed_predictions": 1348,
+  "exploratory_only": true,
+  "grace_metrics": {
+    "accuracy": 0.5057090239410681,
+    "f1": 0.595539481615431,
+    "mcc": 0.04785718044627842,
+    "precision": 0.4840764331210191,
+    "recall": 0.7736883320281911
+  },
+  "improvement": {
+    "accuracy": 0.0029465930018416353,
+    "f1": -0.09553948161543102,
+    "mcc": -0.029043726044887665
+  },
+  "input_sha256": {
+    "predictions": "0728ebfb5379bc9d7654efa25cb1676faa63a09d2628d44483931da093a2d337",
+    "step10_report": "21c7f98d56c94f6d8829b0bf6295708f7f108075f5b83099a7af69457b674e00",
+    "table_manifest": "752ac80fe8eef063915219f588df90f31af1a315a1670ea96738c91743be850d",
+    "validation": "023d2aa608296fc5387b7d06b81eee1ae4fd91ef4c6bb65132d66c6f37e39e6e"
+  },
+  "interpretation": "This is a fixed no-API baseline. Do not deploy it unless validation improvement is positive and the rule is frozen independently of test.",
+  "options": {
+    "margin_threshold": 0.0
+  },
+  "provenance_status": "posthoc_attested",
+  "reason_counts": {
+    "retrieval_score_margin_ambiguous_keep_grace": 31,
+    "retrieval_score_margin_safe": 1316,
+    "retrieval_score_margin_vulnerable": 1368
+  },
+  "rows": 2715,
+  "test_used": false,
+  "verified_metrics": {
+    "accuracy": 0.5086556169429097,
+    "f1": 0.5,
+    "mcc": 0.018813454401390758,
+    "precision": 0.47951114306254494,
+    "recall": 0.5223179326546593
+  },
+  "verifier_version": "retrieval_score_margin_v1"
+}

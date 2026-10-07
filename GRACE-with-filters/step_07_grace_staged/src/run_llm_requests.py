@@ -137,7 +137,7 @@ def main() -> int:
         status = "ok" if prediction in (0, 1) else ("parse_failed" if response else "llm_failed")
         if status == "parse_failed":
             error = {"type": "ParseError", "message": "The final response did not contain an accepted binary verdict."}
-        append(options.output, {"request_id": request["request_id"], "execution_unit_id": request.get("execution_unit_id"), "code_hash": request.get("code_hash"), "grace_version": request.get("grace_version"), "execution_contract_sha256": request.get("execution_contract_sha256"), "cache_key": request.get("cache_key"), "status": status, "prediction": prediction, "response": response, "response_sha256": hashlib.sha256(response.encode()).hexdigest() if response else None, "latency_ms": round((time.perf_counter() - started) * 1000, 2), "error": error})
+        append(options.output, {"request_id": request["request_id"], "execution_unit_id": request.get("execution_unit_id"), "record_id": request.get("record_id"), "code_hash": request.get("code_hash"), "route": request.get("route"), "grace_prediction": request.get("grace_prediction"), "reliability_probability": request.get("reliability_probability"), "verifier_version": request.get("verifier_version"), "grace_version": request.get("grace_version"), "execution_contract_sha256": request.get("execution_contract_sha256"), "cache_key": request.get("cache_key"), "status": status, "prediction": prediction, "response": response, "response_sha256": hashlib.sha256(response.encode()).hexdigest() if response else None, "latency_ms": round((time.perf_counter() - started) * 1000, 2), "error": error})
         print(f"[{index}/{len(pending)}] status={status}", flush=True)
     return 0
 

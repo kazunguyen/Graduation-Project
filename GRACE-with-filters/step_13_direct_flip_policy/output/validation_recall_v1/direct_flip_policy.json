@@ -1,0 +1,10 @@
+{
+  "direct_flip": true,
+  "flip_rate": 0.004419889502762431,
+  "flipped_count": 12,
+  "note": "Threshold selected on outer validation; freeze before any test run.",
+  "objective": "recall",
+  "objective_improvement": 0.008613938919342146,
+  "policy_version": "direct_flip_policy_v1",
+  "tau_flip": 0.34
+}

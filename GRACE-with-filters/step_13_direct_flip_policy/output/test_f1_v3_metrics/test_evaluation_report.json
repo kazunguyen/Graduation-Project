@@ -1,0 +1,27 @@
+{
+  "artifact_version": "direct_flip_test_evaluation_v1",
+  "final_metrics": {
+    "accuracy": 0.5082872928176796,
+    "balanced_accuracy": 0.5310019890112054,
+    "f1": 0.5923664122137404,
+    "mcc": 0.0714053767901284,
+    "precision": 0.4757233938205002,
+    "recall": 0.7847896440129449
+  },
+  "flip_rate": 0.011786372007366482,
+  "flipped_count": 32,
+  "grace_metrics": {
+    "accuracy": 0.5046040515653776,
+    "balanced_accuracy": 0.5276877908846833,
+    "f1": 0.5908122908427137,
+    "mcc": 0.06415710435354154,
+    "precision": 0.4734275962944905,
+    "recall": 0.7855987055016181
+  },
+  "input_sha256": {
+    "predictions": "f6fb48b11914935912707888852f60ed1d0a00b9d7789782c40f5fe2dca1428e",
+    "units": "b563ee3fd2e1274413098d5b07c78b60d21a20fb61a1f3fe8f3ca29bf187eb44"
+  },
+  "rows": 2715,
+  "test_used": true
+}

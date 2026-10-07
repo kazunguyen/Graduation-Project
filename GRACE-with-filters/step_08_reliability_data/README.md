@@ -35,3 +35,8 @@ Add `--include-test-features` only after the model/routing design is frozen;
 that optional file omits `target` and `grace_correct`. Output is atomic. If a
 complete table already exists with the same input hashes, use `--resume`; any
 changed input or option is rejected rather than overwritten.
+
+Retrieval hiện cố định hai demo cho mỗi nhãn. Vì vậy bảng reliability mới dùng
+`retrieval_vulnerable_score_sum`, `retrieval_nonvulnerable_score_sum` và
+`retrieval_label_score_margin`; không dùng count/ratio demo vulnerable làm
+feature.

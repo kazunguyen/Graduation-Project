@@ -66,7 +66,8 @@ def atomic_json(path: Path, value: dict[str, Any]) -> None:
 def demo_features(retrieval: dict[str, Any]) -> dict[str, Any]:
     demos = retrieval["demos"]
     scores = [float(demo["score"]) for demo in demos]
-    vulnerable = sum(str(demo["label"]).lower() == "vulnerable" for demo in demos)
+    vulnerable_scores = [float(demo["score"]) for demo in demos if str(demo["label"]).lower() == "vulnerable"]
+    safe_scores = [float(demo["score"]) for demo in demos if str(demo["label"]).lower() != "vulnerable"]
     return {
         "retrieval_pool_id": retrieval["retrieval_pool_id"],
         "retrieval_demo_count": len(demos),
@@ -74,8 +75,13 @@ def demo_features(retrieval: dict[str, Any]) -> dict[str, Any]:
         "retrieval_top2_score": scores[1] if len(scores) > 1 else None,
         "retrieval_top1_top2_margin": scores[0] - scores[1] if len(scores) > 1 else None,
         "retrieval_score_mean": sum(scores) / len(scores) if scores else None,
-        "retrieval_vulnerable_demo_count": vulnerable,
-        "retrieval_vulnerable_demo_ratio": vulnerable / len(demos) if demos else None,
+        # Retrieval intentionally selects two demos from each label.  A count
+        # or ratio is therefore constant and cannot be a reliability signal.
+        # Keep score evidence instead; positive margin means the vulnerable
+        # demos have greater aggregate retrieval score.
+        "retrieval_vulnerable_score_sum": sum(vulnerable_scores) if vulnerable_scores else 0.0,
+        "retrieval_nonvulnerable_score_sum": sum(safe_scores) if safe_scores else 0.0,
+        "retrieval_label_score_margin": (sum(vulnerable_scores) - sum(safe_scores)) if demos else None,
     }
 
 
