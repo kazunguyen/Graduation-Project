@@ -1,0 +1,10 @@
+{
+  "artifact_version": "step_14_10_external_reliability_features_v1",
+  "input_sha256": {
+    "step_14_03_grace_units.jsonl": "bed64dfe2cf4752bdb49e0ed88d7730c4d296a5f6a3150a4721cbd0ca5b5d694",
+    "step_14_04_retrieval_candidates.jsonl": "a1ef6c7fb6e9d8023986b73735d9452f45a39d2df04751bf4245a7b5ce8d42fb",
+    "step_14_08_llm_responses.jsonl": "fe9bd475e15a59c13594bf47d7ec7e086a457441f592e9638a688166f238dfa9"
+  },
+  "rows": 2238,
+  "test_labels_used": false
+}

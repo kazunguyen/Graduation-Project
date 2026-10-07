@@ -1,0 +1,19 @@
+{
+  "artifact_version": "reveal_external_test_v1",
+  "conflicting_hash_groups": 2,
+  "devign_manifest_sha256": "ad594d3b7c6f644dcffe0737249e55c99afa7a3c2a2c280d5cc8f83956aedade",
+  "excluded_conflicting_duplicate_rows": 4,
+  "excluded_devign_overlap_rows": 0,
+  "historical_demonstrations_copied": false,
+  "historical_graphs_copied": false,
+  "label_counts": {
+    "0": 2042,
+    "1": 228
+  },
+  "labels_in_inference_input": false,
+  "overlap_hash_groups": 0,
+  "rows": 2270,
+  "source_dataset": "Reveal_v2_processed",
+  "source_sha256": "bd7cb374a5798dabec1f5798f4dd8c4a3a3de8d3d5c439f85c60ff0ef5ccfc51",
+  "test_used_for_fit_or_threshold": false
+}
