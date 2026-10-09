@@ -1,0 +1,10 @@
+\[src\]/*/output/*.json
+\[src\]/*/output/*.jsonl
+\[src\]/*/output/*.csv
+\[src\]/*/output/**/*.json
+\[src\]/*/output/**/*.jsonl
+\[src\]/03_patch_evidence/output/cpg/
+\[src\]/05_causal_inference/output/*.jsonl
+\[src\]/06_evaluation/output/*.json
+\[src\]/06_evaluation/output/*.jsonl
+**/__pycache__/
