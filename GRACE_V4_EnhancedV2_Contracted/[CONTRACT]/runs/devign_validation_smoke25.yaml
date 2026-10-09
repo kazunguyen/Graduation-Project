@@ -1,0 +1,15 @@
+run_config_version: frozen_run_v1
+run_id: v4_devign_validation_smoke25
+version: v4_enhanced_v2_contracted
+purpose: validation_smoke_only
+dataset: devign
+split: validation
+target_limit: 25
+retrieval:
+  selector: mmr
+  per_class: 2
+graph:
+  view: verbalized_slice
+execution:
+  joern_timeout_seconds: 180
+  joern_workers: 4

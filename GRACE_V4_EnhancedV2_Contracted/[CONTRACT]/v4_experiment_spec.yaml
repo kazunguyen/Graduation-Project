@@ -1,0 +1,26 @@
+version: v4_enhanced_v2_contracted
+inherits: ../STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml
+reimplements:
+  source_version: Enhanced V2
+  base: GRACE_V3_EnhancedV1_Contracted
+  components: [C5_graph_verbalization, C6_graph_slicing, C7_security_cot, C8_mmr_demo_selection]
+datasets: [devign, reveal]
+development_split: validation
+confirmatory_split: test
+non_negotiable:
+  - target_labels_sealed_until_evaluation
+  - graph_status_must_be_joern_exported_for_graph_claim
+  - same_target_ids_candidate_pool_and_prompt_budget_for_ablation
+  - raw_rendered_prompt_and_graph_coverage_are_saved
+  - no_multi_component_claim_without_single_component_ablation
+controls:
+  - raw_graph_vs_graph_verbalization
+  - full_graph_vs_slice
+  - v1_selector_vs_mmr_same_candidate_pool_and_demo_count
+  - demonstration_order_flip
+  - demonstration_label_flip_with_repeat_control
+  - random_demo_and_manual_blind_retrieval_review
+decision:
+  primary_metrics: [mcc, balanced_accuracy]
+  report_metrics: [confusion_matrix, precision, recall, f1, predicted_positive_rate, invalid_rate]
+  require: [paired_bootstrap_ci, same_id_predictions, raw_responses, prompt_hashes, graph_coverage]
