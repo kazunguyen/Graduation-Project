@@ -1,0 +1,14 @@
+{
+  "artifact_version": "step_14_07_external_llm_requests_v1",
+  "execution_contract_sha256": "40b0c1352bcfae04cfa5c5af1391be48250afa83e821284a9d1cb7eedba34613",
+  "grace_version": "grace_external_reveal_bge_bm25_simsbt_v1",
+  "input_sha256": {
+    "step_14_03_grace_units.jsonl": "bed64dfe2cf4752bdb49e0ed88d7730c4d296a5f6a3150a4721cbd0ca5b5d694",
+    "step_14_04_retrieval_candidates.jsonl": "a1ef6c7fb6e9d8023986b73735d9452f45a39d2df04751bf4245a7b5ce8d42fb",
+    "step_14_05_graphverb.jsonl": "3c45359060f456d9eaf0455cab61ae2a4890e74432e2763a8b95d165b9a5dc89",
+    "step_14_06_grace_execution_contract.json": "40b0c1352bcfae04cfa5c5af1391be48250afa83e821284a9d1cb7eedba34613",
+    "units.jsonl": "b563ee3fd2e1274413098d5b07c78b60d21a20fb61a1f3fe8f3ca29bf187eb44"
+  },
+  "rows": 2238,
+  "test_labels_used": false
+}

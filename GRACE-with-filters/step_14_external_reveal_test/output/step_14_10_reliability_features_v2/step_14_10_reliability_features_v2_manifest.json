@@ -1,0 +1,11 @@
+{
+  "artifact_version": "step_14_10_external_reliability_features_v1",
+  "features_filename": "step_14_10_reliability_features_v2.jsonl",
+  "input_sha256": {
+    "step_14_03_grace_units.jsonl": "bed64dfe2cf4752bdb49e0ed88d7730c4d296a5f6a3150a4721cbd0ca5b5d694",
+    "step_14_04_retrieval_candidates.jsonl": "a1ef6c7fb6e9d8023986b73735d9452f45a39d2df04751bf4245a7b5ce8d42fb",
+    "step_14_08_llm_responses_v2.jsonl": "620399bff122503a222d8a3f8068236096fa36847f8eb94728ecdff25ebf8729"
+  },
+  "rows": 2238,
+  "test_labels_used": false
+}

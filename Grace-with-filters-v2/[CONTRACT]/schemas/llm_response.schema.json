@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "grace-llm-response-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_id", "raw_response", "prediction", "parse_status", "parse_method"],
+  "properties": {
+    "target_id": {"type": "string"},
+    "raw_response": {"type": "string"},
+    "prediction": {"type": ["integer", "null"], "enum": [0, 1, null]},
+    "parse_status": {"type": "string", "enum": ["valid", "invalid"]},
+    "parse_method": {"type": "string"}
+  }
+}

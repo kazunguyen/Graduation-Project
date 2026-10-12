@@ -1,0 +1,25 @@
+{
+  "artifact_version": "devign_cpg_graphverb_reextract_v2",
+  "dataset": "devign",
+  "split": "validation",
+  "target_source": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_ABLATION_BENCHMARK/[src]/input/devign_validation_full_validation/targets.jsonl",
+  "target_count": 2604,
+  "target_ids_sha256": "2bb5e20ad80316c0a6ad820b0f7f93a456229837d770abac170d13e95185fb5b",
+  "joern_home": "/opt/joern",
+  "workers": 4,
+  "timeout_seconds": 180,
+  "parser_version": "dot-labels-v2",
+  "graphverb_view": "verbalized_backward_slice_v2",
+  "cpg_status_counts": {
+    "joern_exported_empty": 2604
+  },
+  "cpg_nodes_nonempty": 0,
+  "cpg_edges_nonempty": 0,
+  "graphverb_real_slice_count": 0,
+  "missing_cpg": 0,
+  "missing_graphverb": 0,
+  "code_hash_mismatches": 0,
+  "ready_for_graph_claim": false,
+  "cpg_sha256": "0b82c56d660895061783e3af26722dde3423300ae9e2c815e56dfa0ff6ee9ae9",
+  "graphverb_sha256": "3622f9d6be9a3d06527a9c986bf06965346c00f958208211f5c4145ee6c60d51"
+}

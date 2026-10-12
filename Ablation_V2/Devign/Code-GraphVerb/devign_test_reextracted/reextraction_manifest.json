@@ -1,0 +1,33 @@
+{
+  "artifact_version": "devign_cpg_graphverb_reextract_v2",
+  "dataset": "devign",
+  "split": "test",
+  "target_source": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/[src]/01_target_manifest/output/v3_devign_test_full/targets.jsonl",
+  "target_count": 2732,
+  "target_ids_sha256": "af905f19da5272dcbc43f744f9656abdbc9f90abf297b38b3ac87b550fa968e7",
+  "joern_home": "/home/yungn/tools/joern/y/joern-cli",
+  "workers": 10,
+  "timeout_seconds": 180,
+  "parser_version": "dot-labels-v2",
+  "graphverb_view": "verbalized_backward_slice_v2",
+  "cpg_status_counts": {
+    "joern_exported": 2612,
+    "joern_exported_empty": 120
+  },
+  "cpg_nodes_nonempty": 2612,
+  "cpg_edges_nonempty": 2612,
+  "graphverb_real_slice_count": 2612,
+  "graph_available_count": 2612,
+  "graph_unavailable_count": 120,
+  "graph_coverage": 0.9560761346998536,
+  "graph_coverage_percent": 95.61,
+  "graphverb_fallback_count": 120,
+  "minimum_graph_coverage_for_claim": 0.95,
+  "graph_claim_scope": "Only graph_available records; all canonical test records remain in prediction/evaluation.",
+  "missing_cpg": 0,
+  "missing_graphverb": 0,
+  "code_hash_mismatches": 0,
+  "ready_for_graph_claim": true,
+  "cpg_sha256": "5ef7880e2150fa4bfca16359d20d2050db35961e1823444f79c5ecaef8850718",
+  "graphverb_sha256": "5d42b077ea847557ab3ec660ec12284e9264a4c758c53f49d829dd74488d19ae"
+}

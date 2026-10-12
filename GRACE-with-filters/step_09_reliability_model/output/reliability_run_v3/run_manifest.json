@@ -1,0 +1,24 @@
+{
+  "artifact_version": "reliability_run_v1",
+  "exploratory_only": true,
+  "input_sha256": {
+    "manifest": "752ac80fe8eef063915219f588df90f31af1a315a1670ea96738c91743be850d",
+    "train": "e167729fed10d86dd782706b7d097d2bbe323a6e7b30af67124c207214bd9514",
+    "validation": "023d2aa608296fc5387b7d06b81eee1ae4fd91ef4c6bb65132d66c6f37e39e6e"
+  },
+  "options": {
+    "calibration": "sigmoid",
+    "cv": 5,
+    "keep_precision_target": 0.9,
+    "model": "both",
+    "random_state": 20261001,
+    "tau_review": 0.5
+  },
+  "provenance_status": "posthoc_attested",
+  "rows": {
+    "train": 21726,
+    "validation": 2715
+  },
+  "selected_model": "histgb",
+  "test_used": false
+}

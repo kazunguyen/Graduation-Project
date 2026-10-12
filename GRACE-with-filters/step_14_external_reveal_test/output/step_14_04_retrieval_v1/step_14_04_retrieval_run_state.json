@@ -1,0 +1,20 @@
+{
+  "artifact_version": "step_14_04_parallel_retrieval_v1",
+  "config": {
+    "commit_every": 8,
+    "demos_per_label": 2,
+    "retrieval": "stage07_frozen_three_view_v2",
+    "shard_count": 2
+  },
+  "historical_retrieval_reused": false,
+  "input_sha256": {
+    "retrieval_core.py": "25440421c0d5034ec30bff2d58c9b324f5fd6d86e496e9f14daa658972ece3dd",
+    "step_14_01_gpu_combined_retrieval_bge_vectors.npy": "ed37cacc24ce1202ca89c730a32c6af4361178a7f4cdf7c88b99ec1c8e7cc34e",
+    "step_14_01_gpu_combined_simsbt.jsonl": "5286ae0f3dfd742252b12d246e514273fa801550c34031dcdb16a39e0e08e0ad",
+    "step_14_03_grace_units.jsonl": "bed64dfe2cf4752bdb49e0ed88d7730c4d296a5f6a3150a4721cbd0ca5b5d694",
+    "units.jsonl": "b563ee3fd2e1274413098d5b07c78b60d21a20fb61a1f3fe8f3ca29bf187eb44"
+  },
+  "retrieval_pool": "devign_outer_train",
+  "rows": 2238,
+  "test_labels_used": false
+}

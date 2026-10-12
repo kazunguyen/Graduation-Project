@@ -1,0 +1,1 @@
+In the above code snippet, check for potential security vulnerabilities and output either 'Vulnerable' or 'Non-vulnerable'. You are now an excellent programmer. You are conducting a function vulnerability detection task for C/C++ language.

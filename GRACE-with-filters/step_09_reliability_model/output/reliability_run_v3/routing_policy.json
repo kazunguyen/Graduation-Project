@@ -1,0 +1,23 @@
+{
+  "direct_flip": false,
+  "keep_stats": {
+    "count": 0,
+    "coverage": 0.0,
+    "precision": null,
+    "target": 0.9,
+    "target_met": false
+  },
+  "note": "Low/uncertain confidence routes to verifier or review; direct flip is disabled.",
+  "policy_version": "reliability_policy_v1",
+  "selected_model": "histgb",
+  "tau_keep": 1.0,
+  "tau_review": 0.5,
+  "validation_metrics": {
+    "average_precision": 0.5556348009817997,
+    "brier": 0.2472234307870579,
+    "ece": 0.014638111631303522,
+    "log_loss": 0.6875201717244099,
+    "mean_probability": 0.4930227425456265,
+    "roc_auc": 0.5540927706253127
+  }
+}

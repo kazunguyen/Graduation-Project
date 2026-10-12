@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cache_key": {
+      "type": "string"
+    },
+    "code_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "execution_status": {
+      "enum": [
+        "ok",
+        "cached",
+        "llm_failed",
+        "parse_failed",
+        "feature_failed"
+      ]
+    },
+    "execution_unit_id": {
+      "type": "string"
+    },
+    "fold_id": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "grace_version": {
+      "type": "string"
+    },
+    "llm": {
+      "properties": {
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "prompt_hash": {
+          "type": "string"
+        },
+        "raw_response_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "member_record_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "prediction": {
+      "enum": [
+        0,
+        1,
+        2,
+        null
+      ],
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "record_id": {
+      "type": "string"
+    },
+    "retrieval": {
+      "properties": {
+        "pool_id": {
+          "type": "string"
+        },
+        "top1_top2_margin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "top_k": {
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "timing": {
+      "properties": {
+        "latency_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "record_id",
+    "code_hash",
+    "execution_unit_id",
+    "member_record_ids",
+    "fold_id",
+    "grace_version",
+    "execution_status",
+    "prediction",
+    "cache_key"
+  ],
+  "title": "GRACE execution trace v1",
+  "type": "object"
+}

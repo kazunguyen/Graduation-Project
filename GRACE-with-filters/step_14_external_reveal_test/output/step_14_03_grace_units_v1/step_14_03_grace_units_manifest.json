@@ -1,0 +1,11 @@
+{
+  "artifact_version": "step_14_03_grace_units_v1",
+  "input_sha256": {
+    "step_14_00_external_test_inputs.jsonl": "54ef7ec11479ebac4e3e611a5643a8ae8ae85dd4f0ee9f1610d2aab5823643de",
+    "step_14_01_gpu_external_vector_index.jsonl": "1e7ef9406ec550b3f215765db03d5b52e7528e2dd4ebb6bd3b9a9dde6b34d1a2",
+    "step_14_02_prefilter_predictions.jsonl": "1d7c0f7a9359d04baa554b582af2acede7a6b0665c4820d6ae5bf56c6ef026f9"
+  },
+  "prefilter_skipped": 32,
+  "rows": 2238,
+  "test_labels_used": false
+}

@@ -1,0 +1,35 @@
+{
+  "ablation_id": "A2_tri_signal_retrieval",
+  "arm": "treatment",
+  "config": {
+    "graph": true,
+    "graph_view": "raw",
+    "retrieval_score": "tri_signal",
+    "selector": "stratified",
+    "demonstrations_per_class": 1,
+    "instruction": "fixed",
+    "demo_order": [
+      1,
+      0
+    ]
+  },
+  "dataset": "devign",
+  "split": "validation",
+  "target_count": 2604,
+  "target_ids_sha256": "2bb5e20ad80316c0a6ad820b0f7f93a456229837d770abac170d13e95185fb5b",
+  "prompt_file_sha256": "307f043cd2c0e88e22f2235a7a51831823823cf18c4d367954211414c6e9f510",
+  "prompt_checkpoint": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_ABLATION_BENCHMARK/[src]/output/devign_validation_full_validation/A2_tri_signal_retrieval/prompt_build/treatment/prompts.checkpoint.06179e119e724e73.jsonl",
+  "instruction_file": null,
+  "instruction_sha256": null,
+  "graph_applicable": true,
+  "graph_coverage": 1.0,
+  "contract_provenance": {
+    "contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
+    "contract_sha256": "7207a21d792debee53de3469f47296231aae8e658a601a358db6d86a5e61e0ca",
+    "contract_version": "evaluation_contract_v2",
+    "git_commit_sha": "0848486adb3986a094aa24b2a24dd6d8d2214e79",
+    "dataset_manifest_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Grace-with-filters-v2/[CONTRACT]/datasets/dataset_manifest.json",
+    "dataset_manifest_sha256": "c1f40056953fa3062867e0e9dfdf1dda2a1f7fcfd9c37ffab9a0f0cba1fc31cc"
+  },
+  "enum_output_is_common_to_all_arms": true
+}

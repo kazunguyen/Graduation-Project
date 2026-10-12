@@ -1,0 +1,32 @@
+{
+  "stage": "enum_output_ablation",
+  "status": "complete",
+  "count": 1,
+  "dataset": "devign",
+  "split": "validation",
+  "prompt_file": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_ABLATION_BENCHMARK/[src]/output/devign_validation_full_validation/A2_tri_signal_retrieval/prompt_build/control/prompts.jsonl",
+  "prompt_file_sha256": "fc77911923292947326485849b6e7e7fbbfea8c0b6388f2d5d3cbde300e1850b",
+  "checkpoint_file": "Graduation-Project/GRACE_ABLATION_BENCHMARK/[src]/output/diagnostics/vertex_api_v1_probe/enum_raw_responses.checkpoint.00ad4e25d0758ded.jsonl",
+  "model": "publishers/qwen/models/qwen3-coder-480b-a35b-instruct-maas",
+  "temperature": 0.0,
+  "seed": 42,
+  "max_tokens": 256,
+  "response_format": {
+    "response_mime_type": "text/x.enum",
+    "response_schema": {
+      "type": "STRING",
+      "enum": [
+        "0",
+        "1"
+      ]
+    },
+    "is_registered_contract_extension": true
+  },
+  "prompt_modified": false,
+  "contract_provenance": {
+    "shared_contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
+    "shared_contract_sha256": "7207a21d792debee53de3469f47296231aae8e658a601a358db6d86a5e61e0ca",
+    "version_spec_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/[CONTRACT]/v3_experiment_spec.yaml",
+    "version_spec_sha256": "9eac5051c92c63115a6053001a8f8c323b1f50163fbad5fe80228d7bff94ba85"
+  }
+}

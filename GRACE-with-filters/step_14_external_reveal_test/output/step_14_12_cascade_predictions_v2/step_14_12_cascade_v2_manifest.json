@@ -1,0 +1,16 @@
+{
+  "artifact_version": "step_14_12_external_cascade_v1",
+  "input_sha256": {
+    "step_14_00_external_test_inputs.jsonl": "54ef7ec11479ebac4e3e611a5643a8ae8ae85dd4f0ee9f1610d2aab5823643de",
+    "step_14_02_prefilter_predictions.jsonl": "1d7c0f7a9359d04baa554b582af2acede7a6b0665c4820d6ae5bf56c6ef026f9",
+    "step_14_11_reliability_direct_flip_v2.jsonl": "f90adbac1f864121afe7840b30365dde5a539dacf2a7f6e7d21b0fd481281b9e"
+  },
+  "predictions_filename": "step_14_12_cascade_predictions_v2.jsonl",
+  "routes": {
+    "grace_direct_flip": 215,
+    "grace_keep": 2023,
+    "prefilter_skip_as_non_vulnerable": 32
+  },
+  "rows": 2270,
+  "test_labels_used": false
+}

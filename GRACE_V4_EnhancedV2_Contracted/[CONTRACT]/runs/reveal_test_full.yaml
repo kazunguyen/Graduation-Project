@@ -1,0 +1,15 @@
+run_config_version: frozen_run_v1
+run_id: v4_reveal_test_full
+version: v4_enhanced_v2_contracted
+purpose: full_test_after_configuration_freeze
+dataset: reveal
+split: test
+target_limit: null
+retrieval:
+  selector: mmr
+  per_class: 2
+graph:
+  view: verbalized_slice
+execution:
+  joern_timeout_seconds: 180
+  joern_workers: 4

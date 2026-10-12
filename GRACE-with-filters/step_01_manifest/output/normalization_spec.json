@@ -1,0 +1,7 @@
+{
+  "hash": "sha256(normalized UTF-8 code)",
+  "normalization": "remove line/block comments outside literals; collapse all whitespace",
+  "normalizer_version": "c_cpp_comment_preserving_v1",
+  "scikit_learn_version": "1.5.2",
+  "splitter": "StratifiedGroupKFold outer=10, inner=9"
+}
