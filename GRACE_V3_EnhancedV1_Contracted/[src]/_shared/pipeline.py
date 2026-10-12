@@ -385,7 +385,8 @@ def stage_prompts(args: argparse.Namespace) -> None:
     limits = config["prompt_context_policy"]["truncation_policy"]
     context_limit = int(config["prompt_context_policy"]["context_limit"])
     retrieval_rows = list(read_jsonl(args.retrievals))
-    checkpoint = make_checkpoint(args, "prompts", {"dataset": args.dataset, "split": args.split, "variant": args.variant, "graph_view": args.graph_view, "selector": args.selector, "context_limit": context_limit, "truncation_policy": limits, "contract": provenance()}, [args.retrievals, args.graphs])
+    instruction_sha = sha(args.instruction_file.read_text(encoding="utf-8")) if args.instruction_file else None
+    checkpoint = make_checkpoint(args, "prompts", {"dataset": args.dataset, "split": args.split, "variant": args.variant, "graph_view": args.graph_view, "selector": args.selector, "instruction_sha256": instruction_sha, "context_limit": context_limit, "truncation_policy": limits, "contract": provenance()}, [args.retrievals, args.graphs, *([args.instruction_file] if args.instruction_file else [])])
     def rows():
         completed = len(checkpoint.rows)
         for row in retrieval_rows:
@@ -396,7 +397,12 @@ def stage_prompts(args: argparse.Namespace) -> None:
             graph_record = graphs.get(row["record_id"], {})
             graph = graph_text(graph_record, args.graph_view, row["code"])
             demo_codes = [(str(demo["label"]), demo["code"]) for demo in row["selected_demos"]]
-            instruction = "Analyze internally and return only the final binary value." if args.variant == "v3" else "Analyze internally in order: source/sink, data flow, guards, error paths, then compare demonstrations. Do not reveal reasoning; return only the final binary value."
+            if args.instruction_file:
+                instruction = args.instruction_file.read_text(encoding="utf-8").strip()
+                if not instruction:
+                    raise ValueError(f"Prompt instruction file is empty: {args.instruction_file}")
+            else:
+                instruction = "Analyze internally and return only the final binary value." if args.variant in {"v3", "v5"} else "Analyze internally in order: source/sink, data flow, guards, error paths, then compare demonstrations. Do not reveal reasoning; return only the final binary value."
             prompt, truncation = fit_prompt_context(
                 row["code"],
                 graph,
@@ -479,7 +485,7 @@ def parser() -> argparse.ArgumentParser:
     p = commands.add_parser("targets"); common(p); p.add_argument("--output", type=Path, required=True); p.add_argument("--limit", type=int); p.set_defaults(func=stage_targets)
     p = commands.add_parser("retrieve"); common(p); p.add_argument("--targets", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--variant", choices=("v3", "v4"), required=True); p.add_argument("--selector", choices=("stratified", "mmr"), required=True); p.add_argument("--per-class", type=int, default=1); p.add_argument("--workers", type=int, default=1); p.set_defaults(func=stage_retrieve)
     p = commands.add_parser("graphs"); p.add_argument("--targets", type=Path, required=True); p.add_argument("--joern-home", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--timeout", type=int, default=180); p.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1)); p.set_defaults(func=stage_graphs)
-    p = commands.add_parser("prompts"); common(p); p.add_argument("--retrievals", type=Path, required=True); p.add_argument("--graphs", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--variant", choices=("v3", "v4"), required=True); p.add_argument("--graph-view", choices=("raw", "verbalized", "slice", "verbalized_slice"), required=True); p.add_argument("--selector", choices=("stratified", "mmr"), required=True); p.set_defaults(func=stage_prompts)
+    p = commands.add_parser("prompts"); common(p); p.add_argument("--retrievals", type=Path, required=True); p.add_argument("--graphs", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--variant", choices=("v3", "v4", "v5", "v6"), required=True); p.add_argument("--graph-view", choices=("raw", "verbalized", "slice", "verbalized_slice"), required=True); p.add_argument("--selector", choices=("stratified", "mmr"), required=True); p.add_argument("--instruction-file", type=Path); p.set_defaults(func=stage_prompts)
     p = commands.add_parser("infer"); common(p); p.add_argument("--prompts", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--project", required=True); p.add_argument("--location", required=True); p.add_argument("--limit", type=int); p.set_defaults(func=stage_infer)
     p = commands.add_parser("evaluate"); p.add_argument("--responses", type=Path, required=True); p.add_argument("--labels", type=Path, required=True); p.add_argument("--output", type=Path, required=True); p.add_argument("--baseline", type=Path); p.set_defaults(func=stage_evaluate)
     return root

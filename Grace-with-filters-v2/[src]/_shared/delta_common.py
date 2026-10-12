@@ -216,6 +216,11 @@ def load_targets(dataset: str, split: str, limit: int | None = None, *, include_
             raise ValueError(f"Non-binary label in {dataset}/{split} at row {row_index}")
         if dataset == "bigvul":
             source_id = f"{raw['codeLink']}#{row_index}"
+        elif dataset == "reveal":
+            # ReVeal's `hash` identifies a source group, not a unique function
+            # row. The contract-pinned parquet row index disambiguates records
+            # deterministically while preserving the original hash as a prefix.
+            source_id = f"{raw[adapter['source_id']]}#{row_index}"
         else:
             source_id = str(raw[adapter["source_id"]])
         project = raw.get(adapter["project"]) if adapter.get("project") else None

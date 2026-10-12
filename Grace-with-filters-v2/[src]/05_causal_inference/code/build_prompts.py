@@ -21,7 +21,7 @@ def bounded_card(card: dict, max_chars: int) -> str:
     return value[:max_chars]
 
 
-def graph_context(cards: list[dict], max_nodes: int, max_edges: int) -> str:
+def graph_context(cards: list[dict], max_nodes: int, max_edges: int, max_chars: int | None = None) -> str:
     nodes, edges = [], []
     for card in cards:
         diff = card.get("graph_diff", {})
@@ -31,11 +31,14 @@ def graph_context(cards: list[dict], max_nodes: int, max_edges: int) -> str:
         if not diff.get("changed_edges"):
             edges.extend(diff.get("before_only_edges", []))
             edges.extend(diff.get("after_only_edges", []))
-    return "\n".join([
+    context = "\n".join([
         "Delta-GRACE Joern PDG patch-delta context.",
         "NODES: " + (" | ".join(nodes[:max_nodes]) or "none exported"),
         "EDGES: " + (" | ".join(edges[:max_edges]) or "none exported"),
     ])
+    # The contract requires prefix-preserving truncation. Graph evidence is the
+    # optional context block, so trim it before ever dropping target/demo text.
+    return context if max_chars is None else context[:max_chars]
 
 
 def main() -> None:
@@ -60,13 +63,34 @@ def main() -> None:
             if policy["graph"] and any(not card.get("admissible_for_graph_prompt") for card in cards):
                 raise ValueError(f"Contract requires non-empty exported graph evidence for {target['record_id']}")
             demonstrations = "\n\n".join(bounded_card(card, int(truncation["contrastive_demo_max_chars"])) for card in cards)
-            prompt = template.format(
-                target_code=target["code"][:int(truncation["target_code_max_chars"])],
-                graph_context=graph_context(cards, int(truncation["graph_nodes_max"]), int(truncation["graph_edges_max"])),
+            target_code = target["code"][:int(truncation["target_code_max_chars"])]
+            context_limit = int(policy["context_limit"])
+            prompt_without_graph = template.format(
+                target_code=target_code,
+                graph_context="",
                 demonstrations=demonstrations,
             )
-            if len(prompt) > int(policy["context_limit"]):
-                raise ValueError(f"Rendered prompt exceeds contract context_limit: {target['record_id']}")
+            graph_budget = context_limit - len(prompt_without_graph)
+            if graph_budget < 0:
+                raise ValueError(
+                    f"Target and demonstrations exceed contract context_limit before graph context: {target['record_id']}"
+                )
+            full_graph_context = graph_context(
+                cards, int(truncation["graph_nodes_max"]), int(truncation["graph_edges_max"])
+            )
+            bounded_graph_context = graph_context(
+                cards,
+                int(truncation["graph_nodes_max"]),
+                int(truncation["graph_edges_max"]),
+                max_chars=graph_budget,
+            )
+            prompt = template.format(
+                target_code=target_code,
+                graph_context=bounded_graph_context,
+                demonstrations=demonstrations,
+            )
+            if len(prompt) > context_limit:
+                raise ValueError(f"Rendered prompt exceeds contract context_limit after graph truncation: {target['record_id']}")
             yield {
                 "target_id": target["record_id"], "record_id": target["record_id"], "canonical_split_id": target.get("canonical_split_id"),
                 "dataset": target["dataset"], "split": target["split"],
@@ -74,6 +98,8 @@ def main() -> None:
                 "initial_candidate_card_ids": target["initial_candidate_card_ids"], "selected_cards": target["selected_cards"],
                 "demonstration_ids": [card["card_id"] for card in cards], "prompt": prompt,
                 "prompt_sha256": sha256_text(prompt), "prompt_chars": len(prompt),
+                "graph_context_chars": len(bounded_graph_context),
+                "graph_context_truncated": len(bounded_graph_context) < len(full_graph_context),
             }
             if args.limit is not None and index + 1 >= args.limit:
                 return
