@@ -1,0 +1,2 @@
+-r ../GRACE_V3_EnhancedV1_Contracted/requirements-cpu.txt
+dspy>=2.6.27

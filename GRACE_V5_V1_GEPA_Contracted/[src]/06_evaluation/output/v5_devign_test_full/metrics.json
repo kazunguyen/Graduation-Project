@@ -1,0 +1,71 @@
+{
+  "input_rows": 2732,
+  "valid_rows": 681,
+  "metric_population": "valid_predictions_only",
+  "coverage": 0.2492679355783309,
+  "invalid_rate": 0.7507320644216691,
+  "parse_status_counts": {
+    "invalid": 2051,
+    "valid": 681
+  },
+  "delta_grace": {
+    "n": 681,
+    "confusion_matrix": {
+      "tp": 84,
+      "tn": 291,
+      "fp": 65,
+      "fn": 241
+    },
+    "accuracy": 0.5506607929515418,
+    "precision": 0.5637583892617449,
+    "recall": 0.25846153846153846,
+    "f1": 0.3544303797468355,
+    "specificity": 0.8174157303370787,
+    "balanced_accuracy": 0.5379386343993086,
+    "mcc": 0.09167046180714293,
+    "predicted_vulnerable_rate": 0.21879588839941264
+  },
+  "always_vulnerable": {
+    "n": 681,
+    "confusion_matrix": {
+      "tp": 325,
+      "tn": 0,
+      "fp": 356,
+      "fn": 0
+    },
+    "accuracy": 0.47723935389133626,
+    "precision": 0.47723935389133626,
+    "recall": 1.0,
+    "f1": 0.6461232604373758,
+    "specificity": 0.0,
+    "balanced_accuracy": 0.5,
+    "mcc": null,
+    "predicted_vulnerable_rate": 1.0
+  },
+  "always_non_vulnerable": {
+    "n": 681,
+    "confusion_matrix": {
+      "tp": 0,
+      "tn": 356,
+      "fp": 0,
+      "fn": 325
+    },
+    "accuracy": 0.5227606461086637,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "specificity": 1.0,
+    "balanced_accuracy": 0.5,
+    "mcc": null,
+    "predicted_vulnerable_rate": 0.0
+  },
+  "pairwise_causal": null,
+  "contract_provenance": {
+    "contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
+    "contract_sha256": "7207a21d792debee53de3469f47296231aae8e658a601a358db6d86a5e61e0ca",
+    "contract_version": "evaluation_contract_v2",
+    "git_commit_sha": "0848486adb3986a094aa24b2a24dd6d8d2214e79",
+    "dataset_manifest_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Grace-with-filters-v2/[CONTRACT]/datasets/dataset_manifest.json",
+    "dataset_manifest_sha256": "c1f40056953fa3062867e0e9dfdf1dda2a1f7fcfd9c37ffab9a0f0cba1fc31cc"
+  }
+}
