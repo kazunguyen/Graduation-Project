@@ -227,3 +227,19 @@ step4_sbt.pkl
 # It is 122+ MB and is retained locally; its provenance/hash is recorded in
 # the corresponding reextraction and full-run manifests.
 /Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl
+/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.checkpoint.jsonl
+
+# Raw Joern per-sample exports and restartable stage caches are reproducible
+# intermediates; keep the normalized graph JSONL/manifests as the shareable data.
+**/cpg/
+*.checkpoint*.jsonl
+*.progress.json
+
+# Generated graph/prompt/retrieval/inference corpora are reproducible and can
+# make a normal Git push hundreds of MB; keep them local and version summaries.
+/Ablation_V2/Devign/Code-CPG/devign_test_cpg.jsonl
+/GRACE_ABLATION_BENCHMARK/**/feature_cache/
+/GRACE_ABLATION_BENCHMARK/**/rank_cache/
+/GRACE_ABLATION_BENCHMARK/**/graph_stage/
+/GRACE_ABLATION_BENCHMARK/**/output/**/*.jsonl
+/GRACE_V5_V1_GEPA_Contracted/**/output/**/*.jsonl

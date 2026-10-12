@@ -1,0 +1,65 @@
+protocol_version: grace_independent_ablation_v2
+objective: >-
+  Estimate one-component-at-a-time effects for GRACE V3/V4/V5 components on
+  identical canonical targets and compare predictions with both trivial baselines.
+
+source_of_truth:
+  shared_evaluation_contract: ../STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml
+  dataset_model_generation_parser_and_metrics: read_from_shared_contract
+  do_not_duplicate_runtime_contract_values: true
+  deviations_must_be_explicit_and_shared_across_all_arms: true
+
+benchmark_common_output_condition:
+  purpose: standardize_parseable_outputs_for_every_ablation_arm
+  not_an_improvement_factor: true
+  response_mime_type: text/x.enum
+  response_schema: {type: STRING, enum: ["0", "1"]}
+  prompt_text_identical_between_paired_arms_except_registered_prompt_factors: true
+  max_tokens: 256
+  note: >-
+    Enum is a benchmark-wide measurement condition, not a factor whose benefit
+    will be claimed. It constrains emitted output but cannot certify completion
+    of private reasoning. The shared parser still evaluates the exact 0/1 text.
+
+datasets: [devign, reveal]
+
+split_roles:
+  train:
+    allowed_for: [retrieval_candidates, GEPA_prompt_optimization]
+    never_use_as_target_evaluation: true
+  validation:
+    allowed_for: [smoke_test, paired_ablation_screening, configuration_selection]
+    never_use_as_demonstration: true
+    benchmark_excludes_ids_used_as_v5_gepa_validation_candidates: true
+  test:
+    allowed_for: [final_locked_evaluation]
+    selection_forbidden: true
+    require_explicit_frozen_run_confirmation: true
+
+pairing:
+  canonical_record_id: required
+  identical_target_ids_and_order_within_pair: true
+  identical_full_train_pool_and_initial_top50_where_retrieval_is_compared: true
+  demo_labels_may_only_come_from_train: true
+  target_labels_must_not_enter_prompt_or_retrieval_features: true
+  compare_quality_on_intersection_of_valid_predictions: true
+  always_report_coverage_and_invalid_rate_per_arm: true
+  baselines: [always_predict_0, always_predict_1]
+
+statistics:
+  bootstrap_repeats: 5000
+  seed: 20261007
+  primary_metrics: [mcc, balanced_accuracy]
+  report_metrics: [confusion_matrix, precision, recall, f1, mcc, balanced_accuracy, predicted_positive_rate, invalid_rate]
+  paired_test: exact_mcnemar
+  validation_matrix_role: exploratory_screening_with_multiple_comparison_risk
+  confirmatory_claim: requires_frozen_configuration_and_unseen_locked_holdout_or_test
+
+artifacts_per_arm:
+  - target_manifest_and_sealed_labels_separated
+  - selected_demonstration_ids_and_true_and_displayed_labels
+  - rendered_prompt_and_sha256_per_target
+  - raw_enum_response_and_finish_reason
+  - parsed_predictions_and_shared_contract_metrics
+  - checkpoint_and_resume_fingerprint
+  - model_generation_and_contract_provenance
