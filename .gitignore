@@ -222,3 +222,8 @@ train_sbt_cache.pkl
 bm25_cache.pkl
 qdrant_db/
 step4_sbt.pkl
+
+# Reproducible Joern CPG export for the Devign full-improvement run.
+# It is 122+ MB and is retained locally; its provenance/hash is recorded in
+# the corresponding reextraction and full-run manifests.
+/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl
