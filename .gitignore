@@ -243,3 +243,17 @@ step4_sbt.pkl
 /GRACE_ABLATION_BENCHMARK/**/graph_stage/
 /GRACE_ABLATION_BENCHMARK/**/output/**/*.jsonl
 /GRACE_V5_V1_GEPA_Contracted/**/output/**/*.jsonl
+
+# Step 14 external reveal test GPU feature vectors and combined retrieval corpus (>100MB each)
+/GRACE-with-filters/step_14_external_reveal_test/output/step_14_01_gpu_features_v1/step_14_01_gpu_combined_simsbt.jsonl
+/GRACE-with-filters/step_14_external_reveal_test/output/step_14_01_gpu_features_v1/step_14_01_gpu_combined_retrieval_bge_vectors.npy
+/GRACE-with-filters/step_14_external_reveal_test/output/step_14_01_gpu_features_v1/step_14_01_gpu_devign_bge_vectors.npy
+
+# BigVul dataset cache containing large train split parquet (>100MB)
+/Grace-with-filters-v2/\[CONTRACT\]/datasets/hf/bstee615__bigvul@c0042b97d208a0338634fad28693446e830adad1/default/train/
+/Grace-with-filters-v2/[CONTRACT]/datasets/hf/bstee615__bigvul@c0042b97d208a0338634fad28693446e830adad1/default/train/
+
+# Raw prompts and retrievals corpora for Ablation V2 test evaluation arms
+/Ablation_V2/Devign/Ablations/**/test/prompts/prompts.jsonl
+/Ablation_V2/Devign/Ablations/**/test/retrieval/retrievals.jsonl
+
