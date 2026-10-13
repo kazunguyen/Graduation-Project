@@ -1,0 +1,30 @@
+{
+  "artifact_file": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
+  "artifact_type": "graphverb",
+  "artifact_version": "reveal_cpg_graphverb_reparsed_v1",
+  "dataset": "reveal",
+  "graph_claim_ready": false,
+  "joern_repair_attempt_count": 229,
+  "joern_repair_success_count": 0,
+  "joern_workers": 10,
+  "join_key": [
+    "record_id",
+    "code_sha256"
+  ],
+  "outputs": {
+    "cpg_index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/reused_cpg_index.jsonl",
+    "graphs": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl"
+  },
+  "previous_cpg_root": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/02_graph_evidence/output/v5_reveal_test_full",
+  "previous_graph_source": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/02_graph_evidence/output/v5_reveal_test_full/graphs.jsonl",
+  "real_graphverb_count": 2045,
+  "reused_dot_count": 2274,
+  "split": "test",
+  "status_counts": {
+    "joern_exported": 2045,
+    "joern_exported_empty": 229
+  },
+  "target_count": 2274,
+  "target_source": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/targets.jsonl"
+}
