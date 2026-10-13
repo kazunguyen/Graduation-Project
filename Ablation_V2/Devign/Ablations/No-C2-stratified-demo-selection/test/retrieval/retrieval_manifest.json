@@ -1,0 +1,12 @@
+{
+  "candidate_pool_size": 50,
+  "count": 2732,
+  "fallback_policy": "If label-blind top-50 lacks a class, select that class from its full tri-signal ranking.",
+  "method": "contract_tri_signal_jaccard_mmr",
+  "mmr_diversity_weight": 0.4,
+  "mmr_relevance_weight": 0.6,
+  "per_class": 2,
+  "retrieval_schema_version": "no_c2_stratified_demo_selection_v1",
+  "train_count": 21854,
+  "workers": 4
+}

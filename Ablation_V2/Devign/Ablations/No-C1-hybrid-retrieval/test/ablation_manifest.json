@@ -1,0 +1,55 @@
+{
+  "ablation_control": "code-token Jaccard relevance only; C2/C8 remain enabled",
+  "artifacts": {
+    "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-GraphVerb/devign_test_reextracted/graphverb.jsonl",
+    "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C1-hybrid-retrieval/test/prompts/prompts.jsonl",
+    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C1-hybrid-retrieval/test/inference/raw_responses.jsonl",
+    "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C1-hybrid-retrieval/test/retrieval/retrievals.jsonl",
+    "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/[src]/01_target_manifest/output/v3_devign_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "devign",
+    "max_targets": null,
+    "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
+    "run_inference": true,
+    "split": "test",
+    "workers": 4
+  },
+  "dataset": "devign",
+  "disabled_improvement": "C1",
+  "evaluation": {
+    "accuracy_valid": 0.5420937042459737,
+    "balanced_accuracy": 0.5220733855370663,
+    "confusion_matrix": {
+      "fn": 909,
+      "fp": 342,
+      "tn": 1135,
+      "tp": 346
+    },
+    "f1": 0.3561502830674215,
+    "invalid_rate": 0.0,
+    "mcc": 0.0506846428041706,
+    "n_invalid": 0,
+    "n_responses": 2732,
+    "n_valid": 2732,
+    "precision": 0.502906976744186,
+    "predicted_vulnerable_rate_valid": 0.2518301610541728,
+    "recall": 0.2756972111553785
+  },
+  "improvements": {
+    "C1": "DISABLED: code-token Jaccard relevance only; C2/C8 remain enabled",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=d0a1814d179d69ff1a39ac7f2a897f4edac14715e4407b21406448f5ee042347",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "output_isolated_from_full": true,
+  "pipeline": "GRACE_devign_no_c1_hybrid_retrieval",
+  "split": "test",
+  "status": "complete",
+  "target_count": 2732
+}

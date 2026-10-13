@@ -257,3 +257,7 @@ step4_sbt.pkl
 /Ablation_V2/Devign/Ablations/**/test/prompts/prompts.jsonl
 /Ablation_V2/Devign/Ablations/**/test/retrieval/retrievals.jsonl
 
+# Raw per-sample ablation corpora are restartable local artifacts.  Keep the
+# compact manifests, metrics, predictions and notebooks under version control.
+/Ablation_V2/Devign/Ablations/**/test/inference/raw_responses.jsonl
+

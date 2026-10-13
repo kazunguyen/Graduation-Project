@@ -1,0 +1,55 @@
+{
+  "ablation_control": "frozen legacy prompt instruction replaces the GEPA instruction",
+  "artifacts": {
+    "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-GraphVerb/devign_test_reextracted/graphverb.jsonl",
+    "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C3-GEPA-prompt-optimization/test/prompts/prompts.jsonl",
+    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C3-GEPA-prompt-optimization/test/inference/raw_responses.jsonl",
+    "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C3-GEPA-prompt-optimization/test/retrieval/retrievals.jsonl",
+    "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/[src]/01_target_manifest/output/v3_devign_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "devign",
+    "max_targets": null,
+    "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
+    "run_inference": true,
+    "split": "test",
+    "workers": 4
+  },
+  "dataset": "devign",
+  "disabled_improvement": "C3",
+  "evaluation": {
+    "accuracy_valid": 0.5486822840409956,
+    "balanced_accuracy": 0.530921405778376,
+    "confusion_matrix": {
+      "fn": 863,
+      "fp": 370,
+      "tn": 1107,
+      "tp": 392
+    },
+    "f1": 0.3886960832920178,
+    "invalid_rate": 0.0,
+    "mcc": 0.06872120047518908,
+    "n_invalid": 0,
+    "n_responses": 2732,
+    "n_valid": 2732,
+    "precision": 0.5144356955380578,
+    "predicted_vulnerable_rate_valid": 0.27891654465592974,
+    "recall": 0.31235059760956174
+  },
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "DISABLED: frozen legacy prompt instruction replaces the GEPA instruction",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "output_isolated_from_full": true,
+  "pipeline": "GRACE_devign_no_c3_gepa_prompt_optimization",
+  "split": "test",
+  "status": "complete",
+  "target_count": 2732
+}

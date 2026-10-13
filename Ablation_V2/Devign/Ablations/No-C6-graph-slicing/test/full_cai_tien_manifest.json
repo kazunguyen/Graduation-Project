@@ -1,0 +1,55 @@
+{
+  "ablation_control": "fixed-cap whole-CPG verbalization replaces the backward slice",
+  "artifacts": {
+    "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-GraphVerb/devign_test_reextracted/graphverb.jsonl",
+    "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C6-graph-slicing/test/prompts/prompts.jsonl",
+    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C6-graph-slicing/test/inference/raw_responses.jsonl",
+    "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/No-C6-graph-slicing/test/retrieval/retrievals.jsonl",
+    "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/[src]/01_target_manifest/output/v3_devign_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "devign",
+    "max_targets": null,
+    "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
+    "run_inference": true,
+    "split": "test",
+    "workers": 4
+  },
+  "dataset": "devign",
+  "disabled_improvement": "C6",
+  "evaluation": {
+    "accuracy_valid": 0.5431918008784773,
+    "balanced_accuracy": 0.5232087223212768,
+    "confusion_matrix": {
+      "fn": 907,
+      "fp": 341,
+      "tn": 1136,
+      "tp": 348
+    },
+    "f1": 0.3580246913580247,
+    "invalid_rate": 0.0,
+    "mcc": 0.05326593373138263,
+    "n_invalid": 0,
+    "n_responses": 2732,
+    "n_valid": 2732,
+    "precision": 0.5050798258345428,
+    "predicted_vulnerable_rate_valid": 0.2521961932650073,
+    "recall": 0.27729083665338644
+  },
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=d0a1814d179d69ff1a39ac7f2a897f4edac14715e4407b21406448f5ee042347",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "DISABLED: fixed-cap whole-CPG verbalization replaces the backward slice",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "output_isolated_from_full": true,
+  "pipeline": "GRACE_devign_no_c6_graph_slicing",
+  "split": "test",
+  "status": "complete",
+  "target_count": 2732
+}

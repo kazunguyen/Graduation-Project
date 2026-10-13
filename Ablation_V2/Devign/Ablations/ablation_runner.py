@@ -10,6 +10,7 @@ from __future__ import annotations
 import heapq
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -173,9 +174,20 @@ def _whole_cpg_graphverb(cpg: dict[str, Any]) -> str:
     node_lines = [f"- {node_id}: {labels[node_id]}" for node_id in node_ids]
     edge_lines = []
     for edge in cpg.get("edges", []):
-        src, dst = str(edge.get("src")), str(edge.get("dst"))
+        if isinstance(edge, dict):
+            src, dst = str(edge.get("src")), str(edge.get("dst"))
+            label = str(edge.get("label", ""))
+        elif isinstance(edge, str):
+            # Joern edge strings may be bare ``src -> dst`` or include a
+            # bracketed label, e.g. ``src -> dst [DDG: arg]``.
+            match = re.fullmatch(r"\s*(\S+)\s*->\s*(\S+?)(?:\s*\[(.*?)\])?\s*", edge)
+            if match is None:
+                raise ValueError(f"Unsupported CPG edge encoding: {edge[:160]!r}")
+            src, dst, label = match.group(1), match.group(2), match.group(3) or ""
+        else:
+            raise TypeError(f"Unsupported CPG edge type: {type(edge).__name__}")
         if src in chosen and dst in chosen:
-            edge_lines.append(f"- {src} -> {dst} [{edge.get('label', '')}]")
+            edge_lines.append(f"- {src} -> {dst} [{label}]")
             if len(edge_lines) == FULL_CPG_EDGE_CAP:
                 break
     return "WHOLE CPG VIEW (FIXED CAP; NO SINK SLICE)\nNODES:\n" + "\n".join(node_lines) + "\nEDGES:\n" + "\n".join(edge_lines)
