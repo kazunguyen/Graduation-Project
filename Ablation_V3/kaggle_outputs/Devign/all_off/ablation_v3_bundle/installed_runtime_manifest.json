@@ -1,0 +1,43 @@
+{
+  "bundle_version": "ablation_v3_kaggle_bundle_v3",
+  "runtime_files": [
+    {
+      "path": "Graduation-Project/Ablation_V2/Devign/Ablations/Full-cai-tien/full_cai_tien_pipeline.py",
+      "sha256": "f4a0a91dbc5afb846e3421f7ac16e0e5b705930236323570e086603e6e34d50f"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Devign/Ablations/single_addition_runner.py",
+      "sha256": "5ac3a50fc4fd0aa82de561594a997eb92d3d2975f88d449a556282f08d68e9a2"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Devign/Contract/prompt_goc_v1_legacy.txt",
+      "sha256": "47b663fa746a9897798de5eab48788f097a068e3c702f6bd45dd03ec7195a777"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/Full-cai-tien/full_cai_tien_pipeline.py",
+      "sha256": "25e31876e1a10836690d03339a88d26022481039b669baa167a798ba1a473600"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/ablation_runner.py",
+      "sha256": "2d7e97fe2ad1f9fa142f322f863b0aea6cdf2fb62baf3e9f9a0aa16c933f1c17"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/single_addition_runner.py",
+      "sha256": "e317d89ace6f1e334f6a35d868e7ec8db8ecc1605acda5411550a7f1de6b0ce3"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V2/Reveal/Contract/prompt_goc_v1_legacy.txt",
+      "sha256": "6f02fe33a0249e933b24138b1c5bb1c1d2863bd6ee34efcf0b9417fbaa2d5240"
+    },
+    {
+      "path": "Graduation-Project/Ablation_V3/ablation_v3_runner.py",
+      "sha256": "540c5f66ec52f2e5829150674021316b295d4cd916f22907a066bd26f8db6762"
+    },
+    {
+      "path": "Graduation-Project/Grace-with-filters-v2/CONTRACT/parser/parse_prediction.py",
+      "sha256": "c8f9aa150457bd615e745ef379d79321c68ba550f85933123a76284e9d0ad416"
+    }
+  ],
+  "runtime_overlay_sha256": "6608be98cf0374e42a1d72b0f6ec5c8cf056227ad3370ff8603df327a16f88d8",
+  "source": "/kaggle/input/datasets/quangdung1111/ablation-v3-kaggle-bundle-zip/bundle_manifest.json"
+}

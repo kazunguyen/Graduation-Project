@@ -1,0 +1,2 @@
+# Preserve downloaded bytes so SHA-256 provenance remains valid after checkout.
+* -text

@@ -1,0 +1,11 @@
+shared_cache/
+runtime/
+Devign/outputs/
+Reveal/outputs/
+dist/
+# Preserve downloaded Kaggle outputs, including logs and retrieval checkpoints.
+!kaggle_outputs/**/*.log
+!kaggle_outputs/**/*.checkpoint*.jsonl
+
+# Each downloaded Devign graph corpus is 122,471,564 bytes (>100 MB).
+kaggle_outputs/**/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl

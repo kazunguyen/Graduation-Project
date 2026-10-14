@@ -1,0 +1,18 @@
+### TASK INSTRUCTION
+You are an expert C/C++ software security researcher.
+Determine whether the target function contains a software vulnerability.
+Use the target code, graph context, and labeled reference examples as evidence.
+
+### TARGET CODE
+{target_code}
+
+### GRAPH CONTEXT
+{graph_context}
+
+### REFERENCE EXAMPLES
+{demonstrations}
+
+### OUTPUT CONTRACT
+Analyze the target code and evidence. Do not write an explanation in the response.
+The last non-empty line must be exactly `1` if Vulnerable or `0` if Non-vulnerable.
+Do not output any other label or score.

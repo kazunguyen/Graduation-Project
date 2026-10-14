@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "cpg": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+    "graphverb": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V2/Devign/Code-GraphVerb/devign_test_reextracted/graphverb.jsonl",
+    "prompts": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Devign/outputs/all_off/codet5_base/test/prompts/prompts.jsonl",
+    "responses": null,
+    "retrievals": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Devign/outputs/all_off/codet5_base/test/retrieval/retrievals.jsonl",
+    "targets": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/GRACE_V3_EnhancedV1_Contracted/src/01_target_manifest/output/v3_devign_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "devign",
+    "inference_workers": 10,
+    "max_targets": null,
+    "retrieval_checkpoint_every": 10,
+    "root": "/kaggle/working/ablation_v3_bundle/workspace",
+    "run_inference": false,
+    "split": "test",
+    "workers": 1
+  },
+  "dataset": "devign",
+  "embedding_cache": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/shared_cache/embeddings/devign/codet5_base",
+  "embedding_cache_reused": false,
+  "evaluation": null,
+  "full_vs_off_semantics": "all_off: selected semantic model only, one top-1 demonstration, legacy prompt, raw graph context; C4 metrics remain enabled",
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=d0a1814d179d69ff1a39ac7f2a897f4edac14715e4407b21406448f5ee042347",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "pipeline": "GRACE_Ablation_V3_semantic_encoder_comparison",
+  "preparation_reused": true,
+  "recovered_from": "/kaggle/input/notebooks/quangdung1111/devign-semantic-models-all-off-ipynb/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Devign/outputs/all_off/codet5_base/test",
+  "semantic_model": {
+    "model_id": "Salesforce/codet5-base",
+    "pooling": "masked_mean_l2_normalized",
+    "precision": "float32",
+    "revision": "local_snapshot_or_huggingface_resolved_revision"
+  },
+  "semantic_model_key": "codet5_base",
+  "semantic_rank_cache_backend": "faiss_cpu_exact_global_and_per_class",
+  "setting": "all_off",
+  "split": "test",
+  "status": "prepared_before_inference",
+  "target_count": 2732,
+  "train_count": 21854
+}

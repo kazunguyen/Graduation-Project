@@ -1,0 +1,31 @@
+[
+  {
+    "source": "duchuynguyen1802/reveal-semantic-models-all-on-ipynb",
+    "dataset": "Reveal",
+    "setting": "all_on",
+    "downloaded_at_utc": "2026-10-14T07:49:06.310155+00:00",
+    "file_count": 51,
+    "bytes": 468832929,
+    "destination": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Reveal\\all_on"
+  },
+  {
+    "source": "quangdung1111/devign-semantic-models-all-off-ipynb",
+    "dataset": "Devign",
+    "setting": "all_off",
+    "downloaded_at_utc": "2026-10-14T07:50:15.752138+00:00",
+    "file_count": 51,
+    "bytes": 355632270,
+    "destination": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_off"
+  },
+  {
+    "source": "duchuynguyen1802/reveal-semantic-models-all-off-ipynb",
+    "dataset": "Reveal",
+    "setting": "all_off",
+    "version_label": "v4",
+    "status": "downloaded",
+    "downloaded_at_utc": "2026-10-14T07:55:12.030452+00:00",
+    "file_count": 51,
+    "bytes": 326981421,
+    "destination": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Reveal\\all_off"
+  }
+]

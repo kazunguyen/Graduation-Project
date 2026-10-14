@@ -1,0 +1,50 @@
+{
+  "artifacts": {
+    "cpg": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+    "graphverb": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
+    "prompts": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Reveal/outputs/all_on/codet5_base/test/prompts/prompts.jsonl",
+    "responses": null,
+    "retrievals": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Reveal/outputs/all_on/codet5_base/test/retrieval/retrievals.jsonl",
+    "targets": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/01_target_manifest/output/v5_reveal_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "reveal",
+    "inference_workers": 10,
+    "max_targets": null,
+    "root": "/kaggle/working/ablation_v3_bundle/workspace",
+    "run_inference": false,
+    "split": "test",
+    "workers": 1
+  },
+  "dataset": "reveal",
+  "embedding_cache": "/kaggle/working/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/shared_cache/embeddings/reveal/codet5_base",
+  "embedding_cache_reused": false,
+  "evaluation": null,
+  "full_vs_off_semantics": "all_on: semantic + current call/guard retrieval signals, stratified 2+2, MMR, GEPA, GraphVerb slice, security CoT",
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=7a2a90b39d832635e55c9bb6c73b5f4bfb436db23cb0e68f28d3b1d3eacd47a1",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "pipeline": "GRACE_Ablation_V3_semantic_encoder_comparison",
+  "preparation_reused": true,
+  "recovered_from": "/kaggle/input/notebooks/duchuynguyen1802/reveal-semantic-models-all-on-ipynb/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/Reveal/outputs/all_on/codet5_base/test",
+  "semantic_model": {
+    "model_id": "Salesforce/codet5-base",
+    "pooling": "masked_mean_l2_normalized",
+    "precision": "float32",
+    "revision": "local_snapshot_or_huggingface_resolved_revision"
+  },
+  "semantic_model_key": "codet5_base",
+  "semantic_rank_cache_backend": "faiss_cpu_exact_global_and_per_class",
+  "setting": "all_on",
+  "split": "test",
+  "status": "prepared_before_inference",
+  "target_count": 2274,
+  "train_count": 18187
+}
