@@ -1,0 +1,14 @@
+__pycache__/
+# Reproducible binary caches: Devign ~235 MiB + ReVeal ~150 MiB.
+# Code and paper profiles share these local CodeT5/projection/Joern artifacts.
+shared_cache/
+tmp_checks/
+**/technical_smoke/
+runs/*.log
+runs/.batch.lock
+runs/.cpg_export.lock
+gpu_embedding_job/runtime/
+
+# Kaggle output archives/model duplicates and cache replacement backups.
+kaggle_gpu_job/downloads/
+kaggle_gpu_job/imports/*/
