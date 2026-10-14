@@ -1,0 +1,170 @@
+{
+  "bundle_version": "ablation_v3_kaggle_bundle_v3",
+  "contains_frozen_test_labels": true,
+  "datasets": [
+    "devign",
+    "reveal"
+  ],
+  "files": [
+    {
+      "bytes": 46628,
+      "path": "Graduation-Project/Ablation_V2/Devign/Ablations/Full-cai-tien/full_cai_tien_pipeline.py",
+      "sha256": "f4a0a91dbc5afb846e3421f7ac16e0e5b705930236323570e086603e6e34d50f"
+    },
+    {
+      "bytes": 20186,
+      "path": "Graduation-Project/Ablation_V2/Devign/Ablations/single_addition_runner.py",
+      "sha256": "5ac3a50fc4fd0aa82de561594a997eb92d3d2975f88d449a556282f08d68e9a2"
+    },
+    {
+      "bytes": 122471564,
+      "path": "Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+      "sha256": "5ef7880e2150fa4bfca16359d20d2050db35961e1823444f79c5ecaef8850718"
+    },
+    {
+      "bytes": 12674266,
+      "path": "Graduation-Project/Ablation_V2/Devign/Code-GraphVerb/devign_test_reextracted/graphverb.jsonl",
+      "sha256": "5d42b077ea847557ab3ec660ec12284e9264a4c758c53f49d829dd74488d19ae"
+    },
+    {
+      "bytes": 1045,
+      "path": "Graduation-Project/Ablation_V2/Devign/Contract/devign_ablation_contract.yaml",
+      "sha256": "d11128b4397c5a24a1dc93b9d9e957f4bb2221273406ac5c85d71e5c1c512b4d"
+    },
+    {
+      "bytes": 776,
+      "path": "Graduation-Project/Ablation_V2/Devign/Contract/devign_test_manifest.json",
+      "sha256": "0d2207a5f893a6c140d8073475a2b57b92178e253257ae54dbcbeb9c8bfd07a8"
+    },
+    {
+      "bytes": 240,
+      "path": "Graduation-Project/Ablation_V2/Devign/Contract/prompt_goc_v1_legacy.txt",
+      "sha256": "47b663fa746a9897798de5eab48788f097a068e3c702f6bd45dd03ec7195a777"
+    },
+    {
+      "bytes": 661,
+      "path": "Graduation-Project/Ablation_V2/Devign/Contract/prompt_template.txt",
+      "sha256": "7b018e2a1e7388e6118c1f7a7fb6b41fdb7db91684d41c64f49273fd349cb098"
+    },
+    {
+      "bytes": 34621,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/Full-cai-tien/full_cai_tien_pipeline.py",
+      "sha256": "25e31876e1a10836690d03339a88d26022481039b669baa167a798ba1a473600"
+    },
+    {
+      "bytes": 25967,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/ablation_runner.py",
+      "sha256": "2d7e97fe2ad1f9fa142f322f863b0aea6cdf2fb62baf3e9f9a0aa16c933f1c17"
+    },
+    {
+      "bytes": 20579,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Ablations/single_addition_runner.py",
+      "sha256": "e317d89ace6f1e334f6a35d868e7ec8db8ecc1605acda5411550a7f1de6b0ce3"
+    },
+    {
+      "bytes": 79082764,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+      "sha256": "09fdf2241b0f7e0a6e2a899f327c2f5d078001158cc0529c9fb64b705959e863"
+    },
+    {
+      "bytes": 9721017,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
+      "sha256": "204890543d00ed4f715ea23101f359208744240424e23c0dc24dfd7d4fbb2386"
+    },
+    {
+      "bytes": 565,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Contract/prompt_goc_v1_legacy.txt",
+      "sha256": "6f02fe33a0249e933b24138b1c5bb1c1d2863bd6ee34efcf0b9417fbaa2d5240"
+    },
+    {
+      "bytes": 563,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Contract/prompt_template.txt",
+      "sha256": "77ecbd4d6f09a2334a56a90baaee0684fc02ef6f101bb1f9189f71f2d7abe2fd"
+    },
+    {
+      "bytes": 1895,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Contract/reveal_ablation_contract.yaml",
+      "sha256": "3b5cc89203bd82a61d2fab74ca9a0d9d2c6713be162d06740db92f9370a37271"
+    },
+    {
+      "bytes": 624,
+      "path": "Graduation-Project/Ablation_V2/Reveal/Contract/reveal_test_manifest.json",
+      "sha256": "4f1964703e7e9c885b73d127ed66c1b5d41281cd912085c36ac080036d334dbc"
+    },
+    {
+      "bytes": 35498,
+      "path": "Graduation-Project/Ablation_V3/ablation_v3_runner.py",
+      "sha256": "ed881c3acbffc8fafa179b2c6b9461773d708c1eb2d4a8f7e69ce39493185e1a"
+    },
+    {
+      "bytes": 551,
+      "path": "Graduation-Project/GRACE_V3_EnhancedV1_Contracted/src/01_target_manifest/output/v3_devign_test_full/manifest.json",
+      "sha256": "f8d8824276efdf62c89fcdf86aca7d50151269c8a9054d32d2e43a582f83fec1"
+    },
+    {
+      "bytes": 250270,
+      "path": "Graduation-Project/GRACE_V3_EnhancedV1_Contracted/src/01_target_manifest/output/v3_devign_test_full/sealed_labels.jsonl",
+      "sha256": "a92e34181882a812d4b59950be4536efc38a4517aa9c4bae653e5dbb0587d638"
+    },
+    {
+      "bytes": 6949134,
+      "path": "Graduation-Project/GRACE_V3_EnhancedV1_Contracted/src/01_target_manifest/output/v3_devign_test_full/targets.jsonl",
+      "sha256": "676644c19c340505a8e397be93220cf4f8f727d3c8688bc4573e24875a30c134"
+    },
+    {
+      "bytes": 192454,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/00_gepa_optimization/output/devign/optimization_manifest.json",
+      "sha256": "fe22521396e21095ecc19edc520441a641fa229b540b7a90b50112db05a3591f"
+    },
+    {
+      "bytes": 1196,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/00_gepa_optimization/output/devign/optimized_instruction.txt",
+      "sha256": "d0a1814d179d69ff1a39ac7f2a897f4edac14715e4407b21406448f5ee042347"
+    },
+    {
+      "bytes": 216444,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/00_gepa_optimization/output/reveal/optimization_manifest.json",
+      "sha256": "bd9fa1facb4e1acaec55e4c0f1c60b668bd00c51194e7f434d4b20bcc6b5dca6"
+    },
+    {
+      "bytes": 1261,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/00_gepa_optimization/output/reveal/optimized_instruction.txt",
+      "sha256": "7a2a90b39d832635e55c9bb6c73b5f4bfb436db23cb0e68f28d3b1d3eacd47a1"
+    },
+    {
+      "bytes": 551,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/01_target_manifest/output/v5_reveal_test_full/manifest.json",
+      "sha256": "767ac2c5e47ef3f9293bcc21d3d229603bb4864e01a2453cbdbbcc44faa46740"
+    },
+    {
+      "bytes": 252155,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/01_target_manifest/output/v5_reveal_test_full/sealed_labels.jsonl",
+      "sha256": "af55a5a36697d7188d2f0d794282c2cdd25b36613d80933f1f50d1cfddf0a604"
+    },
+    {
+      "bytes": 4449174,
+      "path": "Graduation-Project/GRACE_V5_V1_GEPA_Contracted/src/01_target_manifest/output/v5_reveal_test_full/targets.jsonl",
+      "sha256": "b789b03b6d344c1f88741aee530f39ee27035c78f51eb75b4d27b3f9f7fa503a"
+    },
+    {
+      "bytes": 899,
+      "path": "Graduation-Project/Grace-with-filters-v2/CONTRACT/datasets/canonical_schema.yaml",
+      "sha256": "bd34178942c92698c92c6af8392b87b2d3b987496db32ea7b0be4c8a747673af"
+    },
+    {
+      "bytes": 3448,
+      "path": "Graduation-Project/Grace-with-filters-v2/CONTRACT/datasets/dataset_manifest.json",
+      "sha256": "c1f40056953fa3062867e0e9dfdf1dda2a1f7fcfd9c37ffab9a0f0cba1fc31cc"
+    },
+    {
+      "bytes": 1125,
+      "path": "Graduation-Project/Grace-with-filters-v2/CONTRACT/parser/parse_prediction.py",
+      "sha256": "c8f9aa150457bd615e745ef379d79321c68ba550f85933123a76284e9d0ad416"
+    },
+    {
+      "bytes": 3658,
+      "path": "Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
+      "sha256": "becd38a9afd9677f2cdee47b1669f0442e53dd82c4b001c137d90d83a6710b3c"
+    }
+  ]
+}

@@ -64,5 +64,27 @@
         "output": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_off\\ablation_v3_bundle\\workspace\\Graduation-Project\\Ablation_V3\\Devign\\outputs\\all_off\\codet5_base\\test"
       }
     ]
+  },
+  {
+    "source": "quangdung1111/devign-semantic-models-all-on-ipynb",
+    "version_label": null,
+    "file_count": 61,
+    "bytes": 549604991,
+    "directory": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_on",
+    "embedding_cache_saved": true,
+    "models": [
+      {
+        "model": "bge_code_v1",
+        "target_count": 2732,
+        "validated": true,
+        "output": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_on\\ablation_v3_bundle\\workspace\\Graduation-Project\\Ablation_V3\\Devign\\outputs\\all_on\\bge_code_v1\\test"
+      },
+      {
+        "model": "codet5_base",
+        "target_count": 2732,
+        "validated": true,
+        "output": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_on\\ablation_v3_bundle\\workspace\\Graduation-Project\\Ablation_V3\\Devign\\outputs\\all_on\\codet5_base\\test"
+      }
+    ]
   }
 ]

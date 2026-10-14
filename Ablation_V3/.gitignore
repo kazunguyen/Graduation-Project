@@ -1,5 +1,5 @@
-shared_cache/
-runtime/
+/shared_cache/
+/runtime/
 Devign/outputs/
 Reveal/outputs/
 dist/
@@ -7,5 +7,8 @@ dist/
 !kaggle_outputs/**/*.log
 !kaggle_outputs/**/*.checkpoint*.jsonl
 
-# Each downloaded Devign graph corpus is 122,471,564 bytes (>100 MB).
+# Each of the four downloaded Devign graph corpora is 122,471,564 bytes (>100 MB).
 kaggle_outputs/**/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl
+
+# Cache paths exceed the repository hook's 200-character limit; version their ZIP.
+kaggle_outputs/Devign/all_on/ablation_v3_bundle/workspace/Graduation-Project/Ablation_V3/shared_cache/

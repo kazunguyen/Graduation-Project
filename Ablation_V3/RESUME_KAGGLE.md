@@ -1,15 +1,15 @@
 # Khôi phục các lần chạy Kaggle vừa tải về
 
-Traceback và log gốc được giữ trong `diagnostics/downloaded_runs/`; các manifest in trong log được trích vào `diagnostics/downloaded_run_recovery_report.json`.
+Output đầy đủ của bốn lần chạy đã được tải vào `kaggle_outputs/`. Mỗi notebook có hai arm encoder đã hoàn thành retrieval và prompt: Devign 2.732 target/encoder, ReVeal 2.274 target/encoder. Xem [kaggle_outputs/README.md](kaggle_outputs/README.md) và `kaggle_outputs/validation_report.json`.
 
-| Notebook | Log cho thấy |
+| Notebook | Output đã tải |
 | --- | --- |
-| Devign all-off | BGE và CodeT5 đã hoàn thành chuẩn bị; lỗi ở bước in MCC vì `evaluation=None`. |
-| ReVeal all-on | BGE và CodeT5 đã hoàn thành chuẩn bị; lỗi ở bước in MCC vì `evaluation=None`. |
-| ReVeal all-off | BGE và CodeT5 đã hoàn thành chuẩn bị; lỗi ở bước in MCC vì `evaluation=None`. |
-| Devign all-on | BGE đã hoàn thành retrieval 2732/2732 và đi qua tạo prompt, rồi pipeline cũ đọc `targets` sau khi giải phóng biến. Chưa bắt đầu CodeT5. |
+| Devign all-off | BGE và CodeT5 hoàn thành chuẩn bị. |
+| ReVeal all-on | BGE và CodeT5 hoàn thành chuẩn bị. |
+| ReVeal all-off | BGE và CodeT5 hoàn thành chuẩn bị; lấy bản v4 vì v5 bị hủy và không có output. |
+| Devign all-on | BGE và CodeT5 hoàn thành chuẩn bị; output còn giữ cache CodeT5. |
 
-Nếu session của ba notebook chỉ lỗi in kết quả còn sống, chép `show_prepared_results.py` vào một cell mới và chạy. Nó chỉ đọc kết quả đã có và không chạy lại pipeline.
+Traceback và log notebook lỗi trước khi sửa vẫn được giữ trong `diagnostics/downloaded_runs/`; `diagnostics/downloaded_run_recovery_report.json` là báo cáo lịch sử của các notebook lỗi đó. Các script sửa phiên và in kết quả dùng một lần đã được dọn sau khi tải đủ output.
 
 Để chạy tiếp bằng notebook đã sửa:
 

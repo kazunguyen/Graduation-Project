@@ -1,4 +1,4 @@
-"""Download the three completed Kaggle runs into isolated local directories.
+"""Download the four completed Kaggle runs into isolated local directories.
 
 Credentials remain in the user's existing Kaggle configuration. A UTF-16 token
 file is decoded into this process's environment without rewriting/printing it.
@@ -20,6 +20,7 @@ RUNS = (
     ("duchuynguyen1802/reveal-semantic-models-all-off-ipynb", "Reveal", "all_off"),
     ("duchuynguyen1802/reveal-semantic-models-all-on-ipynb", "Reveal", "all_on"),
     ("quangdung1111/devign-semantic-models-all-off-ipynb", "Devign", "all_off"),
+    ("quangdung1111/devign-semantic-models-all-on-ipynb", "Devign", "all_on"),
 )
 SAVED_VERSION_LABELS = {
     "duchuynguyen1802/reveal-semantic-models-all-off-ipynb": "v4",

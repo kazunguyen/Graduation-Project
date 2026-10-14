@@ -32,7 +32,7 @@ The runner uses Kaggle's GPU when PyTorch reports enough free VRAM, otherwise it
 
 Completed retrieval/prompt artifacts are validated and reused before loading training data or either encoder when inference is disabled. To resume in a fresh notebook, keep the original artifact Dataset attached and add the previous notebook's saved Output as another Input. The runner discovers saved `Graduation-Project/Ablation_V3` directories, restores complete arms, and validates restored embedding/ranking caches for incomplete arms. See [RESUME_KAGGLE.md](RESUME_KAGGLE.md). A downloaded `.ipynb` contains logs and paths, not the external JSONL/NumPy files required for this recovery.
 
-When inference is disabled, `evaluation` is `None`; the notebook summary handles this explicitly and reports no MCC or balanced accuracy. If an old session failed only while displaying that summary, `show_prepared_results.py` prints the existing results without rerunning the pipeline.
+When inference is disabled, `evaluation` is `None`; the notebook summary handles this explicitly and reports no MCC or balanced accuracy. Saved outputs from all four completed Kaggle runs are organized under `kaggle_outputs/`; see [kaggle_outputs/README.md](kaggle_outputs/README.md) for download provenance and validation results.
 
 ## Arms and interpretation
 
@@ -56,4 +56,4 @@ Bundle v3 includes both datasets’ legacy prompt files required by all-off, the
 
 To regenerate standalone notebooks after changing runtime source, run `package_kaggle_bundle.py` followed by `refresh_kaggle_notebooks.py`. The refresh embeds `kaggle_bundle_loader.py` and runtime source from the verified v3 ZIP in all four notebooks. The exported Reveal failures used for diagnosis are preserved under `Reveal/diagnostics/`; updated notebooks have clean output cells.
 
-If an old notebook session has already finished embeddings/retrieval and failed on the missing legacy prompt, paste the contents of `repair_kaggle_session_v3.py` into a new cell in that same session and execute it. Then rerun only the cell containing `results = run_notebook(...)`. The repair adds the exact legacy prompt files and repairs/reloads the old runner schema without deleting caches; it also sets `RUN_INFERENCE=False`. Rerunning an old bootstrap would copy the old runtime over the repair. For a fresh session, use the updated standalone notebook with the existing compatible data bundle.
+The obsolete session-repair and result-printing scripts have been removed after downloading the completed runs. Use the updated standalone notebook with the compatible data bundle and saved Output inputs to reuse preparation artifacts.

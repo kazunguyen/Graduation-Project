@@ -27,5 +27,16 @@
     "file_count": 51,
     "bytes": 326981421,
     "destination": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Reveal\\all_off"
+  },
+  {
+    "source": "quangdung1111/devign-semantic-models-all-on-ipynb",
+    "dataset": "Devign",
+    "setting": "all_on",
+    "version_label": null,
+    "status": "downloaded",
+    "downloaded_at_utc": "2026-10-14T08:14:29.948002+00:00",
+    "file_count": 61,
+    "bytes": 549604991,
+    "destination": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\Ablation_V3\\kaggle_outputs\\Devign\\all_on"
   }
 ]

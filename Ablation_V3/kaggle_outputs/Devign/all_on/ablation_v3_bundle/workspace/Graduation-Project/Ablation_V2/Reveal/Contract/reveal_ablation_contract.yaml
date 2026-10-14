@@ -1,0 +1,41 @@
+contract_name: reveal_ablation_v1
+dataset: reveal
+canonical_dataset_revision: claudios/ReVeal@71f62e1e6e2053173e7de31a342d2c38b3fe2dcc
+target_id: canonical_record_id
+join_key: [record_id, code_sha256]
+label_policy: sealed_until_evaluation
+selection_split: validation
+confirmatory_split: test_after_configuration_freeze
+test_cohort_manifest: reveal_test_manifest.json
+test_target_count: 2274
+test_target_source: ../../../GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/targets.jsonl
+test_label_source: ../../../GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/sealed_labels.jsonl
+shared_runtime_contract: ../../../STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml
+prompt_template: prompt_template.txt
+required_target_fields: [record_id, code, code_sha256]
+required_cpg_fields: [record_id, code_sha256, graph_status, nodes, edges]
+required_graphverb_fields: [record_id, code_sha256, graph_status, graph_view, graphverb]
+admissible_graph_status_for_graph_claim: joern_exported
+graph_claim_requires_nonempty_nodes_and_edges: true
+non_admissible_graph_statuses: [joern_exported_empty, failed, missing]
+ablation_rules:
+  same_target_ids_within_pair: true
+  same_train_pool_within_pair: true
+  target_labels_in_prompt: false
+  change_one_factor_only: true
+  report_invalid_rate: true
+  report_confusion_matrix: true
+  primary_metrics: [mcc, balanced_accuracy]
+known_history:
+  prior_test_evaluation: v5_reveal_test_full
+  prior_test_count: 2274
+  prior_valid_response_count: 604
+  prior_invalid_response_count: 1670
+  prior_invalid_rate: 0.734388742695
+known_graph_artifact:
+  source: ../../../GRACE_V5_V1_GEPA_Contracted/[src]/02_graph_evidence/output/v5_reveal_test_full/graphs.jsonl
+  count: 2274
+  joern_exported_status_count: 2045
+  joern_exported_empty_status_count: 229
+  parsed_nonempty_node_count: 0
+  graph_claim_ready: false
