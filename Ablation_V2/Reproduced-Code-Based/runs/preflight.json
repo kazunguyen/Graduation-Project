@@ -1,0 +1,54 @@
+{
+  "python": "/usr/bin/python3",
+  "dependencies": {
+    "torch": true,
+    "transformers": true,
+    "numpy": true,
+    "yaml": true,
+    "pyarrow": true,
+    "sklearn": true,
+    "rapidfuzz": true,
+    "google.genai": true,
+    "google.auth": true,
+    "psutil": true
+  },
+  "cuda_available": false,
+  "disk_free_gb": 2.27,
+  "available_ram_gb": 4.09,
+  "cpu_count": 16,
+  "local_codet5_checkpoint_present": true,
+  "model_dir": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reproduced-Code-Based/kaggle_gpu_job/downloads/quangdung1111-grace-kaggle-gpu-ipynb/downloads/model",
+  "joern_home": "/home/yungn/tools/joern/y/joern-cli",
+  "joern_tools_present": true,
+  "adc_refresh_ok": true,
+  "vertex_project": "grace-enhanced",
+  "vertex_location": "global",
+  "outputs": {
+    "Reproduced-Code-Based/devign": {
+      "run_manifest.json": false,
+      "freeze.json": false,
+      "completion.json": false
+    },
+    "Reproduced-Code-Based/reveal": {
+      "run_manifest.json": false,
+      "freeze.json": false,
+      "completion.json": false
+    },
+    "Reproduced-Paper-Based/devign": {
+      "run_manifest.json": false,
+      "freeze.json": false,
+      "completion.json": false
+    },
+    "Reproduced-Paper-Based/reveal": {
+      "run_manifest.json": false,
+      "freeze.json": false,
+      "completion.json": false
+    }
+  },
+  "notebook_dependencies": {
+    "nbclient": true,
+    "nbformat": true,
+    "jupyter_client": true,
+    "ipykernel": true
+  }
+}

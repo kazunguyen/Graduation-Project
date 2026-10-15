@@ -1,0 +1,60 @@
+{
+  "devign/validation": {
+    "target_count": 2604,
+    "index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_validation_reextracted/graphs.jsonl",
+    "stats": {
+      "index_rows": 2604,
+      "missing_source_cpg": 2604,
+      "empty_node_edge_payload": 2604,
+      "binary_at_deterministic_card": 1,
+      "binary_with_exact_source": 1
+    },
+    "examples": [
+      {
+        "record_id": "devign:validation:2209",
+        "binary": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_validation_reextracted/cpg/0002318480ac5f5ba1c216e9/target.bin",
+        "bytes": 89659
+      }
+    ]
+  },
+  "devign/test": {
+    "target_count": 2732,
+    "index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/graphs.jsonl",
+    "stats": {
+      "index_rows": 2732,
+      "missing_source_cpg": 0,
+      "empty_node_edge_payload": 120,
+      "binary_at_deterministic_card": 706,
+      "binary_with_exact_source": 706
+    },
+    "examples": [
+      {
+        "record_id": "devign:test:3",
+        "binary": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/cpg/20cc39559eccce24f326d30d/target.bin",
+        "bytes": 111480
+      },
+      {
+        "record_id": "devign:test:12",
+        "binary": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_test_reextracted/cpg/5abbfc33a71f3d430877fb43/target.bin",
+        "bytes": 126734
+      }
+    ]
+  },
+  "reveal/validation": {
+    "target_count": 2273,
+    "index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reproduced-Code-Based/shared_cache/canonical/reveal_validation/no_previous_graphs.jsonl",
+    "stats": {},
+    "examples": []
+  },
+  "reveal/test": {
+    "target_count": 2274,
+    "index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+    "stats": {
+      "index_rows": 2274,
+      "missing_source_cpg": 0,
+      "empty_node_edge_payload": 229
+    },
+    "examples": []
+  },
+  "disk_free_gib": 5.960437774658203
+}
