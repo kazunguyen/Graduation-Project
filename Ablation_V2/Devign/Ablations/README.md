@@ -36,3 +36,7 @@ Full bật C1/C2/C3/C5/C6/C7/C8. Mỗi No-C chỉ tắt thành phần tương �
 Không chạy lại Vertex chỉ để kiểm tra implementation. Kết quả v2 chỉ được báo sau khi thực thi và evaluation hoàn tất; không gắn nhãn code-based cho metric cũ.
 
 Chi tiết kiểm tra: [VALIDATION_V2.md](VALIDATION_V2.md).
+
+## Chuẩn bị retrieval trên Google Colab
+
+Notebook chạy prepare/freeze cho đủ 16 arm trên CPU: [Colab/devign_retrieval_colab.ipynb](Colab/devign_retrieval_colab.ipynb). Tạo gói cache tối thiểu bằng `python Colab/build_colab_bundle.py`, tải `Colab/devign_retrieval_bundle.tar.gz` lên Google Drive rồi chạy notebook. Runner hiện xử lý target tuần tự; `workers` chưa bật song song trong stage prepare.

@@ -267,3 +267,9 @@ step4_sbt.pkl
 /Ablation_V2/Reveal/Ablations/_v2/
 /Ablation_V2/Devign/Ablations/*/test_v2/
 /Ablation_V2/Reveal/Ablations/*/test_v2/
+
+# Locally generated minimal CPU retrieval bundle for Google Colab (>100MB).
+/Ablation_V2/Devign/Ablations/Colab/devign_retrieval_bundle.tar.gz
+
+# Generated Google Colab bundle exceeds 100 MiB; keep local only.
+/Ablation_V2/Reveal/Ablations/Colab/reveal_retrieval_bundle.tar.gz

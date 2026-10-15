@@ -12,9 +12,12 @@ import json
 import math
 import os
 import re
+import threading
 import time
+import gc
+import tempfile
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -26,6 +29,8 @@ class PipelineConfig:
     dataset: str = "devign"
     split: str = "validation"
     workers: int = 4
+    inference_workers: int = 10
+    retrieval_checkpoint_every: int = 10
     run_inference: bool = True
     max_targets: int | None = None
 
@@ -52,6 +57,50 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
                 except json.JSONDecodeError as exc:
                     raise ValueError(f"Invalid JSONL at {path}:{line_number}") from exc
     return rows
+
+
+def iter_jsonl(path: Path):
+    """Stream JSONL rows so large CPG and prompt artifacts stay off the heap."""
+    with path.open(encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, 1):
+            if line.strip():
+                try:
+                    yield json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"Invalid JSONL at {path}:{line_number}") from exc
+
+
+def _repair_jsonl_tail(path: Path) -> None:
+    """Drop only an incomplete final JSONL line left by an interrupted append."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return
+    with path.open("r+b") as handle:
+        handle.seek(-1, os.SEEK_END)
+        if handle.read(1) == b"\n":
+            return
+        position = path.stat().st_size
+        chunk_size = 64 * 1024
+        truncate_to = 0
+        while position > 0:
+            start = max(0, position - chunk_size)
+            handle.seek(start)
+            chunk = handle.read(position - start)
+            offset = chunk.rfind(b"\n")
+            if offset >= 0:
+                truncate_to = start + offset + 1
+                break
+            position = start
+        handle.truncate(truncate_to)
+
+
+def _append_jsonl_rows(path: Path, rows: Iterable[dict[str, Any]], *, durable: bool) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        handle.flush()
+        if durable:
+            os.fsync(handle.fileno())
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -152,30 +201,48 @@ def validate_fixed_test_manifest(config: PipelineConfig, p: dict[str, Path], tar
 
 
 def load_contract_train_rows(config: PipelineConfig, evaluation: dict[str, Any]) -> list[dict[str, Any]]:
-    """Load the contract-pinned training parquet; labels stay inside retrieval only."""
+    """Download and load the contract-pinned public HF train split."""
     try:
         import pyarrow.parquet as pq
     except ImportError as exc:
         raise RuntimeError("pyarrow is required to load the contract-pinned train pool") from exc
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as exc:
+        raise RuntimeError("huggingface_hub is required to download the contract-pinned train pool") from exc
     manifest_path = (Path(config.root) / "Graduation-Project" / "Grace-with-filters-v2" / "[CONTRACT]" / "datasets" / "dataset_manifest.json").resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     matches = [item for item in manifest["files"] if item["dataset"] == config.dataset and item["split"] == "train"]
     if len(matches) != 1:
         raise ValueError(f"Expected one contract train file, got {matches}")
-    parquet_path = manifest_path.parent / matches[0]["path"]
-    # ``local_snapshot`` is defined relative to the shared evaluation contract
-    # (``STANDARD_FOR_ALL_INFERENCES``), not relative to dataset_manifest.json.
-    # Resolving it from the latter duplicated ``Grace-with-filters-v2/[CONTRACT]``
-    # and falsely rejected the contract-pinned train parquet.
-    shared_contract = (Path(config.root) / "Graduation-Project" / "STANDARD_FOR_ALL_INFERENCES" / "evaluation_contract.yaml").resolve()
-    snapshot_root = (shared_contract.parent / evaluation["dataset_split"][config.dataset]["local_snapshot"]).resolve()
-    if not parquet_path.resolve().is_relative_to(snapshot_root):
-        raise ValueError("Train parquet escaped the contract snapshot root")
+    dataset_spec = evaluation["dataset_split"][config.dataset]
+    dataset_version = dataset_spec["dataset_version"]
+    if "@" not in dataset_version:
+        raise ValueError(f"Dataset contract must pin a Hugging Face revision: {dataset_version}")
+    repo_id, revision = dataset_version.rsplit("@", 1)
+    relative_path = matches[0]["path"].replace("\\", "/")
+    marker = "/data/"
+    if marker not in relative_path:
+        raise ValueError(f"Expected a HF parquet path under data/: {relative_path}")
+    filename = "data/" + relative_path.split(marker, 1)[1]
+    parquet_path = Path(hf_hub_download(
+        repo_id=repo_id,
+        filename=filename,
+        repo_type="dataset",
+        revision=revision,
+        token=os.environ.get("HF_TOKEN") or None,
+    ))
+    actual_sha256 = sha256_file(parquet_path)
+    if actual_sha256 != matches[0]["sha256"]:
+        raise ValueError(
+            f"Downloaded {repo_id}@{revision}/{filename} failed contract SHA-256: "
+            f"expected {matches[0]['sha256']}, got {actual_sha256}"
+        )
     schema_path = (Path(config.root) / "Graduation-Project" / "Grace-with-filters-v2" / "[CONTRACT]" / "datasets" / "canonical_schema.yaml").resolve()
     schema = load_yaml(schema_path)
     adapter = schema["adapters"][config.dataset]
     rows: list[dict[str, Any]] = []
-    for raw_batch in pq.ParquetFile(parquet_path).iter_batches(batch_size=1024):
+    for raw_batch in pq.ParquetFile(parquet_path).iter_batches(batch_size=128):
         for raw in raw_batch.to_pylist():
             code = str(raw[adapter["code"]])
             label = int(raw[adapter["label"]])
@@ -270,33 +337,104 @@ def retrieve_one(target: dict[str, Any], train_features: list[tuple[dict[str, An
     }
 
 
+def retrieval_artifact_complete(path: Path, targets: list[dict[str, Any]]) -> bool:
+    if not path.is_file():
+        return False
+    expected = {target["record_id"]: target["code_sha256"] for target in targets}
+    found: set[str] = set()
+    try:
+        for row in iter_jsonl(path):
+            record_id = row.get("record_id")
+            if (row.get("retrieval_schema_version") != RETRIEVAL_SCHEMA_VERSION
+                    or row.get("code_sha256") != expected.get(record_id)
+                    or record_id in found):
+                return False
+            found.add(record_id)
+    except (ValueError, OSError):
+        return False
+    return found == set(expected)
+
+
 def run_retrieval(config: PipelineConfig, targets: list[dict[str, Any]], train: list[dict[str, Any]], output: Path) -> Path:
     path = output / "retrievals.jsonl"
-    checkpoint = output / "retrievals.checkpoint.jsonl"
-    train_features = [(row, features(row["code"])) for row in train]
-    prior = {row["record_id"]: row for row in read_jsonl(checkpoint)} if checkpoint.is_file() else {}
+    checkpoint = output / "retrievals.checkpoint.v2.jsonl"
+    output.mkdir(parents=True, exist_ok=True)
     target_hashes = {target["record_id"]: target["code_sha256"] for target in targets}
-    reusable = {
-        row["record_id"]: row
-        for row in prior.values()
-        if row.get("retrieval_schema_version") == RETRIEVAL_SCHEMA_VERSION
-        and row.get("code_sha256") == target_hashes.get(row["record_id"])
-    }
-    pending = [target for target in targets if target["record_id"] not in reusable]
-    fresh: list[dict[str, Any]] = []
+    if not checkpoint.exists():
+        legacy_ids: set[str] = set()
+        migrated_count = 0
+        with checkpoint.open("a", encoding="utf-8", newline="\n") as destination:
+            for legacy in (output / "retrievals.checkpoint.jsonl", path):
+                if not legacy.is_file():
+                    continue
+                for row in iter_jsonl(legacy):
+                    record_id = row.get("record_id")
+                    if (record_id not in legacy_ids
+                            and row.get("retrieval_schema_version") == RETRIEVAL_SCHEMA_VERSION
+                            and row.get("code_sha256") == target_hashes.get(record_id)):
+                        destination.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+                        legacy_ids.add(record_id)
+                        migrated_count += 1
+            destination.flush()
+            if migrated_count:
+                os.fsync(destination.fileno())
+        if migrated_count:
+            print(f"retrieval checkpoint: reused {migrated_count} matching previous rows", flush=True)
+    _repair_jsonl_tail(checkpoint)
+    reusable_ids: set[str] = set()
+    if checkpoint.is_file():
+        for row in iter_jsonl(checkpoint):
+            record_id = row.get("record_id")
+            if (row.get("retrieval_schema_version") == RETRIEVAL_SCHEMA_VERSION
+                    and row.get("code_sha256") == target_hashes.get(record_id)):
+                reusable_ids.add(record_id)
+    pending = [target for target in targets if target["record_id"] not in reusable_ids]
+    checkpoint_every = max(1, int(config.retrieval_checkpoint_every))
+    train_features = [(row, features(row["code"])) for row in train] if pending else []
+    if pending and not train_features:
+        raise RuntimeError(f"Retrieval has {len(pending)} pending targets but no training examples were loaded")
     with ThreadPoolExecutor(max_workers=max(1, config.workers)) as executor:
-        for index, row in enumerate(executor.map(lambda target: retrieve_one(target, train_features), pending), 1):
-            fresh.append(row)
-            if index % 100 == 0 or index == len(pending):
-                write_jsonl(checkpoint, [*reusable.values(), *fresh])
-                print(f"retrieval: {index}/{len(pending)} new; total={len(reusable) + len(fresh)}", flush=True)
-    merged = {**reusable, **{row["record_id"]: row for row in fresh}}
-    write_jsonl(checkpoint, (merged[target["record_id"]] for target in targets))
-    write_jsonl(path, (merged[target["record_id"]] for target in targets))
-    write_json(output / "retrieval_manifest.json", {
+        for start in range(0, len(pending), checkpoint_every):
+            batch_targets = pending[start:start + checkpoint_every]
+            batch_rows = list(executor.map(lambda target: retrieve_one(target, train_features), batch_targets))
+            _append_jsonl_rows(checkpoint, batch_rows, durable=True)
+            print(f"retrieval checkpoint: {min(start + len(batch_rows), len(pending))}/{len(pending)} new; batch={len(batch_rows)}", flush=True)
+    checkpoint_offsets: dict[str, int] = {}
+    with checkpoint.open("rb") as source:
+        while True:
+            offset = source.tell()
+            line = source.readline()
+            if not line:
+                break
+            row = json.loads(line)
+            record_id = row.get("record_id")
+            if (row.get("retrieval_schema_version") == RETRIEVAL_SCHEMA_VERSION
+                    and row.get("code_sha256") == target_hashes.get(record_id)):
+                checkpoint_offsets[record_id] = offset
+    final_ids = set(checkpoint_offsets)
+    expected_ids = set(target_hashes)
+    if final_ids != expected_ids:
+        raise RuntimeError(f"Retrieval checkpoint coverage mismatch: {len(final_ids)}/{len(expected_ids)}")
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=output, delete=False) as temporary:
+        temp_path = Path(temporary.name)
+        with checkpoint.open("rb") as source:
+            for target in targets:
+                source.seek(checkpoint_offsets[target["record_id"]])
+                row = json.loads(source.readline())
+                temporary.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    os.replace(temp_path, path)
+    train_count = len(train)
+    old_manifest = output / "retrieval_manifest.json"
+    if not train_count and old_manifest.is_file():
+        try:
+            train_count = int(json.loads(old_manifest.read_text(encoding="utf-8")).get("train_count", 0))
+        except (ValueError, OSError, TypeError):
+            train_count = 0
+    write_json(old_manifest, {
         "count": len(targets), "method": "contract_tri_signal_jaccard_mmr", "candidate_pool_size": 50,
         "per_class": 2, "mmr_relevance_weight": 0.6, "mmr_diversity_weight": 0.4,
-        "train_count": len(train), "workers": config.workers,
+        "train_count": train_count, "workers": config.workers,
+        "checkpoint_every": checkpoint_every, "checkpoint_mode": "append-and-fsync-every-batch",
         "retrieval_schema_version": RETRIEVAL_SCHEMA_VERSION,
         "fallback_policy": "If label-blind top-50 lacks a class, select that class from its full tri-signal ranking.",
     })
@@ -304,8 +442,8 @@ def run_retrieval(config: PipelineConfig, targets: list[dict[str, Any]], train: 
 
 
 def audit_graphs(targets: list[dict[str, Any]], cpg_path: Path, graphverb_path: Path, output: Path) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    cpg_rows = {row["record_id"]: row for row in read_jsonl(cpg_path)}
-    graphverb_rows = {row["record_id"]: row for row in read_jsonl(graphverb_path)}
+    cpg_iter, graphverb_iter = iter(iter_jsonl(cpg_path)), iter(iter_jsonl(graphverb_path))
+    graphverb_rows: dict[str, dict[str, Any]] = {}
     missing_cpg, missing_graphverb, mismatches = [], [], []
     status_counts = Counter()
     graph_available, graph_unavailable = [], []
@@ -314,14 +452,15 @@ def audit_graphs(targets: list[dict[str, Any]], cpg_path: Path, graphverb_path: 
     minimum_graph_coverage = 0.95
     for target in targets:
         record_id = target["record_id"]
-        cpg = cpg_rows.get(record_id)
-        graphverb = graphverb_rows.get(record_id)
-        if cpg is None:
+        cpg = next(cpg_iter, None)
+        graphverb = next(graphverb_iter, None)
+        if cpg is None or cpg.get("record_id") != record_id:
             missing_cpg.append(record_id)
             continue
-        if graphverb is None:
+        if graphverb is None or graphverb.get("record_id") != record_id:
             missing_graphverb.append(record_id)
             continue
+        graphverb_rows[record_id] = graphverb
         if cpg.get("code_sha256") != target["code_sha256"] or graphverb.get("code_sha256") != target["code_sha256"]:
             mismatches.append(record_id)
         status = cpg.get("graph_status", "missing")
@@ -340,8 +479,10 @@ def audit_graphs(targets: list[dict[str, Any]], cpg_path: Path, graphverb_path: 
             if not str(graphverb.get("graphverb", "")).strip():
                 graphverb_invalid.append(record_id)
     graph_coverage = len(graph_available) / len(targets) if targets else 0.0
+    extra_cpg, extra_graphverb = next(cpg_iter, None), next(graphverb_iter, None)
     audit = {
-        "target_count": len(targets), "cpg_count": len(cpg_rows), "graphverb_count": len(graphverb_rows),
+        "target_count": len(targets), "cpg_count": len(targets) - len(missing_cpg), "graphverb_count": len(graphverb_rows),
+        "extra_cpg_rows": extra_cpg is not None, "extra_graphverb_rows": extra_graphverb is not None,
         "missing_cpg": len(missing_cpg), "missing_graphverb": len(missing_graphverb),
         "code_hash_mismatches": len(mismatches), "status_counts": dict(status_counts),
         "graph_available_count": len(graph_available), "graph_unavailable_count": len(graph_unavailable),
@@ -352,10 +493,12 @@ def audit_graphs(targets: list[dict[str, Any]], cpg_path: Path, graphverb_path: 
         "graph_slice_method": "reverse_reachable_sink_slice_v2; heuristic graph traversal, not semantic DDG/CDG",
     }
     write_json(output / "graph_audit.json", audit)
-    if (missing_cpg or missing_graphverb or mismatches or graphverb_invalid
+    if (missing_cpg or missing_graphverb or extra_cpg is not None or extra_graphverb is not None or mismatches or graphverb_invalid
             or graph_coverage < minimum_graph_coverage or real_graphverb != len(graph_available)):
         raise RuntimeError(f"Graph contract is not ready: {json.dumps(audit, ensure_ascii=False)}")
-    return cpg_rows, graphverb_rows
+    # CPG rows can be very large; downstream prompt construction streams CPG
+    # only for the arms that need it. Retain only the smaller GraphVerb records.
+    return {}, graphverb_rows
 
 
 SECURITY_COT = """Reason internally in this order: identify source and sink operations; trace the data flow between them; inspect guards, bounds, validation, and error paths; then compare the labeled reference examples. Do not reveal the reasoning."""
@@ -406,25 +549,28 @@ def run_prompts(config: PipelineConfig, targets: list[dict[str, Any]], retrieval
     if gepa_manifest.get("optimized_instruction_sha256") != actual_gepa_hash or gepa_manifest.get("test_used_for_optimization") is not False:
         raise ValueError("GEPA artifact failed provenance checks")
     policy = evaluation["prompt_context_policy"]["truncation_policy"] | {"context_limit": evaluation["prompt_context_policy"]["context_limit"]}
-    rows = {row["record_id"]: row for row in read_jsonl(retrieval_path)}
-    prompts: list[dict[str, Any]] = []
-    for target in targets:
-        row = rows[target["record_id"]]
-        graph = graphverb_rows[target["record_id"]]["graphverb"]
-        prompt, truncation = fit_prompt(template, target["code"], graph, row["selected_demos"], SECURITY_COT + "\n\n" + instruction, policy)
-        prompts.append({
-            "record_id": target["record_id"], "dataset": config.dataset, "split": config.split,
-            "code_sha256": target["code_sha256"], "prompt": prompt, "prompt_sha256": sha256_text(prompt),
-            "selected_demos": row["selected_demos"],
-            "graph_status": graphverb_rows[target["record_id"]].get("graph_status", "unknown"),
-            "graph_view": "verbalized_slice",
-            "graph_slice_method": "reverse_reachable_sink_slice_v2", "retrieval_method": row["retrieval_method"],
-            "gepa_instruction_sha256": actual_gepa_hash, "security_cot": True, "prompt_truncation": truncation,
-        })
+    retrieval_rows = iter(iter_jsonl(retrieval_path))
     path = output / "prompts.jsonl"
-    write_jsonl(path, prompts)
+    def prompt_rows():
+        for target in targets:
+            row = next(retrieval_rows, None)
+            if row is None or row.get("record_id") != target["record_id"]:
+                raise ValueError(f"Retrieval record order/ID mismatch for {target['record_id']}")
+            graph_row = graphverb_rows[target["record_id"]]
+            graph = graph_row["graphverb"]
+            prompt, truncation = fit_prompt(template, target["code"], graph, row["selected_demos"], SECURITY_COT + "\n\n" + instruction, policy)
+            yield {
+                "record_id": target["record_id"], "dataset": config.dataset, "split": config.split,
+                "code_sha256": target["code_sha256"], "prompt": prompt, "prompt_sha256": sha256_text(prompt),
+                "selected_demos": row["selected_demos"],
+                "graph_status": graph_row.get("graph_status", "unknown"),
+                "graph_view": "verbalized_slice", "graph_slice_method": "reverse_reachable_sink_slice_v2",
+                "retrieval_method": row["retrieval_method"], "gepa_instruction_sha256": actual_gepa_hash,
+                "security_cot": True, "prompt_truncation": truncation,
+            }
+    prompt_count = write_jsonl(path, prompt_rows())
     write_json(output / "prompt_manifest.json", {
-        "count": len(prompts), "template_sha256": sha256_file(p["prompt_template"]), "gepa_instruction_sha256": actual_gepa_hash,
+        "count": prompt_count, "template_sha256": sha256_file(p["prompt_template"]), "gepa_instruction_sha256": actual_gepa_hash,
         "security_cot": True, "graph_view": "verbalized_slice", "retrieval": "tri_signal_jaccard_mmr_per_class_2",
         "context_limit": evaluation["prompt_context_policy"]["context_limit"],
     })
@@ -432,6 +578,7 @@ def run_prompts(config: PipelineConfig, targets: list[dict[str, Any]], retrieval
 
 
 def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[str, Any], output: Path) -> Path:
+    output.mkdir(parents=True, exist_ok=True)
     project = os.environ.get("VERTEX_PROJECT")
     location = os.environ.get("VERTEX_LOCATION")
     if not project or not location:
@@ -443,37 +590,124 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
         raise RuntimeError("google-genai is required for Vertex inference") from exc
     model = evaluation["backbone_llm"]["model"]
     inf = evaluation["inference_config"]
-    client = genai.Client(vertexai=True, project=project, location=location)
     generation = types.GenerateContentConfig(temperature=float(inf["temperature"]), seed=int(inf["seed"]), max_output_tokens=int(inf["max_tokens"]))
-    prompts = read_jsonl(prompts_path)
     response_path = output / "raw_responses.jsonl"
-    checkpoint = output / "raw_responses.checkpoint.jsonl"
-    prior = {row["record_id"]: row for row in read_jsonl(checkpoint)} if checkpoint.is_file() else {}
+    checkpoint = output / "raw_responses.checkpoint.v2.jsonl"
+    legacy_sources = [output / "raw_responses.checkpoint.jsonl", response_path]
+    expected_hashes: dict[str, str] = {}
+    for prompt in iter_jsonl(prompts_path):
+        if prompt["record_id"] in expected_hashes:
+            raise ValueError(f"Duplicate prompt record_id: {prompt['record_id']}")
+        expected_hashes[prompt["record_id"]] = prompt["prompt_sha256"]
+    if not expected_hashes:
+        raise ValueError("Prompt artifact is empty")
+    _repair_jsonl_tail(checkpoint)
+    checkpointed: dict[str, str] = {}
+    if checkpoint.is_file():
+        for row in iter_jsonl(checkpoint):
+            record_id = row.get("record_id")
+            if row.get("prompt_sha256") == expected_hashes.get(record_id):
+                checkpointed[record_id] = row["prompt_sha256"]
+    migrated_count = 0
+    with checkpoint.open("a", encoding="utf-8", newline="\n") as destination:
+        for source in legacy_sources:
+            if not source.is_file() or source == checkpoint:
+                continue
+            for row in iter_jsonl(source):
+                record_id = row.get("record_id")
+                if (row.get("prompt_sha256") == expected_hashes.get(record_id)
+                        and record_id not in checkpointed):
+                    destination.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+                    checkpointed[record_id] = row["prompt_sha256"]
+                    migrated_count += 1
+        destination.flush()
+        if migrated_count:
+            os.fsync(destination.fileno())
+    if migrated_count:
+        print(f"inference checkpoint: reused {migrated_count} matching prior responses", flush=True)
+    gc.collect()
     attempts_match = re.search(r"max_attempts=(\d+)", str(inf["retry_policy"]))
     delay_match = re.search(r"exponential_backoff=(\d+)s\.\.(\d+)s", str(inf["retry_policy"]))
     if not attempts_match or not delay_match:
         raise ValueError("Unsupported retry policy in contract")
     max_attempts, initial_delay, max_delay = int(attempts_match.group(1)), int(delay_match.group(1)), int(delay_match.group(2))
-    for index, prompt in enumerate(prompts, 1):
-        old = prior.get(prompt["record_id"])
-        if old and old.get("prompt_sha256") == prompt["prompt_sha256"]:
-            continue
+    worker_state = threading.local()
+    def infer_one(prompt: dict[str, Any]) -> dict[str, Any]:
+        client = getattr(worker_state, "client", None)
+        if client is None:
+            client = genai.Client(vertexai=True, project=project, location=location)
+            worker_state.client = client
         raw, error, attempts = "", None, 0
         for attempt in range(1, max_attempts + 1):
             attempts = attempt
             try:
                 raw = client.models.generate_content(model=model, contents=prompt["prompt"], config=generation).text or ""
+                error = None
                 break
             except Exception as exc:
                 error = repr(exc)
                 if attempt < max_attempts:
                     time.sleep(min(max_delay, initial_delay * (2 ** (attempt - 1))))
-        prior[prompt["record_id"]] = {**prompt, "raw_response": raw, "request_status": "ok" if error is None else "invalid_exhausted", "request_error": error, "attempts": attempts, "model": model, "provider": evaluation["backbone_llm"]["provider"], "temperature": inf["temperature"], "seed": inf["seed"], "max_tokens": inf["max_tokens"]}
-        if index % 25 == 0 or index == len(prompts):
-            write_jsonl(checkpoint, (prior[item["record_id"]] for item in prompts if item["record_id"] in prior))
-            print(f"inference: {index}/{len(prompts)}", flush=True)
-    write_jsonl(checkpoint, (prior[item["record_id"]] for item in prompts if item["record_id"] in prior))
-    write_jsonl(response_path, (prior[item["record_id"]] for item in prompts))
+        return {**prompt, "raw_response": raw, "request_status": "ok" if error is None else "invalid_exhausted",
+                "request_error": error, "attempts": attempts, "model": model,
+                "provider": evaluation["backbone_llm"]["provider"], "temperature": inf["temperature"],
+                "seed": inf["seed"], "max_tokens": inf["max_tokens"]}
+
+    worker_count = max(1, int(config.inference_workers))
+    max_in_flight = max(worker_count, worker_count * 2)
+    prompts_iter = iter(iter_jsonl(prompts_path))
+    submitted = len(checkpointed)
+    completed = 0
+    futures: dict[Any, dict[str, Any]] = {}
+    try:
+        import fcntl
+    except ImportError as exc:
+        raise RuntimeError("Vertex inference requires WSL/Linux for cross-kernel resource locking") from exc
+    lock_path = Path(tempfile.gettempdir()) / "grace_vertex_inference.lock"
+    with lock_path.open("a+") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        with ThreadPoolExecutor(max_workers=worker_count) as executor:
+            exhausted = False
+            while futures or not exhausted:
+                while not exhausted and len(futures) < max_in_flight:
+                    try:
+                        prompt = next(prompts_iter)
+                    except StopIteration:
+                        exhausted = True
+                        break
+                    if checkpointed.get(prompt["record_id"]) == prompt["prompt_sha256"]:
+                        continue
+                    futures[executor.submit(infer_one, prompt)] = prompt
+                    submitted += 1
+                if not futures:
+                    continue
+                done, _ = wait(futures, return_when=FIRST_COMPLETED)
+                for future in done:
+                    prompt = futures.pop(future)
+                    row = future.result()
+                    # Each finished target is durable before another completion is handled.
+                    _append_jsonl_rows(checkpoint, [row], durable=True)
+                    checkpointed[prompt["record_id"]] = prompt["prompt_sha256"]
+                    completed += 1
+                    if completed % 10 == 0 or len(checkpointed) == len(expected_hashes):
+                        print(f"inference completed/checkpointed: {len(checkpointed)}/{len(expected_hashes)}; newly completed={completed}", flush=True)
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+    # Keep only the latest checkpoint line for the current prompt hash, then
+    # atomically publish the complete response artifact.
+    latest_line: dict[str, int] = {}
+    for line_index, row in enumerate(iter_jsonl(checkpoint)):
+        record_id = row.get("record_id")
+        if row.get("prompt_sha256") == expected_hashes.get(record_id):
+            latest_line[record_id] = line_index
+    if set(latest_line) != set(expected_hashes):
+        raise RuntimeError(f"Inference checkpoint coverage mismatch: {len(latest_line)}/{len(expected_hashes)}")
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=output, delete=False) as temporary:
+        temp_path = Path(temporary.name)
+        for line_index, row in enumerate(iter_jsonl(checkpoint)):
+            if latest_line.get(row.get("record_id")) == line_index:
+                temporary.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    os.replace(temp_path, response_path)
     return response_path
 
 
@@ -526,7 +760,8 @@ def evaluate(response_path: Path, labels_path: Path, output: Path) -> dict[str, 
     return metrics
 
 
-def run_pipeline(config: PipelineConfig) -> dict[str, Any]:
+def run_preparation(config: PipelineConfig) -> dict[str, Any]:
+    """Run contract checks, graph audit, retrieval and prompt construction only."""
     p = paths(config)
     evaluation, ablation = load_contract(config, p)
     for key in ("targets", "labels", "cpg", "graphverb", "prompt_template", "gepa_instruction", "gepa_manifest"):
@@ -554,18 +789,21 @@ def run_pipeline(config: PipelineConfig) -> dict[str, Any]:
         "fixed_test_manifest": frozen_test_manifest,
     })
     graph_rows, graphverb_rows = audit_graphs(targets, p["cpg"], p["graphverb"], output)
-    train = load_contract_train_rows(config, evaluation)
-    retrieval_path = run_retrieval(config, targets, train, output / "retrieval")
+    del graph_rows
+    retrieval_dir = output / "retrieval"
+    retrieval_path = retrieval_dir / "retrievals.jsonl"
+    train = [] if retrieval_artifact_complete(retrieval_path, targets) else load_contract_train_rows(config, evaluation)
+    retrieval_path = run_retrieval(config, targets, train, retrieval_dir)
+    del train
+    gc.collect()
     prompt_path = run_prompts(config, targets, retrieval_path, graphverb_rows, p, evaluation, output / "prompts")
-    response_path = None
-    metrics = None
-    if config.run_inference:
-        response_path = run_inference(config, prompt_path, evaluation, output / "inference")
-        metrics = evaluate(response_path, p["labels"], output / "evaluation")
+    target_count = len(targets)
+    del graphverb_rows, targets, labels, label_ids
+    gc.collect()
     manifest = {
         "pipeline": "GRACE_full_cai_tien_devign",
-        "status": "complete" if metrics is not None else "prepared_before_inference",
-        "dataset": config.dataset, "split": config.split, "target_count": len(targets),
+        "status": "prepared_before_inference",
+        "dataset": config.dataset, "split": config.split, "target_count": target_count,
         "improvements": {
             "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
             "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
@@ -579,11 +817,51 @@ def run_pipeline(config: PipelineConfig) -> dict[str, Any]:
         "artifacts": {
             "targets": str(p["targets"]), "cpg": str(p["cpg"]), "graphverb": str(p["graphverb"]),
             "retrievals": str(retrieval_path), "prompts": str(prompt_path),
-            "responses": str(response_path) if response_path else None,
+            "responses": None,
         },
-        "evaluation": metrics,
+        "evaluation": None,
         "config": asdict(config) | {"root": str(config.root)},
     }
     write_json(output / "full_cai_tien_manifest.json", manifest)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    return manifest
+
+
+def run_inference_stage(config: PipelineConfig) -> Path:
+    p = paths(config)
+    evaluation, _ = load_contract(config, p)
+    prompt_path = p["output"] / "prompts" / "prompts.jsonl"
+    if not prompt_path.is_file():
+        raise FileNotFoundError(f"Run the preparation/retrieval stage first: {prompt_path}")
+    response_path = run_inference(config, prompt_path, evaluation, p["output"] / "inference")
+    write_json(p["output"] / "inference_stage_manifest.json", {
+        "status": "inference_complete", "response_path": str(response_path),
+        "prompt_path": str(prompt_path), "workers": max(1, int(config.inference_workers)),
+        "checkpoint_policy": "fsync after each completed target",
+    })
+    return response_path
+
+
+def run_evaluation_stage(config: PipelineConfig) -> dict[str, Any]:
+    p = paths(config)
+    load_contract(config, p)
+    response_path = p["output"] / "inference" / "raw_responses.jsonl"
+    if not response_path.is_file():
+        raise FileNotFoundError(f"Run the inference stage first: {response_path}")
+    metrics = evaluate(response_path, p["labels"], p["output"] / "evaluation")
+    write_json(p["output"] / "evaluation_stage_manifest.json", {
+        "status": "complete", "response_path": str(response_path), "evaluation": metrics,
+    })
+    return metrics
+
+
+def run_pipeline(config: PipelineConfig) -> dict[str, Any]:
+    """Convenience wrapper; notebooks may invoke the three durable stages separately."""
+    manifest = run_preparation(config)
+    if config.run_inference:
+        run_inference_stage(config)
+        manifest["evaluation"] = run_evaluation_stage(config)
+        manifest["status"] = "complete"
+        manifest["artifacts"]["responses"] = str(paths(config)["output"] / "inference" / "raw_responses.jsonl")
+        write_json(paths(config)["output"] / "full_cai_tien_manifest.json", manifest)
     return manifest

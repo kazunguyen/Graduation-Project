@@ -26,6 +26,7 @@ class PipelineConfig:
     dataset: str = "reveal"
     split: str = "test"
     workers: int = 4
+    inference_workers: int = 10
     run_inference: bool = True
     max_targets: int | None = None
 
@@ -148,34 +149,58 @@ def validate_fixed_test_manifest(config: PipelineConfig, p: dict[str, Path], tar
 
 
 def load_contract_train_rows(config: PipelineConfig, evaluation: dict[str, Any]) -> list[dict[str, Any]]:
-    """Load the contract-pinned training parquet; labels stay inside retrieval only."""
+    """Download and load the contract-pinned public HF train split."""
     try:
         import pyarrow.parquet as pq
     except ImportError as exc:
         raise RuntimeError("pyarrow is required to load the contract-pinned train pool") from exc
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as exc:
+        raise RuntimeError("huggingface_hub is required to download the contract-pinned train pool") from exc
     manifest_path = (Path(config.root) / "Graduation-Project" / "Grace-with-filters-v2" / "[CONTRACT]" / "datasets" / "dataset_manifest.json").resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     matches = [item for item in manifest["files"] if item["dataset"] == config.dataset and item["split"] == "train"]
     if len(matches) != 1:
         raise ValueError(f"Expected one contract train file, got {matches}")
-    parquet_path = manifest_path.parent / matches[0]["path"]
-    # ``local_snapshot`` is defined relative to the shared evaluation contract
-    # (``STANDARD_FOR_ALL_INFERENCES``), not relative to dataset_manifest.json.
-    # Resolving it from the latter duplicated ``Grace-with-filters-v2/[CONTRACT]``
-    # and falsely rejected the contract-pinned train parquet.
-    shared_contract = (Path(config.root) / "Graduation-Project" / "STANDARD_FOR_ALL_INFERENCES" / "evaluation_contract.yaml").resolve()
-    snapshot_root = (shared_contract.parent / evaluation["dataset_split"][config.dataset]["local_snapshot"]).resolve()
-    if not parquet_path.resolve().is_relative_to(snapshot_root):
-        raise ValueError("Train parquet escaped the contract snapshot root")
+    dataset_spec = evaluation["dataset_split"][config.dataset]
+    dataset_version = dataset_spec["dataset_version"]
+    if "@" not in dataset_version:
+        raise ValueError(f"Dataset contract must pin a Hugging Face revision: {dataset_version}")
+    repo_id, revision = dataset_version.rsplit("@", 1)
+    relative_path = matches[0]["path"].replace("\\", "/")
+    marker = "/data/"
+    if marker not in relative_path:
+        raise ValueError(f"Expected a HF parquet path under data/: {relative_path}")
+    filename = "data/" + relative_path.split(marker, 1)[1]
+    parquet_path = Path(hf_hub_download(
+        repo_id=repo_id,
+        filename=filename,
+        repo_type="dataset",
+        revision=revision,
+        token=os.environ.get("HF_TOKEN") or None,
+    ))
+    actual_sha256 = sha256_file(parquet_path)
+    if actual_sha256 != matches[0]["sha256"]:
+        raise ValueError(
+            f"Downloaded {repo_id}@{revision}/{filename} failed contract SHA-256: "
+            f"expected {matches[0]['sha256']}, got {actual_sha256}"
+        )
     schema_path = (Path(config.root) / "Graduation-Project" / "Grace-with-filters-v2" / "[CONTRACT]" / "datasets" / "canonical_schema.yaml").resolve()
     schema = load_yaml(schema_path)
     adapter = schema["adapters"][config.dataset]
     rows: list[dict[str, Any]] = []
+    row_index = 0
     for raw_batch in pq.ParquetFile(parquet_path).iter_batches(batch_size=1024):
         for raw in raw_batch.to_pylist():
             code = str(raw[adapter["code"]])
             label = int(raw[adapter["label"]])
             source_id = str(raw[adapter["source_id"]])
+            if config.dataset == "reveal":
+                # ReVeal's source hash groups multiple function rows. Match the
+                # canonical adapter's pinned parquet row index so every train
+                # example has a stable, unique candidate ID.
+                source_id = f"{source_id}#{row_index}"
             rows.append({
                 "record_id": f"{config.dataset}:train:{source_id}",
                 "dataset": config.dataset,
@@ -184,6 +209,7 @@ def load_contract_train_rows(config: PipelineConfig, evaluation: dict[str, Any])
                 "code_sha256": sha256_text(code),
                 "sealed_label": label,
             })
+            row_index += 1
     if not rows:
         raise ValueError("Contract train pool is empty")
     return rows
@@ -192,7 +218,9 @@ def load_contract_train_rows(config: PipelineConfig, evaluation: dict[str, Any])
 TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+")
 CALL_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 GUARD_RE = re.compile(r"\b(?:if|while|for)\s*\(([^\n{}]+)\)")
-RETRIEVAL_SCHEMA_VERSION = "full_cai_tien_retrieval_v2"
+# v4 stores canonical unique record IDs. Older caches treated ReVeal's source
+# hash as a row ID, even though the hash can identify multiple functions.
+RETRIEVAL_SCHEMA_VERSION = "full_cai_tien_retrieval_v4_canonical_record_ids"
 
 
 def features(code: str) -> dict[str, set[str]]:
@@ -287,6 +315,18 @@ def run_retrieval(config: PipelineConfig, targets: list[dict[str, Any]], train: 
                 write_jsonl(checkpoint, [*reusable.values(), *fresh])
                 print(f"retrieval: {index}/{len(pending)} new; total={len(reusable) + len(fresh)}", flush=True)
     merged = {**reusable, **{row["record_id"]: row for row in fresh}}
+    expected_ids = {target["record_id"] for target in targets}
+    valid_ids = {
+        record_id for record_id, row in merged.items()
+        if record_id in expected_ids
+        and row.get("retrieval_schema_version") == RETRIEVAL_SCHEMA_VERSION
+        and row.get("code_sha256") == target_hashes.get(record_id)
+    }
+    if valid_ids != expected_ids:
+        raise RuntimeError(
+            f"Retrieval checkpoint coverage mismatch: {len(valid_ids)}/{len(expected_ids)} "
+            "rows match the active schema and target hashes"
+        )
     write_jsonl(checkpoint, (merged[target["record_id"]] for target in targets))
     write_jsonl(path, (merged[target["record_id"]] for target in targets))
     write_json(output / "retrieval_manifest.json", {
