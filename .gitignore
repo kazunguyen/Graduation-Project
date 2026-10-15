@@ -261,3 +261,9 @@ step4_sbt.pkl
 # compact manifests, metrics, predictions and notebooks under version control.
 /Ablation_V2/Devign/Ablations/**/test/inference/raw_responses.jsonl
 
+
+# Code-based ablation v2 generated caches and run artifacts
+/Ablation_V2/Devign/Ablations/_v2/
+/Ablation_V2/Reveal/Ablations/_v2/
+/Ablation_V2/Devign/Ablations/*/test_v2/
+/Ablation_V2/Reveal/Ablations/*/test_v2/

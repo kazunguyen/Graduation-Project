@@ -1,3 +1,5 @@
+> Tài liệu/kết quả lịch sử của implementation cũ. Notebook hiện chạy code-based v2; xem [README.md](README.md) cho định nghĩa hiện tại. Các metric dưới đây không phải kết quả v2.
+
 # Kế hoạch triển khai các notebook ablation Devign
 
 Ngày lập: 2026-10-12  

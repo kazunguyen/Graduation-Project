@@ -1,3 +1,5 @@
+> Tài liệu/kết quả lịch sử của implementation cũ. Notebook hiện chạy code-based v2; xem [README.md](README.md) cho định nghĩa hiện tại. Các metric dưới đây không phải kết quả v2.
+
 # Kết quả các ablation — ReVeal
 
 Full cải tiến C1–C8 đã chạy xong trên test cố định. Đây là repeat evaluation trên

@@ -1,3 +1,5 @@
+> Notebook Full hiện gọi code-based v2, output test_v2/. Xem [README v2](../README.md). Nội dung dưới đây mô tả pipeline helper/lần chạy lịch sử.
+
 # Full-cai-tien — Devign
 
 Entry notebook: `full_cai_tien_devign.ipynb`.

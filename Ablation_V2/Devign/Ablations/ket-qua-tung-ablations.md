@@ -1,3 +1,5 @@
+> Tài liệu/kết quả lịch sử của implementation cũ. Notebook hiện chạy code-based v2; xem [README.md](README.md) cho định nghĩa hiện tại. Các metric dưới đây không phải kết quả v2.
+
 # Kết quả các ablation — Devign
 
 Tài liệu này chỉ ghi các kết quả đã chạy trên tập test Devign cố định. Mỗi hàng phải tham chiếu tới commit chứa notebook, code, input và output tương ứng.
