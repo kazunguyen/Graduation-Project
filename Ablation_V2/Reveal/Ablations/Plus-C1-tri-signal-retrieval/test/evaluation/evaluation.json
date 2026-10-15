@@ -1,0 +1,19 @@
+{
+  "accuracy_valid": 0.8016710642040458,
+  "balanced_accuracy": 0.5597677188802859,
+  "confusion_matrix": {
+    "fn": 171,
+    "fp": 280,
+    "tn": 1764,
+    "tp": 59
+  },
+  "f1": 0.20738137082601055,
+  "invalid_rate": 0.0,
+  "mcc": 0.1011953848341801,
+  "n_invalid": 0,
+  "n_responses": 2274,
+  "n_valid": 2274,
+  "precision": 0.17404129793510326,
+  "predicted_vulnerable_rate_valid": 0.14907651715039577,
+  "recall": 0.2565217391304348
+}

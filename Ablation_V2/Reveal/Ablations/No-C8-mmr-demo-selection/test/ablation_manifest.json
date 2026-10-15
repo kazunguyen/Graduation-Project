@@ -1,0 +1,57 @@
+{
+  "ablation_concurrency_policy": "cross-kernel exclusive lock; one Reveal ablation arm at a time",
+  "ablation_control": "per-class relevance order replaces MMR; C2 remains enabled",
+  "artifacts": {
+    "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
+    "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C8-mmr-demo-selection/test/prompts/prompts.jsonl",
+    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C8-mmr-demo-selection/test/inference/raw_responses.jsonl",
+    "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C8-mmr-demo-selection/test/retrieval/retrievals.jsonl",
+    "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "reveal",
+    "max_targets": null,
+    "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
+    "run_inference": true,
+    "split": "test",
+    "workers": 1
+  },
+  "dataset": "reveal",
+  "disabled_improvement": "C8",
+  "evaluation": {
+    "accuracy_valid": 0.7788038698328936,
+    "balanced_accuracy": 0.5547647409172126,
+    "confusion_matrix": {
+      "fn": 167,
+      "fp": 336,
+      "tn": 1708,
+      "tp": 63
+    },
+    "f1": 0.20031796502384738,
+    "invalid_rate": 0.0,
+    "mcc": 0.08682570392446726,
+    "n_invalid": 0,
+    "n_responses": 2274,
+    "n_valid": 2274,
+    "precision": 0.15789473684210525,
+    "predicted_vulnerable_rate_valid": 0.17546174142480211,
+    "recall": 0.27391304347826084
+  },
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=7a2a90b39d832635e55c9bb6c73b5f4bfb436db23cb0e68f28d3b1d3eacd47a1",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "security CoT ordering hidden from model output",
+    "C8": "DISABLED: per-class relevance order replaces MMR; C2 remains enabled"
+  },
+  "inference_checkpoint_policy": "append-and-fsync-after-each-record; resume by record_id+prompt_sha256",
+  "output_isolated_from_full": true,
+  "pipeline": "GRACE_reveal_no_c8_mmr_demo_selection",
+  "split": "test",
+  "status": "complete",
+  "target_count": 2274
+}

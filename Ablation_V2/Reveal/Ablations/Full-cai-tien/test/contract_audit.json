@@ -2,7 +2,7 @@
   "ablation_contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Contract/reveal_ablation_contract.yaml",
   "ablation_contract_sha256": "3b5cc89203bd82a61d2fab74ca9a0d9d2c6713be162d06740db92f9370a37271",
   "contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
-  "contract_sha256": "7207a21d792debee53de3469f47296231aae8e658a601a358db6d86a5e61e0ca",
+  "contract_sha256": "becd38a9afd9677f2cdee47b1669f0442e53dd82c4b001c137d90d83a6710b3c",
   "dataset": "reveal",
   "fixed_test_manifest": {
     "dataset": "reveal",

@@ -1,0 +1,9 @@
+{
+  "context_limit": 8192,
+  "count": 2274,
+  "disabled_improvement": "C5",
+  "graph_view": "omitted",
+  "instruction_source": "frozen_gepa_instruction",
+  "security_cot": true,
+  "template_sha256": "77ecbd4d6f09a2334a56a90baaee0684fc02ef6f101bb1f9189f71f2d7abe2fd"
+}

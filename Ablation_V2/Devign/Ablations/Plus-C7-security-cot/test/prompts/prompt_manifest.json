@@ -1,0 +1,12 @@
+{
+  "baseline_all_other_additions_disabled": true,
+  "context_limit": 8192,
+  "count": 2732,
+  "graph_view": "raw_node_edge_context_fixed_cap",
+  "instruction_source": "contract_normalized_legacy_instruction",
+  "security_cot": true,
+  "single_addition": [
+    "C7"
+  ],
+  "template_sha256": "7b018e2a1e7388e6118c1f7a7fb6b41fdb7db91684d41c64f49273fd349cb098"
+}

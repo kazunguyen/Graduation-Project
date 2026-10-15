@@ -1,0 +1,23 @@
+{
+  "evaluation": {
+    "accuracy_valid": 0.5614934114202049,
+    "balanced_accuracy": 0.5567822144057487,
+    "confusion_matrix": {
+      "fn": 629,
+      "fp": 569,
+      "tn": 908,
+      "tp": 626
+    },
+    "f1": 0.5110204081632653,
+    "invalid_rate": 0.0,
+    "mcc": 0.11408631302235127,
+    "n_invalid": 0,
+    "n_responses": 2732,
+    "n_valid": 2732,
+    "precision": 0.5238493723849372,
+    "predicted_vulnerable_rate_valid": 0.43740849194729137,
+    "recall": 0.49880478087649405
+  },
+  "response_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/Plus-C5-graph-verbalization/test/inference/raw_responses.jsonl",
+  "status": "complete"
+}

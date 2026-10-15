@@ -6,7 +6,7 @@
   "mmr_diversity_weight": 0.4,
   "mmr_relevance_weight": 0.6,
   "per_class": 2,
-  "retrieval_schema_version": "full_cai_tien_retrieval_v2",
+  "retrieval_schema_version": "full_cai_tien_retrieval_v4_canonical_record_ids",
   "train_count": 18187,
   "workers": 4
 }

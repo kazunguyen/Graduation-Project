@@ -1,0 +1,39 @@
+{
+  "all_disabled_is_original": false,
+  "contract_revision": "evaluation_contract_v2_graph40x80_20261013",
+  "contract_sha256": "becd38a9afd9677f2cdee47b1669f0442e53dd82c4b001c137d90d83a6710b3c",
+  "dataset": "devign",
+  "dataset_manifest_sha256": "c1f40056953fa3062867e0e9dfdf1dda2a1f7fcfd9c37ffab9a0f0cba1fc31cc",
+  "existing_full_prompt_audit": {
+    "comparison_ready": false,
+    "status": "no_full_prompts"
+  },
+  "graph_reuse": {
+    "action": "Reuse matching binary; export complete graph/AST; never use sliced GraphVerb as original graph.",
+    "approved_target_records": 184,
+    "approved_unique_code_binaries": 184,
+    "graph_index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Code-CPG/devign_validation_reextracted/graphs.jsonl",
+    "graph_index_sha256": "0b82c56d660895061783e3af26722dde3423300ae9e2c815e56dfa0ff6ee9ae9",
+    "recovered_missing_paths": 184,
+    "rejection_reasons": {
+      "missing_or_invalid_source_cpg": 2420
+    },
+    "shared_provenance_index": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reproduced-Code-Based/shared_cache/cpg_sources/devign_validation.jsonl",
+    "stored_pdg_is_not_whole_cpg": true,
+    "target_count": 2604
+  },
+  "legacy_codet5_cache": "Rejected: positional arrays have no immutable per-vector ID/code-hash/model manifest; equal row counts are insufficient.",
+  "legacy_graphverb": "Sliced/verbalized graph is C5/C6; excluded from original baseline prompt even when source hashes match.",
+  "legacy_simsbt": "Tree-sitter sequences with hashes may match data but are not Joern AST-type SimSBT; not silently substituted.",
+  "reason": "No-C1 uses code Jaccard; No-C5 removes graph; No-C6 still verbalizes it; native GRACE retrieval and raw CPG need explicit replacements.",
+  "same_code_candidates_excluded": true,
+  "schema": "grace_reproduction_v1",
+  "split": "validation",
+  "status": "audited_not_inferred",
+  "target_count": 2604,
+  "target_identity": "77eb19c7ebf3ac64ed48ba76314025eb9a44d20738db27559e76da14af12b364",
+  "train_count": 21854,
+  "train_identity": "8ad43a0588fc996e88d3a5a806c032db5b0f4d16eaff3e547f3f9e30089f3baa",
+  "train_target_exact_code_overlap": 8,
+  "variant": "paper"
+}

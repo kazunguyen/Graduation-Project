@@ -1,0 +1,6 @@
+{
+  "coverage": 0.9511873350923483,
+  "empty_graph_policy": "retain target; explicit unavailable context; zero syntactic similarity, never fabricated AST",
+  "minimum_for_graph_claim": 0.95,
+  "target_count": 2274
+}

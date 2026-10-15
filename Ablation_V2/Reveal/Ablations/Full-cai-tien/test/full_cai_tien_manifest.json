@@ -3,38 +3,21 @@
     "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
     "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
     "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/Full-cai-tien/test/prompts/prompts.jsonl",
-    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/Full-cai-tien/test/inference/raw_responses.jsonl",
+    "responses": null,
     "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/Full-cai-tien/test/retrieval/retrievals.jsonl",
     "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/targets.jsonl"
   },
   "config": {
     "dataset": "reveal",
+    "inference_workers": 10,
     "max_targets": null,
     "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
-    "run_inference": true,
+    "run_inference": false,
     "split": "test",
     "workers": 4
   },
   "dataset": "reveal",
-  "evaluation": {
-    "accuracy_valid": 0.7880386983289358,
-    "balanced_accuracy": 0.5541138432740577,
-    "confusion_matrix": {
-      "fn": 170,
-      "fp": 312,
-      "tn": 1732,
-      "tp": 60
-    },
-    "f1": 0.19933554817275745,
-    "invalid_rate": 0.0,
-    "mcc": 0.08821978858161536,
-    "n_invalid": 0,
-    "n_responses": 2274,
-    "n_valid": 2274,
-    "precision": 0.16129032258064516,
-    "predicted_vulnerable_rate_valid": 0.16358839050131926,
-    "recall": 0.2608695652173913
-  },
+  "evaluation": null,
   "improvements": {
     "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
     "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
@@ -47,6 +30,6 @@
   },
   "pipeline": "GRACE_full_cai_tien_reveal",
   "split": "test",
-  "status": "complete",
+  "status": "prepared_before_inference",
   "target_count": 2274
 }

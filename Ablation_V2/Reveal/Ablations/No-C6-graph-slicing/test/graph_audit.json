@@ -1,0 +1,22 @@
+{
+  "code_hash_mismatches": 0,
+  "cpg_count": 2274,
+  "graph_available_count": 2045,
+  "graph_claim_scope": "Only graph_available records; all canonical test records remain in prediction/evaluation.",
+  "graph_coverage": 0.8992963940193491,
+  "graph_coverage_percent": 89.93,
+  "graph_coverage_threshold": null,
+  "graph_slice_method": "reverse_reachable_sink_slice_v2; heuristic graph traversal, not semantic DDG/CDG",
+  "graph_unavailable_count": 229,
+  "graphverb_count": 2274,
+  "graphverb_fallback_count": 229,
+  "minimum_graph_coverage_for_claim": null,
+  "missing_cpg": 0,
+  "missing_graphverb": 0,
+  "real_graphverb_count": 2045,
+  "status_counts": {
+    "joern_exported": 2045,
+    "joern_exported_empty": 229
+  },
+  "target_count": 2274
+}

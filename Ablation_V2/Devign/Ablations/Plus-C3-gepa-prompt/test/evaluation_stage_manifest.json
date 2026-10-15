@@ -1,0 +1,23 @@
+{
+  "evaluation": {
+    "accuracy_valid": 0.5567765567765568,
+    "balanced_accuracy": 0.5376139918224697,
+    "confusion_matrix": {
+      "fn": 872,
+      "fp": 338,
+      "tn": 1139,
+      "tp": 381
+    },
+    "f1": 0.3864097363083165,
+    "invalid_rate": 0.0007320644216691069,
+    "mcc": 0.08510885035475785,
+    "n_invalid": 2,
+    "n_responses": 2732,
+    "n_valid": 2730,
+    "precision": 0.5299026425591099,
+    "predicted_vulnerable_rate_valid": 0.2633699633699634,
+    "recall": 0.3040702314445331
+  },
+  "response_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/Plus-C3-gepa-prompt/test/inference/raw_responses.jsonl",
+  "status": "complete"
+}

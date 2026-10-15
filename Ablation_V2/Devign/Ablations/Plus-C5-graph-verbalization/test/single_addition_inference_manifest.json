@@ -1,0 +1,6 @@
+{
+  "inference_workers": 10,
+  "response_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/Plus-C5-graph-verbalization/test/inference/raw_responses.jsonl",
+  "single_addition_arm": "plus_c5",
+  "stage": "inference_complete"
+}

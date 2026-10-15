@@ -1,0 +1,7 @@
+{
+  "checkpoint_policy": "fsync after each completed target",
+  "prompt_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/Plus-C8-mmr-selection/test/prompts/prompts.jsonl",
+  "response_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Devign/Ablations/Plus-C8-mmr-selection/test/inference/raw_responses.jsonl",
+  "status": "inference_complete",
+  "workers": 10
+}

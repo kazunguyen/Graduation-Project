@@ -1,0 +1,23 @@
+{
+  "ablation_contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Contract/reveal_ablation_contract.yaml",
+  "ablation_contract_sha256": "3b5cc89203bd82a61d2fab74ca9a0d9d2c6713be162d06740db92f9370a37271",
+  "contract_path": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml",
+  "contract_sha256": "7207a21d792debee53de3469f47296231aae8e658a601a358db6d86a5e61e0ca",
+  "dataset": "reveal",
+  "fixed_test_manifest": {
+    "dataset": "reveal",
+    "manifest_version": "reveal_test_fixed_v1",
+    "note": "Frozen cohort copied from V5 target manifest; prior V5 evaluation used this test set, so future runs are repeat evaluations on a previously used cohort.",
+    "prior_test_invalid_responses": 1670,
+    "prior_test_run_exists": true,
+    "prior_test_valid_responses": 604,
+    "sealed_labels_sha256": "af55a5a36697d7188d2f0d794282c2cdd25b36613d80933f1f50d1cfddf0a604",
+    "source_run": "v5_reveal_test_full",
+    "split": "test",
+    "target_count": 2274,
+    "target_ids_and_code_sha256": "b789b03b6d344c1f88741aee530f39ee27035c78f51eb75b4d27b3f9f7fa503a"
+  },
+  "split": "test",
+  "target_count": 2274,
+  "target_labels_sealed": true
+}

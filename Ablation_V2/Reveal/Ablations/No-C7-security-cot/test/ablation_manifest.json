@@ -1,0 +1,57 @@
+{
+  "ablation_concurrency_policy": "cross-kernel exclusive lock; one Reveal ablation arm at a time",
+  "ablation_control": "the hidden source/sink-dataflow-guards reasoning instruction is omitted",
+  "artifacts": {
+    "cpg": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-CPG/reveal_test_full/graphs.jsonl",
+    "graphverb": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Code-GraphVerb/reveal_test_full/graphverb.jsonl",
+    "prompts": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C7-security-cot/test/prompts/prompts.jsonl",
+    "responses": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C7-security-cot/test/inference/raw_responses.jsonl",
+    "retrievals": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Ablation_V2/Reveal/Ablations/No-C7-security-cot/test/retrieval/retrievals.jsonl",
+    "targets": "/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[src]/01_target_manifest/output/v5_reveal_test_full/targets.jsonl"
+  },
+  "config": {
+    "dataset": "reveal",
+    "max_targets": null,
+    "root": "/mnt/c/MY-FILES/LAB-THAY-THO",
+    "run_inference": true,
+    "split": "test",
+    "workers": 1
+  },
+  "dataset": "reveal",
+  "disabled_improvement": "C7",
+  "evaluation": {
+    "accuracy_valid": 0.7678100263852242,
+    "balanced_accuracy": 0.5447906917382797,
+    "confusion_matrix": {
+      "fn": 169,
+      "fp": 359,
+      "tn": 1685,
+      "tp": 61
+    },
+    "f1": 0.18769230769230769,
+    "invalid_rate": 0.0,
+    "mcc": 0.06960534957633481,
+    "n_invalid": 0,
+    "n_responses": 2274,
+    "n_valid": 2274,
+    "precision": 0.14523809523809525,
+    "predicted_vulnerable_rate_valid": 0.18469656992084432,
+    "recall": 0.26521739130434785
+  },
+  "improvements": {
+    "C1": "contract tri-signal retrieval: token/call/guard Jaccard 0.55/0.30/0.15",
+    "C2": "class-stratified demonstrations: two vulnerable and two non-vulnerable references",
+    "C3": "GEPA optimized instruction; artifact_sha256=7a2a90b39d832635e55c9bb6c73b5f4bfb436db23cb0e68f28d3b1d3eacd47a1",
+    "C4": "MCC and balanced accuracy in strict evaluator",
+    "C5": "GraphVerb from admissible parsed Joern CPG",
+    "C6": "reverse reachable sink slice; heuristic graph traversal, not semantic DDG/CDG",
+    "C7": "DISABLED: the hidden source/sink-dataflow-guards reasoning instruction is omitted",
+    "C8": "MMR 0.6 relevance - 0.4 diversity, per class 2, pool 50"
+  },
+  "inference_checkpoint_policy": "append-and-fsync-after-each-record; resume by record_id+prompt_sha256",
+  "output_isolated_from_full": true,
+  "pipeline": "GRACE_reveal_no_c7_security_cot",
+  "split": "test",
+  "status": "complete",
+  "target_count": 2274
+}
