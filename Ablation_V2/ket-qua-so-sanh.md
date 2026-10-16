@@ -4,6 +4,8 @@
 
 Các run dưới đây dùng pipeline Reproduced-Code-Based và các arm test_v2. Baseline Reproduced-Code-Based đã inference xong trên Devign (2.732 mẫu) và Reveal (2.274 mẫu). Đây là baseline theo profile Code với các điều chỉnh được khai báo trong run_manifest, không phải reproduction nguyên xi. Các arm có trạng thái complete đều có evaluation artifact; trạng thái complete không có nghĩa mọi phản hồi đều hợp lệ.
 
+**Điều kiện đưa vào so sánh:** chỉ dùng kết quả mới từ notebook đã chuyển sang nền Reproduced-Code-Based. Khi rà ngày 2026-10-16, cả 32 notebook ablation đều gọi code_based_runner; cả 32 run_manifest trong test_v2 đều có schema code_based_ablation_v2, profile code và source_run_manifest_sha256 khớp baseline Code-Based của dataset tương ứng. Notebook chưa chuyển đổi phải được sửa trước, rồi chạy lại để có kết quả mới. Kết quả test/ của pipeline cũ không được đưa vào bảng hoặc dùng để kết luận hiệu quả component.
+
 **Thiết lập và giới hạn cần đọc cùng bảng:**
 
 - Embedding dùng CodeT5 pooling CLS, whitening fit chỉ trên train và cùng candidate pool/retrieval contract. Devign có hash checkpoint trong manifest nhưng không có model revision gốc để đối chiếu. Reveal tái sử dụng cache embedding CLS có thứ tự code hash đã xác minh; manifest ghi model equivalence là giả định cho run này và model revision chưa xác minh độc lập.
@@ -60,43 +62,16 @@ Các run dưới đây dùng pipeline Reproduced-Code-Based và các arm test_v2
 - Trong các arm có evaluation, Devign có MCC cao nhất ở Chỉ bật C2 (0.1079; 4/2.732 invalid). Reveal cao nhất ở Chỉ bật C7 (0.0989), nhưng arm này có 1.158/2.274 invalid; trong các arm có ít nhất 99% phản hồi hợp lệ, Bỏ C6 có MCC cao nhất (0.0706; 1 invalid). Đây là mô tả kết quả hiện có, chưa phải kiểm định ý nghĩa thống kê.
 - Tỷ lệ invalid cao ở một số arm làm metric valid-only có thể lệch. Các kết quả đó cần được sửa/đánh giá lại trước khi kết luận hiệu quả của component.
 
-## Kết quả lịch sử — pipeline trước Code-Based
+### Notebook còn cần chạy inference
 
-**Phạm vi:** đây là kết quả lịch sử của pipeline `Full-cai-tien` và các runner No-C trước khi chuyển sang nền `Reproduced-Code-Based`. Retrieval của lần chạy này dùng code/call/guard Jaccard, không dùng CodeT5. Các số liệu này không đại diện cho ablation code-based `_v2`; giữ nguyên để đối chiếu.
+Cả năm notebook đã có retrieval, prompts và freeze trong test_v2; hiện chưa có output inference/evaluation. Chọn kernel WSL, Restart Kernel rồi Run All; RUN_INFERENCE hiện đã đặt True.
 
-Đã rà ngày 2026-10-15: đối chiếu metric, confusion matrix và ID/nhãn của các prediction giữa các arm. Trạng thái lấy từ `test/*manifest.json`; metric lấy từ `test/evaluation/evaluation.json`. Các hàng trong cùng dataset dùng chung tập test. Không so sánh trực tiếp Accuracy giữa Devign và Reveal do phân bố nhãn khác nhau. `Δ MCC` = MCC của arm trừ MCC của Full trên cùng dataset.
+| Dataset | Arm | Notebook |
+|---|---|---|
+| Devign | Full cải tiến | [full_cai_tien_devign.ipynb](Devign/Ablations/Full-cai-tien/full_cai_tien_devign.ipynb) |
+| Devign | Grace-baseline | [grace_baseline_devign.ipynb](Devign/Ablations/Grace-baseline/grace_baseline_devign.ipynb) |
+| Devign | Bỏ C8 | [no_c8_mmr_demo_selection_devign.ipynb](Devign/Ablations/No-C8-mmr-demo-selection/no_c8_mmr_demo_selection_devign.ipynb) |
+| Reveal | Full cải tiến | [full_cai_tien_reveal.ipynb](Reveal/Ablations/Full-cai-tien/full_cai_tien_reveal.ipynb) |
+| Reveal | Grace-baseline | [grace_baseline_reveal.ipynb](Reveal/Ablations/Grace-baseline/grace_baseline_reveal.ipynb) |
 
-### Devign
-
-| Arm | Trạng thái | N test | Accuracy | Balanced Acc. | Precision | Recall | F1 | MCC | Δ MCC vs Full | Invalid |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Full cải tiến (C1–C8) | complete | 2732 | 53.48% | 51.45% | 48.83% | 26.53% | 34.38% | 0.0334 | 0.0000 | 0.00% |
-| Bỏ C1 — Hybrid retrieval | complete | 2732 | 54.21% | 52.21% | 50.29% | 27.57% | 35.62% | 0.0507 | +0.0172 | 0.00% |
-| Bỏ C2 — Stratified demo selection | complete | 2732 | 55.16% | 52.94% | 52.45% | 25.58% | 34.39% | 0.0702 | +0.0368 | 0.00% |
-| Bỏ C3 — GEPA prompt | complete | 2732 | 54.87% | 53.09% | 51.44% | 31.24% | 38.87% | 0.0687 | +0.0353 | 0.00% |
-| Bỏ C5 — Graph verbalization | complete | 2732 | 54.98% | 53.16% | 51.67% | 30.76% | 38.56% | 0.0706 | +0.0372 | 0.00% |
-| Bỏ C6 — Graph slicing | complete | 2732 | 54.32% | 52.32% | 50.51% | 27.73% | 35.80% | 0.0533 | +0.0198 | 0.00% |
-| Bỏ C7 — Security CoT | complete | 2732 | 53.84% | 51.89% | 49.57% | 27.81% | 35.63% | 0.0430 | +0.0095 | 0.00% |
-| Bỏ C8 — MMR demo selection | complete | 2732 | 55.12% | 53.07% | 52.17% | 27.73% | 36.21% | 0.0711 | +0.0377 | 0.00% |
-
-### Reveal
-
-| Arm | Trạng thái | N test | Accuracy | Balanced Acc. | Precision | Recall | F1 | MCC | Δ MCC vs Full | Invalid |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Full cải tiến (C1–C8) | prepared_before_inference* | 2274 | 78.80% | 55.41% | 16.13% | 26.09% | 19.93% | 0.0882 | 0.0000 | 0.00% |
-| Bỏ C1 — Hybrid retrieval | complete | 2274 | 78.32% | 55.34% | 15.84% | 26.52% | 19.84% | 0.0858 | -0.0024 | 0.00% |
-| Bỏ C2 — Stratified demo selection | complete | 2274 | 82.81% | 57.25% | 20.94% | 25.22% | 22.88% | 0.1337 | +0.0455 | 0.00% |
-| Bỏ C3 — GEPA prompt | complete | 2274 | 82.59% | 54.43% | 17.32% | 19.13% | 18.18% | 0.0848 | -0.0034 | 0.00% |
-| Bỏ C5 — Graph verbalization | complete | 2274 | 76.78% | 62.78% | 20.55% | 45.22% | 28.26% | 0.1852 | +0.0970 | 0.00% |
-| Bỏ C6 — Graph slicing | complete | 2274 | 79.38% | 55.15% | 16.15% | 24.78% | 19.55% | 0.0858 | -0.0024 | 0.00% |
-| Bỏ C7 — Security CoT | complete | 2274 | 76.78% | 54.48% | 14.52% | 26.52% | 18.77% | 0.0696 | -0.0186 | 0.00% |
-| Bỏ C8 — MMR demo selection | complete | 2274 | 77.88% | 55.48% | 15.79% | 27.39% | 20.03% | 0.0868 | -0.0014 | 0.00% |
-
-### Nhận xét nhanh
-
-- **Devign:** cả 7 ablation hoàn tất trên 2,732 mẫu. Bỏ C3 có F1 cao nhất (38.87%, Full 34.38%); bỏ C8 có MCC cao nhất (0.0711, Full 0.0334).
-- **Reveal:** cả 7 ablation hoàn tất trên 2,274 mẫu. Bỏ C5 có Balanced Accuracy (62.78%), F1 (28.26%) và MCC (0.1852) cao nhất; Full lần lượt 55.41%, 19.93% và 0.0882. Bỏ C2 có Accuracy cao nhất (82.81%).
-- Cả 16/16 bộ evaluation có đủ prediction với ID duy nhất, cùng cohort/nhãn trong từng dataset, `n_invalid = 0` và `invalid_rate = 0%`. Confusion matrix khớp prediction đã lưu.
-- *15/16 manifest chính ghi `complete`. Riêng `Reveal/Ablations/Full-cai-tien/test/full_cai_tien_manifest.json` hiện ghi `prepared_before_inference`, trong khi `evaluation/evaluation.json` và `evaluation/predictions.jsonl` có đủ 2.274 kết quả. Đây là bất nhất trạng thái artifact, không phải thiếu prediction; không sửa manifest lịch sử để che bất nhất này.
-
-Nguồn: `Devign/Ablations/*/test/` và `Reveal/Ablations/*/test/`.
+Nguồn số liệu: Reproduced-Code-Based/{devign,reveal}/test/completion.json và {Devign,Reveal}/Ablations/*/test_v2/evaluation/evaluation.json. Cache và artifact lịch sử vẫn nằm tại test/; các bảng lịch sử đã được loại khỏi báo cáo này để tuân thủ điều kiện so sánh ở trên.
