@@ -9,6 +9,8 @@ import sys
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 
+from fpt_provider import load_fpt_settings, fpt_identity, fpt_sdk
+
 
 def load_vertex_environment(root=ROOT):
     root=Path(root)
@@ -23,7 +25,12 @@ def load_vertex_environment(root=ROOT):
                     if key=="JOERN_HOME":
                         joern_candidates.insert(0,value)
                     elif value:
-                        os.environ.setdefault(key,value)
+                        if key=="VERTEX_PROJECT":
+                            # The project in the workspace .env must replace a
+                            # stale value inherited by a restarted notebook.
+                            os.environ[key]=value
+                        else:
+                            os.environ.setdefault(key,value)
     current=os.environ.get("JOERN_HOME")
     candidates=([current] if current else [])+joern_candidates+[
         str(Path.home()/"tools/joern/y/joern-cli"),
@@ -48,6 +55,9 @@ def load_vertex_environment(root=ROOT):
 def inspect(probe=False,model_dir=None):
     load_vertex_environment()
     modules=("torch","transformers","numpy","yaml","pyarrow","sklearn","rapidfuzz","google.genai","google.auth","psutil")
+    settings=load_fpt_settings()
+    if settings is not None:
+        modules=tuple(name for name in modules if name not in ("google.genai","google.auth"))
     dependencies={}
     for name in modules:
         try:
@@ -77,34 +87,50 @@ def inspect(probe=False,model_dir=None):
     home=Path(os.environ.get("JOERN_HOME","/home/yungn/tools/joern/y/joern-cli"))
     report["joern_home"]=str(home)
     report["joern_tools_present"]=all((home/name).is_file() for name in ("joern-parse","joern-export"))
-    try:
-        import google.auth
-        from google.auth.transport.requests import Request
-        credentials,project=google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        credentials.refresh(Request())
-        report["adc_refresh_ok"]=True
-        if not os.environ.get("VERTEX_PROJECT") and project:
-            os.environ["VERTEX_PROJECT"]=project
-    except Exception as exc:
-        report["adc_refresh_ok"]=False
-        report["adc_error_type"]=type(exc).__name__
-    report["vertex_project"]=os.environ.get("VERTEX_PROJECT")
-    report["vertex_location"]=os.environ.get("VERTEX_LOCATION")
-    if probe and report["adc_refresh_ok"] and report["vertex_project"] and report["vertex_location"]:
-        from google import genai
-        from google.genai import types
-        import yaml
-        contract=yaml.safe_load((ROOT/"Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml").read_text(encoding="utf-8"))
-        inf=contract["inference_config"]
+    if settings is None:
         try:
-            client=genai.Client(vertexai=True,project=report["vertex_project"],location=report["vertex_location"])
-            response=client.models.generate_content(model=contract["backbone_llm"]["model"],contents="Reply with exactly the single digit 0.",config=types.GenerateContentConfig(temperature=inf["temperature"],seed=inf["seed"],max_output_tokens=inf["max_tokens"]))
-            report["vertex_model_request_ok"]=bool(response.text)
-            client.close()
+            import google.auth
+            from google.auth.transport.requests import Request
+            credentials,project=google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+            credentials.refresh(Request())
+            report["adc_refresh_ok"]=True
+            if not os.environ.get("VERTEX_PROJECT") and project:
+                os.environ["VERTEX_PROJECT"]=project
         except Exception as exc:
-            report["vertex_model_request_ok"]=False
-            report["vertex_error_type"]=type(exc).__name__
-            report["vertex_error_code"]=getattr(exc,"code",None)
+            report["adc_refresh_ok"]=False
+            report["adc_error_type"]=type(exc).__name__
+        report["vertex_project"]=os.environ.get("VERTEX_PROJECT")
+        report["vertex_location"]=os.environ.get("VERTEX_LOCATION")
+        if probe and report["adc_refresh_ok"] and report["vertex_project"] and report["vertex_location"]:
+            from google import genai
+            from google.genai import types
+            import yaml
+            contract=yaml.safe_load((ROOT/"Graduation-Project/STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml").read_text(encoding="utf-8"))
+            inf=contract["inference_config"]
+            try:
+                client=genai.Client(vertexai=True,project=report["vertex_project"],location=report["vertex_location"])
+                response=client.models.generate_content(model=contract["backbone_llm"]["model"],contents="Reply with exactly the single digit 0.",config=types.GenerateContentConfig(temperature=inf["temperature"],seed=inf["seed"],max_output_tokens=inf["max_tokens"]))
+                report["vertex_model_request_ok"]=bool(response.text)
+                client.close()
+            except Exception as exc:
+                report["vertex_model_request_ok"]=False
+                report["vertex_error_type"]=type(exc).__name__
+                report["vertex_error_code"]=getattr(exc,"code",None)
+    else:
+        report.update(fpt_identity(settings))
+        report["fpt_api_configured"]=bool(settings["api_key"])
+        if probe:
+            try:
+                genai,types=fpt_sdk(settings)
+                client=genai.Client()
+                response=client.models.generate_content(model=settings["model"],
+                    contents="Reply with exactly the single digit 0.",
+                    config=types.GenerateContentConfig(temperature=0.0,seed=42,max_output_tokens=256))
+                report["fpt_model_request_ok"]=bool(response.text)
+                client.close()
+            except Exception as exc:
+                report["fpt_model_request_ok"]=False
+                report["fpt_error_type"]=type(exc).__name__
     report["outputs"]={}
     for folder in ("Reproduced-Code-Based","Reproduced-Paper-Based"):
         for dataset in ("devign","reveal"):

@@ -18,6 +18,11 @@ def is_memory_allocation_error(error):
             or getattr(error, "winerror", None) in {8, 14, 1450, 1455}
         ):
             return True
+        if any(message in str(error).lower() for message in (
+            "cannot allocate memory", "can't allocate memory",
+            "not enough memory", "unable to allocate",
+        )):
+            return True
         error = error.__cause__ or error.__context__
     return False
 
@@ -80,3 +85,22 @@ def configure_resource_wait(runner):
 
     resilient_stage._memory_wait_enabled = True
     return resilient_stage
+
+
+def configure_reproduction_resource_wait(pipeline):
+    """Retry recoverable allocation failures in every Run All stage."""
+    for stage in ("audit", "prepare", "freeze", "infer"):
+        original = getattr(pipeline, stage)
+        if getattr(original, "_memory_wait_enabled", False):
+            continue
+
+        @wraps(original)
+        def resilient(*args, _stage=stage, _original=original, **kwargs):
+            return retry_memory(
+                lambda: _original(*args, **kwargs),
+                f"{pipeline.cfg.variant}/{pipeline.cfg.dataset}/{_stage}",
+            )
+
+        resilient._memory_wait_enabled = True
+        setattr(pipeline, stage, resilient)
+    return pipeline

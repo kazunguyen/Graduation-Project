@@ -1,3 +1,5 @@
+> Active context run (v3): the local reproduction notebooks use the shared 24,000 UTF-8 byte prompt cap. This profile writes to `<dataset>/test_v3/`; previous `<dataset>/test/` artifacts remain historical.
+
 # GRACE reproduced code-based theo contract
 
 Điểm vào: `full-pipeline.ipynb`, hoặc `devign/full-pipeline.ipynb` và `reveal/full-pipeline.ipynb`. Engine dùng chung với `Reproduced-Paper-Based`, tách output theo profile/dataset/split.

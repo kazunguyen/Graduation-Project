@@ -1,7 +1,7 @@
 """Code-based ablations; heavy inputs are read from verified reproduction caches.
 
-Legacy test/ artifacts are historical. New runs write test_v2/ and only small
-derived caches under Ablations/_v2/. This module never encodes or runs Joern.
+Legacy test/ and test_v2/ artifacts are historical. New runs write test_v3/
+and only small derived caches under Ablations/_v3/. This module never encodes or runs Joern.
 """
 from __future__ import annotations
 
@@ -184,7 +184,7 @@ class CodeBasedPipeline(rp.Pipeline):
         if config.dataset not in {"devign", "reveal"} or config.split != "test" or config.max_targets is not None:
             raise ValueError("Code-based v2 arms use the complete frozen Devign/ReVeal test cohort")
         root = Path(config.root).resolve()
-        source = root / "Graduation-Project" / "Ablation_V2" / "Reproduced-Code-Based" / config.dataset / config.split
+        source = root / "Graduation-Project" / "Ablation_V2" / "Reproduced-Code-Based" / config.dataset / f"{config.split}_v3"
         manifest_path = source / "run_manifest.json"
         if not manifest_path.is_file() or not (source / "freeze.json").is_file():
             raise RuntimeError(f"Code-based {config.dataset} preparation/freeze is not ready. Let its full-pipeline.ipynb finish, then rerun. Existing caches are kept; this runner will not re-encode or invoke Joern.")
@@ -204,8 +204,9 @@ class CodeBasedPipeline(rp.Pipeline):
         self.enabled = frozenset(ARM_SPECS[arm]["enabled"])
         self.source_output = source
         self.source_cache = self.cache
-        self.cache = self.ablation / config.dataset.capitalize() / "Ablations" / "_v2"
-        self.output = self.cache.parent / ARM_SPECS[arm]["folder"] / "test_v2"
+        self.lock_cache = self.source_cache
+        self.cache = self.ablation / config.dataset.capitalize() / "Ablations" / "_v3"
+        self.output = self.cache.parent / ARM_SPECS[arm]["folder"] / "test_v3"
         self.derived_config = config
         self._validate_source_freeze()
 
@@ -466,7 +467,7 @@ class CodeBasedPipeline(rp.Pipeline):
         rp.write_jsonl(self.output / "retrieval" / "retrievals.jsonl", retrievals)
         rp.write_jsonl(self.output / "prompts" / "prompts.jsonl", prompts)
         self._graph.cache_clear()
-        manifest = {"schema": "code_based_ablation_v2", "status": "prepared_before_inference", "profile": "code", "arm": self.arm, "dataset": self.cfg.dataset, "split": self.cfg.split, "target_count": len(targets), "enabled_improvements": sorted(self.enabled), "disabled_improvements": sorted(IMPROVEMENTS - self.enabled), "C4": "shared evaluator, always enabled", "config": asdict(self.cfg) | {"root": str(self.root)}, "source_run_manifest": str(self.source_output / "run_manifest.json"), "source_run_manifest_sha256": rp.file_hash(self.source_output / "run_manifest.json"), "contract_sha256": rp.file_hash(self.contract_path), "vector_manifest": self.source_manifest["vector_manifest"], "candidate_identity": self.source_manifest["candidate_identity"], "target_identity": self.source_manifest["target_identity"], "train_identity": self.source_manifest["train_identity"], "graph_feature_identity": graph_identity, "graph_schema_counts": dict(schema_counts), "slice_status_counts": dict(slice_counts), "cache_policy": "read heavy baseline caches in place; new derived artifacts only in _v2/test_v2", "native_stages": ["CodeT5 CLS", "train-only whitening/IP", "common top50", "semantic top5", "native lexical/syntactic reranking unless C1", "single demo unless C2", "raw graph unless C5/C6", "baseline instruction unless C3/C7", "shared model/context/parser/evaluator"], "C6_graph_source_adaptation": "User-selected existing PDG with verified target ID/code; differs from legacy AST/edge prefix in baseline; this contrast includes graph-source adaptation" if offsets is not None else None, "pdg_sha256": getattr(self, "pdg_source_hash", None), "C2_policy": "2 per class when available inside semantic top5; fill shortfall from same shortlist; four demos", "C8_policy": "MMR 0.6 relevance - 0.4 token diversity; no diversity effect when C2 is disabled and demo budget is one", "baseline_prompt_equivalence_checked": not self.enabled, "runner_sha256": rp.file_hash(Path(__file__))}
+        manifest = {"schema": "code_based_ablation_v2", "status": "prepared_before_inference", "profile": "code", "arm": self.arm, "dataset": self.cfg.dataset, "split": self.cfg.split, "target_count": len(targets), "enabled_improvements": sorted(self.enabled), "disabled_improvements": sorted(IMPROVEMENTS - self.enabled), "C4": "shared evaluator, always enabled", "config": asdict(self.cfg) | {"root": str(self.root)}, "source_run_manifest": str(self.source_output / "run_manifest.json"), "source_run_manifest_sha256": rp.file_hash(self.source_output / "run_manifest.json"), "contract_sha256": rp.file_hash(self.contract_path), "vector_manifest": self.source_manifest["vector_manifest"], "candidate_identity": self.source_manifest["candidate_identity"], "target_identity": self.source_manifest["target_identity"], "train_identity": self.source_manifest["train_identity"], "graph_feature_identity": graph_identity, "graph_schema_counts": dict(schema_counts), "slice_status_counts": dict(slice_counts), "cache_policy": "read heavy baseline caches in place; new derived artifacts only in _v3/test_v3", "native_stages": ["CodeT5 CLS", "train-only whitening/IP", "common top50", "semantic top5", "native lexical/syntactic reranking unless C1", "single demo unless C2", "raw graph unless C5/C6", "baseline instruction unless C3/C7", "shared model/context/parser/evaluator"], "C6_graph_source_adaptation": "User-selected existing PDG with verified target ID/code; differs from legacy AST/edge prefix in baseline; this contrast includes graph-source adaptation" if offsets is not None else None, "pdg_sha256": getattr(self, "pdg_source_hash", None), "C2_policy": "2 per class when available inside semantic top5; fill shortfall from same shortlist; four demos", "C8_policy": "MMR 0.6 relevance - 0.4 token diversity; no diversity effect when C2 is disabled and demo budget is one", "baseline_prompt_equivalence_checked": not self.enabled, "runner_sha256": rp.file_hash(Path(__file__))}
         manifest["baseline_graph_coverage"] = self.source_manifest["graph_coverage"]
         manifest["prompt_graph_available_count"] = sum(bool(p["graph_counts"]["nodes"] and p["graph_counts"]["source_edges"]) for p in prompts)
         manifest["prompt_graph_unavailable_count"] = len(targets) - manifest["prompt_graph_available_count"]

@@ -28,6 +28,8 @@ import gc
 from pathlib import Path
 from typing import Any
 
+from fpt_provider import load_fpt_settings, fpt_identity, fpt_sdk
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SCHEMA = "grace_reproduction_v1"
@@ -46,6 +48,29 @@ def file_hash(path: Path) -> str:
         while count := f.readinto(buffer):
             h.update(view[:count])
     return h.hexdigest()
+
+
+def original_source_dir(root: Path) -> Path | None:
+    """Find the original GRACE checkout, including its relocated D: workspace."""
+    configured = os.environ.get("GRACE_ORIGINAL_CODE_DIR")
+    if configured:
+        source = Path(configured).expanduser()
+        if not source.is_dir():
+            raise FileNotFoundError(f"GRACE_ORIGINAL_CODE_DIR is not a directory: {source}")
+        return source.resolve()
+    for source in (root / "GRACE-original-code",
+                   Path("D:/JUNIOR/LabThayTho/GRACE-original-code"),
+                   Path("/mnt/d/JUNIOR/LabThayTho/GRACE-original-code")):
+        if source.is_dir():
+            return source.resolve()
+    return None
+
+
+def local_paper_hash(root: Path) -> str | None:
+    """Record the source paper when present without making it a run dependency."""
+    source = original_source_dir(root)
+    paper = next(source.glob("*.pdf"), None) if source else None
+    return file_hash(paper) if paper is not None else None
 
 
 def cpg_content_hash(path: Path) -> str:
@@ -71,14 +96,15 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def exclusive_stage(method):
-    """Serialize shared-cache stages; ReVeal waits for an active pipeline."""
+    """Serialize resource-heavy stages across runs sharing a lock directory."""
     @wraps(method)
     def guarded(self, *args, **kwargs):
         if getattr(self, "_stage_active", False):
             return method(self, *args, **kwargs)
-        self.cache.mkdir(parents=True, exist_ok=True)
-        path = self.cache / ".pipeline.lock"
-        wait_for_lock = getattr(self.cfg, "wait_for_shared_pipeline", self.cfg.dataset == "reveal")
+        lock_cache = getattr(self, "lock_cache", self.cache)
+        lock_cache.mkdir(parents=True, exist_ok=True)
+        path = lock_cache / ".pipeline.lock"
+        wait_for_lock = getattr(self.cfg, "wait_for_shared_pipeline", True)
         wait_message_shown = False
         with path.open("a+b") as lock:
             if os.name == "nt":
@@ -96,7 +122,7 @@ def exclusive_stage(method):
                         if not wait_for_lock:
                             raise RuntimeError("Another reproduction pipeline is running. Stop it before starting a second notebook/batch.") from exc
                         if not wait_message_shown:
-                            print("ReVeal is waiting for the shared pipeline lock; it will continue when the active run releases it.", flush=True)
+                            print("Waiting for the shared pipeline lock; this run will continue when the active stage finishes.", flush=True)
                             wait_message_shown = True
                         time.sleep(5)
             else:
@@ -109,7 +135,7 @@ def exclusive_stage(method):
                         if not wait_for_lock:
                             raise RuntimeError("Another reproduction pipeline is running. Stop it before starting a second notebook/batch.") from exc
                         if not wait_message_shown:
-                            print("ReVeal is waiting for the shared pipeline lock; it will continue when the active run releases it.", flush=True)
+                            print("Waiting for the shared pipeline lock; this run will continue when the active stage finishes.", flush=True)
                             wait_message_shown = True
                         time.sleep(5)
             self._stage_active = True
@@ -275,6 +301,7 @@ class Pipeline:
         name = config.split if config.max_targets is None else f"{config.split}_smoke_{config.max_targets}"
         if config.joern_shard_count > 1:
             name += f"_joern_shard_{config.joern_shard_index:03d}_of_{config.joern_shard_count:03d}"
+        name += "_v3"
         self.output = self.ablation / folder / config.dataset / name
         self.cache = self.ablation / "Reproduced-Code-Based" / "shared_cache"
         self.template_path = self.contract_dir / "prompt_template.txt"
@@ -1026,7 +1053,8 @@ class Pipeline:
         write_jsonl(self.output / "prompts" / "prompts.jsonl", prompts)
         config = asdict(self.cfg) | {"root":str(self.root)}
         graphs=graph_index  # Manifest fingerprints use summaries, not resident graphs.
-        manifest = {"schema":SCHEMA, "status":"prepared_before_inference", "profile":self.cfg.variant, "config":config, "contract_sha256":file_hash(self.contract_path), "target_identity":identity(targets), "train_identity":identity(train), "candidate_identity":fingerprint([(r["record_id"],r["initial_candidate_ids"]) for r in candidates]), "vector_manifest":vector_meta, "prompt_template_sha256":file_hash(self.template_path), "pipeline_sha256":file_hash(Path(__file__)), "source_hashes":{p.name:file_hash(p) for p in (self.root/"GRACE-original-code").glob("*.py")}, "graph_feature_identity":fingerprint(sorted((h,g["feature_sha256"]) for h,g in graphs.items())), "disabled_improvements":["C1_native_hybrid_ranker","C2","C3","C5","C6","C7","C8"], "retained_contract_controls":["shared_top50_candidate_pool","C4_metrics","fixed_model_dataset_context_and_output"], "adaptations":["common top50 before native semantic topK", f"CodeT5 encoder pooling: {vector_meta['pooling']}; original model weight revision unavailable", "code profile whitening refitted on train; source whitening artifacts absent", "one labeled training demonstration required by contract/paper", f"raw whole CPG {self.contract['prompt_context_policy']['truncation_policy']['graph_nodes_max']}/{self.contract['prompt_context_policy']['truncation_policy']['graph_edges_max']} instead of sliced GraphVerb", "shared contract template/model/output/context replace historical prompt/model"], "paper_underspecified_choices":{"semantic_top_k":self.cfg.semantic_top_k,"lexical_weight":self.cfg.lexical_weight,"tsne_dim":self.cfg.tsne_dim,"tsne_perplexity":self.cfg.tsne_perplexity,"tsne_iterations":self.cfg.tsne_iterations,"tsne_is_transductive_on_code_only":self.cfg.variant=="paper"}, "reuse_audit":audit}
+        source_dir=original_source_dir(self.root)
+        manifest = {"schema":SCHEMA, "status":"prepared_before_inference", "profile":self.cfg.variant, "config":config, "contract_sha256":file_hash(self.contract_path), "target_identity":identity(targets), "train_identity":identity(train), "candidate_identity":fingerprint([(r["record_id"],r["initial_candidate_ids"]) for r in candidates]), "vector_manifest":vector_meta, "prompt_template_sha256":file_hash(self.template_path), "pipeline_sha256":file_hash(Path(__file__)), "source_code_dir":str(source_dir) if source_dir else None, "source_hashes":{p.name:file_hash(p) for p in source_dir.glob("*.py")} if source_dir else {}, "graph_feature_identity":fingerprint(sorted((h,g["feature_sha256"]) for h,g in graphs.items())), "disabled_improvements":["C1_native_hybrid_ranker","C2","C3","C5","C6","C7","C8"], "retained_contract_controls":["shared_top50_candidate_pool","C4_metrics","fixed_model_dataset_context_and_output"], "adaptations":["common top50 before native semantic topK", f"CodeT5 encoder pooling: {vector_meta['pooling']}; original model weight revision unavailable", "code profile whitening refitted on train; source whitening artifacts absent", "one labeled training demonstration required by contract/paper", f"raw whole CPG {self.contract['prompt_context_policy']['truncation_policy']['graph_nodes_max']}/{self.contract['prompt_context_policy']['truncation_policy']['graph_edges_max']} instead of sliced GraphVerb", "shared contract template/model/output/context replace historical prompt/model"], "paper_underspecified_choices":{"semantic_top_k":self.cfg.semantic_top_k,"lexical_weight":self.cfg.lexical_weight,"tsne_dim":self.cfg.tsne_dim,"tsne_perplexity":self.cfg.tsne_perplexity,"tsne_iterations":self.cfg.tsne_iterations,"tsne_is_transductive_on_code_only":self.cfg.variant=="paper"}, "reuse_audit":audit}
         import importlib.metadata
         versions={}
         for package in ("numpy","torch","transformers","scikit-learn","pyarrow","PyYAML","google-genai"):
@@ -1039,7 +1067,8 @@ class Pipeline:
         manifest["graph_coverage"]=graph_coverage
         manifest["existing_full_comparison_ready"]=audit["existing_full_prompt_audit"]["comparison_ready"]
         manifest["prompt_context_limit_implementation"]="Full prefix fitter plus conservative UTF-8 byte bound for non-ASCII inputs; node/edge caps applied before rendering; not a measured token count"
-        manifest["paper_sha256"]=file_hash(next((self.root/"GRACE-original-code").glob("*.pdf")))
+        manifest["paper_sha256"]=local_paper_hash(self.root)
+        manifest["paper_source_status"]="local_pdf_found" if manifest["paper_sha256"] else "local_pdf_absent"
         write_json(self.output / "run_manifest.json", manifest)
         return manifest
 
@@ -1061,14 +1090,20 @@ class Pipeline:
                 raise ValueError(f"Frozen input changed: {name}")
         if frozen["config"] != asdict(self.cfg)|{"root":str(self.root)}:
             raise ValueError("Config differs from frozen preparation")
-        from google import genai
-        from google.genai import types
-        project,location = os.environ.get("VERTEX_PROJECT"),os.environ.get("VERTEX_LOCATION")
-        if not project or not location:
-            raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION")
+        settings = load_fpt_settings()
+        if settings is not None:
+            genai, types = fpt_sdk(settings)
+            project, location = None, None
+        else:
+            from google import genai
+            from google.genai import types
+            project,location = os.environ.get("VERTEX_PROJECT"),os.environ.get("VERTEX_LOCATION")
+            if not project or not location:
+                raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION")
         inf = self.contract["inference_config"]
-        model = self.contract["backbone_llm"]["model"]
-        signature = fingerprint({"model":model,"provider":self.contract["backbone_llm"]["provider"],"inference":inf})
+        identity = fpt_identity(settings) if settings is not None else self.contract["backbone_llm"]
+        model = identity["model"]
+        signature = fingerprint({**identity,"inference":inf})
         prompts = read_jsonl(self.output/"prompts"/"prompts.jsonl")
         checkpoint = self.output/"inference"/"raw_responses.checkpoint.jsonl"
         prior = {r["record_id"]:r for r in read_response_checkpoint(checkpoint)}
@@ -1083,7 +1118,7 @@ class Pipeline:
                 responses[p["record_id"]] = old
         remaining = iter(p for p in prompts if p["record_id"] not in responses)
         worker_count = min(self.cfg.inference_workers, len(prompts)-len(responses))
-        print(f"inference: {len(responses)}/{len(prompts)} cached; {worker_count} Vertex workers",flush=True)
+        print(f"inference: {len(responses)}/{len(prompts)} cached; {worker_count} {identity['provider']} workers",flush=True)
         local = threading.local()
         clients, clients_lock = [], threading.Lock()
 

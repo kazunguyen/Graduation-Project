@@ -2,10 +2,15 @@
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from reproduction_pipeline import Config,Pipeline,ROOT,digest,fingerprint,fit_contracted_prompt,load_module,parse_graphml,raw_graph_context,read_graph_feature,read_response_checkpoint,sequence_similarity,write_graph_feature,write_jsonl
+from reproduction_pipeline import Config,Pipeline,ROOT,digest,exclusive_stage,fingerprint,fit_contracted_prompt,load_module,local_paper_hash,original_source_dir,parse_graphml,raw_graph_context,read_graph_feature,read_response_checkpoint,sequence_similarity,write_graph_feature,write_jsonl
+from run_readiness import load_vertex_environment
+
+resource_wait=load_module(ROOT/"Graduation-Project/Ablation_V2/notebook_resource_wait.py","test_notebook_resource_wait")
 
 
 GRAPH = '''<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
@@ -24,6 +29,62 @@ TMP.mkdir(exist_ok=True)
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_workspace_project_replaces_stale_kernel_environment(self):
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            root=Path(directory)
+            project_env=root/"Graduation-Project"/".env"
+            project_env.parent.mkdir()
+            project_env.write_text("VERTEX_PROJECT=quang-dung-main-project\n",encoding="utf-8")
+            with patch.dict("os.environ",{"VERTEX_PROJECT":"grace-enhanced"}):
+                load_vertex_environment(root)
+                self.assertEqual(os.environ["VERTEX_PROJECT"],"quang-dung-main-project")
+
+    def test_paper_hash_is_optional_metadata(self):
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            root=Path(directory)
+            with patch("reproduction_pipeline.original_source_dir",return_value=None):
+                self.assertIsNone(local_paper_hash(root))
+            source=root/"GRACE-original-code"
+            source.mkdir()
+            (source/"paper.pdf").write_bytes(b"paper")
+            self.assertEqual(local_paper_hash(root),digest(b"paper"))
+
+    def test_original_source_can_be_configured_after_relocation(self):
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            source=Path(directory)/"relocated"
+            source.mkdir()
+            with patch.dict("os.environ",{"GRACE_ORIGINAL_CODE_DIR":str(source)}):
+                self.assertEqual(original_source_dir(ROOT),source.resolve())
+
+    def test_memory_wait_recovers_a_wrapped_allocation_error(self):
+        attempts=[]
+        def work():
+            attempts.append(1)
+            if len(attempts)==1:
+                raise RuntimeError("Cannot allocate memory")
+            return "ready"
+        with patch.object(resource_wait.time,"sleep",return_value=None):
+            self.assertEqual(resource_wait.retry_memory(work,"test"),"ready")
+        self.assertEqual(len(attempts),2)
+
+    def test_ablation_stage_can_lock_the_shared_reproduction_cache(self):
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            root=Path(directory)
+            stage=SimpleNamespace(cache=root/"derived",lock_cache=root/"shared",cfg=SimpleNamespace(dataset="devign"))
+            @exclusive_stage
+            def guarded(value):
+                return value.lock_cache/".pipeline.lock"
+            lock=guarded(stage)
+            self.assertTrue(lock.is_file())
+            self.assertFalse(stage.cache.exists())
+
+    def test_v3_outputs_are_isolated_for_both_profiles_and_datasets(self):
+        for variant in ("code", "paper"):
+            for dataset in ("devign", "reveal"):
+                pipeline=Pipeline(Config(variant=variant,dataset=dataset,split="test",root=ROOT))
+                self.assertEqual(pipeline.output.name,"test_v3")
+                self.assertEqual(pipeline.contract["prompt_context_policy"]["context_limit"],24000)
+
     def test_compressed_graph_cache_detects_changed_content(self):
         with tempfile.TemporaryDirectory(dir=TMP) as directory:
             path=Path(directory)/"features.json.gz"
@@ -78,10 +139,13 @@ class IntegrityTests(unittest.TestCase):
     def test_unicode_context_respects_byte_bound_and_prefix(self):
         base=load_module(ROOT/"Graduation-Project/Ablation_V2/Devign/Ablations/Full-cai-tien/full_cai_tien_pipeline.py","test_prompt_base")
         template=(ROOT/"Graduation-Project/Ablation_V2/Devign/Contract/prompt_template.txt").read_text(encoding="utf-8")
-        policy={"target_code_max_chars":3000,"standard_demo_max_chars":1500,"context_limit":8192}
-        prompt,meta=fit_contracted_prompt(base,template,"字"*3000,"",[{"label":0,"code":"int safe(){return 0;}"}],"Classify this C/C++ function.",policy)
-        self.assertLessEqual(len(prompt.encode("utf-8")),8192)
+        policy={"target_code_max_chars":3000,"standard_demo_max_chars":1500,"context_limit":24000}
+        demos=[{"label":i % 2,"code":"字"*1500} for i in range(4)]
+        prompt,meta=fit_contracted_prompt(base,template,"字"*3000,"",demos,"Classify this C/C++ function.",policy)
+        self.assertLessEqual(len(prompt.encode("utf-8")),24000)
         self.assertLessEqual(meta["target_chars_used"],3000)
+        self.assertTrue(any(n < 1500 for n in meta["demo_chars_used"]))
+        self.assertEqual(meta["prompt_utf8_bytes"],len(prompt.encode("utf-8")))
         self.assertFalse(meta["token_count_measured"])
 
     def test_semantic_profiles_only_rerank_common_candidates(self):
@@ -140,9 +204,11 @@ class IntegrityTests(unittest.TestCase):
     def test_notebook_code_cells_compile(self):
         base=Path(__file__).resolve().parent.parent
         for folder in ("Reproduced-Code-Based","Reproduced-Paper-Based"):
-            for notebook in (base/folder).rglob("*.ipynb"):
+            for notebook in ((base/folder/"full-pipeline.ipynb"), (base/folder/"devign"/"full-pipeline.ipynb"), (base/folder/"reveal"/"full-pipeline.ipynb")):
                 data=json.loads(notebook.read_text(encoding="utf-8"))
                 self.assertEqual(data["nbformat"],4)
+                code="\n".join("".join(cell["source"]) for cell in data["cells"] if cell["cell_type"]=="code")
+                self.assertIn('pipeline.output.name.endswith("_v3")',code)
                 for cell in data["cells"]:
                     if cell["cell_type"]=="code":
                         compile("".join(cell["source"]),str(notebook),"exec")

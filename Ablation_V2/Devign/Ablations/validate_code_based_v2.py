@@ -144,7 +144,7 @@ class Controls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate mismatch"):
                 pipeline._ranking_checkpoint([])
 
-    def test_all_notebook_code_compiles_and_points_to_v2(self):
+    def test_all_notebook_code_compiles_and_points_to_v3(self):
         ablation = Path(__file__).resolve().parents[2]
         count = 0
         for dataset in ("Devign", "Reveal"):
@@ -154,9 +154,24 @@ class Controls(unittest.TestCase):
                     code = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
                     compile(code, str(path), "exec")
                     self.assertIn("from code_based_runner import", code)
-                    self.assertIn("test_v2", code)
+                    self.assertIn("test_v3", code)
                     count += 1
         self.assertEqual(count, 32)
+
+    def test_colab_prepare_notebooks_use_isolated_v3_artifacts(self):
+        ablation = Path(__file__).resolve().parents[2]
+        for dataset in ("Devign", "Reveal"):
+            path = ablation / dataset / "Ablations" / "Colab" / f"{dataset.lower()}_retrieval_colab.ipynb"
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            source = "\n".join("".join(cell.get("source", [])) for cell in notebook["cells"])
+            self.assertIn("test_v3", source)
+            self.assertIn("_v3", source)
+            self.assertNotIn("test_v2", source)
+            self.assertNotIn("_v2", source)
+            for cell in notebook["cells"]:
+                if cell["cell_type"] == "code":
+                    code = "".join(line for line in cell["source"] if not line.startswith("%"))
+                    compile(code, str(path), "exec")
 
 
 def validate_real_cache(dataset):

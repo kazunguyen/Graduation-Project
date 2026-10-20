@@ -1,3 +1,5 @@
+> Active context run (v3): the 16 local arm notebooks now write to `test_v3/`, with derived ranking/PDG caches in `Ablations/_v3/`. Prepare and freeze `Reproduced-Code-Based/reveal/test_v3/` first. The v2 paths below describe historical runs.
+
 # Ablations trên nền Reproduced-Code-Based — v2
 
 Các notebook Full-cai-tien, No-C, Grace-baseline và Plus-C hiện gọi runner code-based v2. Chọn kernel WSL, Restart Kernel, rồi Run All. Đặt RUN_INFERENCE=False để chỉ chuẩn bị/freeze; True gọi Vertex theo contract với 10 worker.

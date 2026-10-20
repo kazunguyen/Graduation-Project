@@ -1,3 +1,5 @@
+> Active v3 Colab flow: prepare/freeze Reproduced-Code-Based/devign/test_v3/, then run python build_colab_bundle.py to create devign_retrieval_bundle_v3.tar.gz. The notebook writes test_v3/ and _v3/ under a separate Drive v3 folder. The instructions below describe the earlier v2 bundle.
+
 # Devign retrieval on Google Colab
 
 `devign_retrieval_colab.ipynb` prepares and freezes all 16 code-based v2 arms. It never calls Vertex/LLM, CodeT5, or Joern.

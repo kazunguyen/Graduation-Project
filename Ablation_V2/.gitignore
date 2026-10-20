@@ -1,0 +1,10 @@
+# Generated artifacts for the 24,000-byte context run. Commit selected small
+# evaluation summaries explicitly when the run is complete.
+**/test_v3/
+**/validation_v3/
+**/test_smoke_*_v3/
+**/validation_smoke_*_v3/
+**/test_joern_shard_*_v3/
+**/validation_joern_shard_*_v3/
+**/_v3/
+**/Colab/*_retrieval_bundle_v3.tar.gz

@@ -1,3 +1,5 @@
+> Active context run (v3): the local reproduction notebooks use the shared 24,000 UTF-8 byte prompt cap. This profile writes to `<dataset>/test_v3/`; previous `<dataset>/test/` artifacts remain historical.
+
 # GRACE reproduced paper-based theo contract
 
 Dùng `full-pipeline.ipynb`, `devign/full-pipeline.ipynb`, hoặc `reveal/full-pipeline.ipynb`. Profile này dùng CodeT5 thật → t-SNE → L2, Joern AST SimSBT và normalized Levenshtein, một demo train có nhãn và raw whole CPG.

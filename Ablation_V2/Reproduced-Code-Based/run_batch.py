@@ -179,7 +179,9 @@ def worker():
         preflight["notebook_dependencies"]={name:bool(importlib.util.find_spec(name)) for name in ("nbclient","nbformat","jupyter_client","ipykernel")}
         save_report=RUNS/"preflight.json"
         save_report.write_text(json.dumps(preflight,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-        required=(all(preflight["dependencies"].values()),all(preflight["notebook_dependencies"].values()),preflight["adc_refresh_ok"],preflight["vertex_project"],preflight["vertex_location"],preflight["local_codet5_checkpoint_present"],preflight["joern_tools_present"])
+        inference_ready = (preflight["fpt_api_configured"] if preflight.get("provider") == "FPT AI Factory"
+                           else preflight["adc_refresh_ok"] and preflight["vertex_project"] and preflight["vertex_location"])
+        required=(all(preflight["dependencies"].values()),all(preflight["notebook_dependencies"].values()),inference_ready,preflight["local_codet5_checkpoint_present"],preflight["joern_tools_present"])
         if not all(required):
             raise RuntimeError("Runtime preflight failed; see runs/preflight.json (credentials are never printed)")
         import torch

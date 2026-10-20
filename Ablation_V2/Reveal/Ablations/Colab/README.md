@@ -1,3 +1,5 @@
+> Active v3 Colab flow: prepare/freeze Reproduced-Code-Based/reveal/test_v3/, then run python build_colab_bundle.py to create reveal_retrieval_bundle_v3.tar.gz. The notebook writes test_v3/ and _v3/ under a separate Drive v3 folder. The instructions below describe the earlier v2 bundle.
+
 # ReVeal retrieval on Google Colab
 
 reveal_retrieval_colab.ipynb prepares and freezes all 16 code-based v2 arms. It does not call Vertex/LLM, CodeT5, or Joern.

@@ -20,10 +20,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[3]  # Graduation-Project
 WORKSPACE = PROJECT.parent
-BUNDLE = HERE / "devign_retrieval_bundle.tar.gz"
+BUNDLE = HERE / "devign_retrieval_bundle_v3.tar.gz"
 BASE = PROJECT / "Ablation_V2"
 REPRO = BASE / "Reproduced-Code-Based"
-SOURCE = REPRO / "devign" / "test"
+SOURCE = REPRO / "devign" / "test_v3"
 CACHE = REPRO / "shared_cache"
 
 
@@ -60,6 +60,8 @@ def main() -> None:
         raise RuntimeError("Devign code-based source preparation is not complete")
     if freeze.get("config") != manifest.get("config"):
         raise RuntimeError("Devign source manifest and freeze disagree")
+    if manifest.get("contract_sha256") != file_hash(PROJECT / "STANDARD_FOR_ALL_INFERENCES" / "evaluation_contract.yaml"):
+        raise RuntimeError("Devign source does not use the current v3 context contract")
 
     files: set[Path] = {Path(__file__).resolve()}
     # Colab imports this runner directly; the baseline's own freeze does not

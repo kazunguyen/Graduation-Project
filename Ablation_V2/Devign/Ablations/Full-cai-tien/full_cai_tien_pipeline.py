@@ -22,6 +22,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from fpt_provider import load_fpt_settings, fpt_identity, fpt_sdk
+
 
 @dataclass(frozen=True)
 class PipelineConfig:
@@ -579,16 +581,31 @@ def run_prompts(config: PipelineConfig, targets: list[dict[str, Any]], retrieval
 
 def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[str, Any], output: Path) -> Path:
     output.mkdir(parents=True, exist_ok=True)
-    project = os.environ.get("VERTEX_PROJECT")
-    location = os.environ.get("VERTEX_LOCATION")
-    if not project or not location:
-        raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION before running inference")
-    try:
-        from google import genai
-        from google.genai import types
-    except ImportError as exc:
-        raise RuntimeError("google-genai is required for Vertex inference") from exc
-    model = evaluation["backbone_llm"]["model"]
+    settings = load_fpt_settings()
+    if settings is not None:
+        genai, types = fpt_sdk(settings)
+        project, location = None, None
+    else:
+        project = os.environ.get("VERTEX_PROJECT")
+        location = os.environ.get("VERTEX_LOCATION")
+        if not project or not location:
+            raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION before running inference")
+        try:
+            from google import genai
+            from google.genai import types
+        except ImportError as exc:
+            raise RuntimeError("google-genai is required for Vertex inference") from exc
+    identity = fpt_identity(settings) if settings is not None else evaluation["backbone_llm"]
+    model = identity["model"]
+
+    def same_provider(row):
+        if settings is None:
+            return row.get("provider") != "FPT AI Factory"
+        return (row.get("model") == model and row.get("provider") == identity["provider"]
+                and row.get("temperature") == inf["temperature"] and row.get("seed") == inf["seed"]
+                and row.get("max_tokens") == inf["max_tokens"]
+                and row.get("base_url") == identity["base_url"])
+
     inf = evaluation["inference_config"]
     generation = types.GenerateContentConfig(temperature=float(inf["temperature"]), seed=int(inf["seed"]), max_output_tokens=int(inf["max_tokens"]))
     response_path = output / "raw_responses.jsonl"
@@ -606,7 +623,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
     if checkpoint.is_file():
         for row in iter_jsonl(checkpoint):
             record_id = row.get("record_id")
-            if row.get("prompt_sha256") == expected_hashes.get(record_id):
+            if row.get("prompt_sha256") == expected_hashes.get(record_id) and same_provider(row):
                 checkpointed[record_id] = row["prompt_sha256"]
     migrated_count = 0
     with checkpoint.open("a", encoding="utf-8", newline="\n") as destination:
@@ -616,7 +633,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
             for row in iter_jsonl(source):
                 record_id = row.get("record_id")
                 if (row.get("prompt_sha256") == expected_hashes.get(record_id)
-                        and record_id not in checkpointed):
+                        and record_id not in checkpointed and same_provider(row)):
                     destination.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
                     checkpointed[record_id] = row["prompt_sha256"]
                     migrated_count += 1
@@ -650,7 +667,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
                     time.sleep(min(max_delay, initial_delay * (2 ** (attempt - 1))))
         return {**prompt, "raw_response": raw, "request_status": "ok" if error is None else "invalid_exhausted",
                 "request_error": error, "attempts": attempts, "model": model,
-                "provider": evaluation["backbone_llm"]["provider"], "temperature": inf["temperature"],
+                "provider": identity["provider"], **(identity if settings is not None else {}), "temperature": inf["temperature"],
                 "seed": inf["seed"], "max_tokens": inf["max_tokens"]}
 
     worker_count = max(1, int(config.inference_workers))
@@ -698,7 +715,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
     latest_line: dict[str, int] = {}
     for line_index, row in enumerate(iter_jsonl(checkpoint)):
         record_id = row.get("record_id")
-        if row.get("prompt_sha256") == expected_hashes.get(record_id):
+        if row.get("prompt_sha256") == expected_hashes.get(record_id) and same_provider(row):
             latest_line[record_id] = line_index
     if set(latest_line) != set(expected_hashes):
         raise RuntimeError(f"Inference checkpoint coverage mismatch: {len(latest_line)}/{len(expected_hashes)}")

@@ -19,6 +19,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from fpt_provider import load_fpt_settings, fpt_identity, fpt_sdk
+
 
 @dataclass(frozen=True)
 class PipelineConfig:
@@ -472,16 +474,31 @@ def run_prompts(config: PipelineConfig, targets: list[dict[str, Any]], retrieval
 
 
 def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[str, Any], output: Path) -> Path:
-    project = os.environ.get("VERTEX_PROJECT")
-    location = os.environ.get("VERTEX_LOCATION")
-    if not project or not location:
-        raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION before running inference")
-    try:
-        from google import genai
-        from google.genai import types
-    except ImportError as exc:
-        raise RuntimeError("google-genai is required for Vertex inference") from exc
-    model = evaluation["backbone_llm"]["model"]
+    settings = load_fpt_settings()
+    if settings is not None:
+        genai, types = fpt_sdk(settings)
+        project, location = None, None
+    else:
+        project = os.environ.get("VERTEX_PROJECT")
+        location = os.environ.get("VERTEX_LOCATION")
+        if not project or not location:
+            raise RuntimeError("Set VERTEX_PROJECT and VERTEX_LOCATION before running inference")
+        try:
+            from google import genai
+            from google.genai import types
+        except ImportError as exc:
+            raise RuntimeError("google-genai is required for Vertex inference") from exc
+    identity = fpt_identity(settings) if settings is not None else evaluation["backbone_llm"]
+    model = identity["model"]
+
+    def same_provider(row):
+        if settings is None:
+            return row.get("provider") != "FPT AI Factory"
+        return (row.get("model") == model and row.get("provider") == identity["provider"]
+                and row.get("temperature") == inf["temperature"] and row.get("seed") == inf["seed"]
+                and row.get("max_tokens") == inf["max_tokens"]
+                and row.get("base_url") == identity["base_url"])
+
     inf = evaluation["inference_config"]
     client = genai.Client(vertexai=True, project=project, location=location)
     generation = types.GenerateContentConfig(temperature=float(inf["temperature"]), seed=int(inf["seed"]), max_output_tokens=int(inf["max_tokens"]))
@@ -496,7 +513,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
     max_attempts, initial_delay, max_delay = int(attempts_match.group(1)), int(delay_match.group(1)), int(delay_match.group(2))
     for index, prompt in enumerate(prompts, 1):
         old = prior.get(prompt["record_id"])
-        if old and old.get("prompt_sha256") == prompt["prompt_sha256"]:
+        if old and old.get("prompt_sha256") == prompt["prompt_sha256"] and same_provider(old):
             continue
         raw, error, attempts = "", None, 0
         for attempt in range(1, max_attempts + 1):
@@ -508,7 +525,7 @@ def run_inference(config: PipelineConfig, prompts_path: Path, evaluation: dict[s
                 error = repr(exc)
                 if attempt < max_attempts:
                     time.sleep(min(max_delay, initial_delay * (2 ** (attempt - 1))))
-        prior[prompt["record_id"]] = {**prompt, "raw_response": raw, "request_status": "ok" if error is None else "invalid_exhausted", "request_error": error, "attempts": attempts, "model": model, "provider": evaluation["backbone_llm"]["provider"], "temperature": inf["temperature"], "seed": inf["seed"], "max_tokens": inf["max_tokens"]}
+        prior[prompt["record_id"]] = {**prompt, "raw_response": raw, "request_status": "ok" if error is None else "invalid_exhausted", "request_error": error, "attempts": attempts, "model": model, "provider": identity["provider"], **(identity if settings is not None else {}), "temperature": inf["temperature"], "seed": inf["seed"], "max_tokens": inf["max_tokens"]}
         if index % 25 == 0 or index == len(prompts):
             write_jsonl(checkpoint, (prior[item["record_id"]] for item in prompts if item["record_id"] in prior))
             print(f"inference: {index}/{len(prompts)}", flush=True)
