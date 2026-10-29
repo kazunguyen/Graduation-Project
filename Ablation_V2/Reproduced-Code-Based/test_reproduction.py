@@ -83,7 +83,7 @@ class IntegrityTests(unittest.TestCase):
             for dataset in ("devign", "reveal"):
                 pipeline=Pipeline(Config(variant=variant,dataset=dataset,split="test",root=ROOT))
                 self.assertEqual(pipeline.output.name,"test_v3")
-                self.assertEqual(pipeline.contract["prompt_context_policy"]["context_limit"],24000)
+                self.assertEqual(pipeline.contract["prompt_context_policy"]["context_limit"],8192)
 
     def test_compressed_graph_cache_detects_changed_content(self):
         with tempfile.TemporaryDirectory(dir=TMP) as directory:
