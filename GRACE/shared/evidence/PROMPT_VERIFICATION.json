@@ -1,0 +1,44 @@
+{
+  "verification_basis": "finalized donor bank; reconciled new_reference/B2 vs active reference_B2 prompt text and actual B2 records prompt hashes",
+  "total_examples": 10011,
+  "all_exact": true,
+  "splits": {
+    "devign/validation": {
+      "count": 2732,
+      "new_bank_prompt_manifest_sha256": "767feec17a573bda4ef8bea78953ccbe15512f55f3b8dfa4088d1e37c18adc94",
+      "active_reference_prompts_sha256": "5e98719dc82fea3a2115c41922cfce14e1e7265801623adb98839ccbdb214f9c",
+      "actual_B2_records_sha256": "65694b955570ccb63405948a8ce0406612022b62e5fb1011a6ab69cdbf20b4a2",
+      "new_reference_equals_active_prompt_text": true,
+      "actual_B2_prompt_sha256_equals_reference": true
+    },
+    "devign/test": {
+      "count": 2732,
+      "new_bank_prompt_manifest_sha256": "f71e130f869286b7529c0dc0cc831faf3aafdd16153a545f35ca1cfaaa52430d",
+      "active_reference_prompts_sha256": "9508b80980cba2c774f6237d696861a0dc4ee8b63f1b6962d0f2c81ad9f42415",
+      "actual_B2_records_sha256": "b63992196eba1d2b7821c34617abbe4b2ed1720c1a597d6f00e94846ac076a5c",
+      "new_reference_equals_active_prompt_text": true,
+      "actual_B2_prompt_sha256_equals_reference": true
+    },
+    "reveal/validation": {
+      "count": 2273,
+      "new_bank_prompt_manifest_sha256": "b75b6ca420a860196b8d49fdb3da43d301771009bb64ccdab669402898bd8673",
+      "active_reference_prompts_sha256": "3daffab6573e53170ad73014c7884d9a54182c693884c0585c8b0ab60236b081",
+      "actual_B2_records_sha256": "9b72b42337cb5797f531f419f8d54ca07ca47e025b0db46e46d334267c8f56fe",
+      "new_reference_equals_active_prompt_text": true,
+      "actual_B2_prompt_sha256_equals_reference": true
+    },
+    "reveal/test": {
+      "count": 2274,
+      "new_bank_prompt_manifest_sha256": "5f101ea5c65c2e1bb250a560ae81d5a554e1d503e11f85cb10b0c229ab0d2c1a",
+      "active_reference_prompts_sha256": "d4dc02f46868217a56e9d3c92a664e0f25afa69307e5110bb5b8191834a52f78",
+      "actual_B2_records_sha256": "2b74e699348eef26c756aab876cfaff8468200abb6fa2491ee3184b0c55b61c1",
+      "new_reference_equals_active_prompt_text": true,
+      "actual_B2_prompt_sha256_equals_reference": true
+    }
+  },
+  "historical_author_difference_devign": {
+    "validation_mismatches": 28,
+    "test_mismatches": 38,
+    "cause": "old donor bank vs finalized donor bank; 21 old demo IDs excluded, 45 remained but retrieval ranking changed after whitening refit"
+  }
+}

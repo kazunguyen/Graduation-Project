@@ -1,105 +1,93 @@
-# GRACE project: phiên bản, kết quả và cách chạy
+# GRACE gốc (B2): hướng dẫn tái tạo pipeline
 
-README này là bản đồ các nhánh cải tiến hiện có. “Contract run” nghĩa là lần chạy lấy dataset/split, model, parser, prompt budget, retry và cách tính metric từ [`STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml`](<./STANDARD_FOR_ALL_INFERENCES/evaluation_contract.yaml>) và run config đã đóng băng. Kết quả lịch sử không tự động trở thành contract result chỉ vì được chạy lại bằng cùng model.
+Hướng dẫn này đi từ dataset gốc đến donor bank, CPG và vector CodeT5. Chạy lệnh từ thư mục gốc của repo này, trừ các lệnh Joern được ghi rõ là chạy trong Linux/WSL.
 
-## Tóm tắt các nhánh
+Các module Python dùng chung nằm tại `GRACE/shared/`; các thư mục con gom helper Kaggle, công cụ bundle, dependencies, bằng chứng và manifest. Các module lõi vẫn nằm ở `shared/` root vì chúng dùng flat imports và một số source hash lịch sử đã được xác minh. Cài môi trường Linux x86_64/Python 3.11 bằng `python -m pip install -r GRACE/shared/environment/requirements.txt`.
 
-| Nhánh | Nền tảng và thay đổi | Trạng thái / kết luận về phạm vi |
-|---|---|---|
-| [`Reveal_grace_enhanced`](<./Reveal_grace_enhanced/>) — Enhanced V1 lịch sử | C1 tri-signal retrieval (BGE-Code-v1, BM25, SimSBT/weighted fusion), C2 stratified demos, C3 DSPy/GEPA, C4 MCC. | Bản nghiên cứu lịch sử, chưa đánh giá theo contract chung. Có notebook pipeline và notebook GEPA riêng. |
-| [`GRACE_V2_CoT_GraphVerb`](<./GRACE_V2_CoT_GraphVerb/>) — Enhanced V2 lịch sử | Theo báo cáo, phát triển từ hướng V1 và thêm graph verbalization, graph slicing, security CoT, MMR; self-consistency là tùy chọn. Kết quả V2 được báo cáo là cấu hình **không GEPA**. | Notebook lịch sử; split/parser/model và trace không được xác nhận theo contract chung. Không dùng kết quả cũ để kết luận hơn/kém V3/V4/V5. |
-| [`GRACE_V3_EnhancedV1_Contracted`](<./GRACE_V3_EnhancedV1_Contracted/>) — V1 contract, không GEPA | Bản contract của cấu hình V1 ổn định C1/C2/C4 theo README: raw Joern graph, stratified demo và evaluator chung; GEPA bị loại khỏi run chính vì class bias. Lưu ý: retrieval trong engine hiện là weighted Jaccard trên code/call/guard, **không phải** BGE + BM25 + SimSBT đầy đủ như C1 lịch sử. | Có contract run Devign; chưa thấy contract result ReVeal. Đây là cấu hình V1 không GEPA, không phải tái triển khai đầy đủ C1–C4. |
-| [`GRACE_V4_EnhancedV2_Contracted`](<./GRACE_V4_EnhancedV2_Contracted/>) — V2 contract trên nền V3 | Thêm C5–C8. Frozen Devign run hiện tại dùng `verbalized_slice` graph view và MMR, 2 demo mỗi lớp. Dùng lại target/Joern V3 nếu `REUSE_DATA_FROM_V3=True` và manifest/config khớp. GEPA không có trong cấu hình V2 lịch sử được báo cáo. | Có contract run Devign; chưa thấy contract result ReVeal. Chưa chứng minh đây là tái lập đầy đủ mọi chi tiết V2 lịch sử; retrieval ứng viên nền vẫn là Jaccard approximation của V3. |
-| [`GRACE_V5_V1_GEPA_Contracted`](<./GRACE_V5_V1_GEPA_Contracted/>) — thử nghiệm V1 + GEPA theo contract | Thêm DSPy/GEPA và tách train/validation; test chỉ dùng sau tối ưu. Tuy nhiên retrieval vẫn là weighted Jaccard code/call/guard, và GEPA train input hiện chỉ có code, trong khi inference prompt còn graph + demos. Metric GEPA hiện là accuracy. | Có artifacts Devign và ReVeal, nhưng parse coverage thấp (xem bảng). **Chưa phải tái triển khai đầy đủ V1 C1–C4 và chưa đủ cơ sở kết luận cải tiến.** |
-| [`GRACE-with-filters`](<./GRACE-with-filters/>) | Nhánh cascade: prefilter rủi ro → GRACE → reliability/calibration để quyết định giữ, lật hoặc chuyển xem xét. | Prototype/đang phát triển; chưa có contract result cuối. README riêng mô tả protocol và các bước. |
-| [`Grace-with-filters-v2`](<./Grace-with-filters-v2/>) — Delta-GRACE | Hướng khác: truy hồi bằng cặp hàm trước/sau bản vá và bằng chứng guard–sink; không phải V6 hay bản CoT/GraphVerb. | Pipeline có notebook theo stage; chưa có kết quả test cuối theo contract được đưa vào bảng dưới. Xem README riêng để chạy. |
+## Bộ dữ liệu và cache đã đóng gói trên Google Drive
 
-`Retrieval_Evaluation/` là tài liệu/công cụ đánh giá retrieval, không phải một phiên bản classifier. `runs/` chứa quản lý run; các bản GRACE cũ và output cũ được giữ để truy nguyên, không mặc nhiên dùng làm benchmark mới.
+Các bundle dưới đây là output đã lưu của những bước pipeline tương ứng. Tệp được tải/giải nén vào `GRACE/data/drive_bundles/` trong repo; kết quả tái tạo các bước đặt trong `GRACE/output/`.
 
-## Kết quả contract hiện có
+- **Output Bước 1, Bước 2 và Bước 4 — dataset, donor bank đã chốt và CodeT5:** thư mục Drive [vector_embedding](https://drive.google.com/drive/folders/10uDqghAuyEjgBUvSsCtH_Ywb9GbjCTb5). Bundle gồm sáu split dataset, donor bank Devign/ReVeal cùng freeze evidence, và sáu cache embedding CodeT5.
+  - ZIP: [part001](https://drive.google.com/file/d/1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH/view), [part002](https://drive.google.com/file/d/1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq/view), [part003](https://drive.google.com/file/d/1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-/view).
+  - Kiểm tra và ghép: [manifest SHA-256](https://drive.google.com/file/d/1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO/view), [script ghép](https://drive.google.com/file/d/13C3RWTk39NWnLOWVdHroUmoE0YvPw9sL/view).
+- **Output Bước 3 — CPG Joern:** thư mục Drive [cpg](https://drive.google.com/drive/folders/1TDHuPeGgRmYgMB9kTifNjCrrtYjBgBJx). Bundle gồm sáu split CPG JSONL và provenance.
+  - ZIP: [part001](https://drive.google.com/file/d/1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T/view), [part002](https://drive.google.com/file/d/1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw/view), [part003](https://drive.google.com/file/d/1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31/view), [part004](https://drive.google.com/file/d/1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm/view), [part005](https://drive.google.com/file/d/1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f/view).
+  - Kiểm tra và ghép: [manifest SHA-256](https://drive.google.com/file/d/1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM/view), [script ghép](https://drive.google.com/file/d/1bCqSrVBwP40V70y8q8vwqh8Pjt9id73Y/view).
 
-Các metric chính dưới đây được đọc từ `metrics.json`. Confusion matrix ghi theo thứ tự **TP / TN / FP / FN**. Các metric của model được tính trên dự đoán hợp lệ; `coverage` và `invalid` cho biết phần dữ liệu bị loại khỏi quần thể metric đó. Vì vậy, đặc biệt với V5, không được đọc Accuracy/F1/MCC tách rời coverage.
+Drive giới hạn 100 MiB mỗi tệp tải lên nên mỗi ZIP được chia thành các phần. Tải các phần và manifest vào đúng thư mục dưới đây trong repo, sau đó ghép và giải nén:
 
-| Run / dataset | N target / hợp lệ | Coverage | TP/TN/FP/FN | Accuracy | Precision | Recall | F1 | MCC | Balanced Acc. | Dự đoán dương | Invalid |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| V3 · Devign | 2732 / 2700 | 98.83% | 115 / 1359 / 101 / 1125 | 54.59% | 53.24% | 9.27% | 15.80% | 0.0433 | 51.18% | 8.00% | 1.17% |
-| V4 · Devign | 2732 / 2732 | 100.00% | 30 / 1444 / 33 / 1225 | 53.95% | 47.62% | 2.39% | 4.55% | 0.0052 | 50.08% | 2.31% | 0.00% |
-| V5 · Devign | 2732 / 681 | 24.93% | 84 / 291 / 65 / 241 | 55.07% | 56.38% | 25.85% | 35.44% | 0.0917 | 53.79% | 21.88% | 75.07% |
-| V5 · ReVeal | 2274 / 604 | 26.56% | 15 / 467 / 83 / 39 | 79.80% | 15.31% | 27.78% | 19.74% | 0.0982 | 56.34% | 16.23% | 73.44% |
-
-Hai đối chứng tầm thường (các giá trị tính trên đúng quần thể hợp lệ của run):
-
-| Run | Đối chứng | TP/TN/FP/FN | Accuracy | Precision | Recall | F1 | MCC | Balanced Acc. | Dự đoán dương | Invalid |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| V3 · Devign | Luôn vulnerable | 1240/0/1460/0 | 45.93% | 45.93% | 100% | 62.94% | N/A | 50% | 100% | 0% |
-| V3 · Devign | Luôn non-vulnerable | 0/1460/0/1240 | 54.07% | N/A | 0% | N/A | N/A | 50% | 0% | 0% |
-| V4 · Devign | Luôn vulnerable | 1255/0/1477/0 | 45.94% | 45.94% | 100% | 62.95% | N/A | 50% | 100% | 0% |
-| V4 · Devign | Luôn non-vulnerable | 0/1477/0/1255 | 54.06% | N/A | 0% | N/A | N/A | 50% | 0% | 0% |
-| V5 · Devign | Luôn vulnerable | 325/0/356/0 | 47.72% | 47.72% | 100% | 64.61% | N/A | 50% | 100% | 0% |
-| V5 · Devign | Luôn non-vulnerable | 0/356/0/325 | 52.28% | N/A | 0% | N/A | N/A | 50% | 0% | 0% |
-| V5 · ReVeal | Luôn vulnerable | 54/0/550/0 | 8.94% | 8.94% | 100% | 16.41% | N/A | 50% | 100% | 0% |
-| V5 · ReVeal | Luôn non-vulnerable | 0/550/0/54 | 91.06% | N/A | 0% | N/A | N/A | 50% | 0% | 0% |
-
-`N/A` là metric không xác định, không phải 0. Hai đối chứng luôn dự đoán một lớp nên MCC không xác định.
-
-Artifacts đầy đủ theo contract: [V3 Devign](<./GRACE_V3_EnhancedV1_Contracted/[src]/06_evaluation/output/v3_devign_test_full/metrics.json>), [V4 Devign](<./GRACE_V4_EnhancedV2_Contracted/[src]/06_evaluation/output/v4_devign_test_full/metrics.json>), [V5 Devign](<./GRACE_V5_V1_GEPA_Contracted/[src]/06_evaluation/output/v5_devign_test_full/metrics.json>), [V5 ReVeal](<./GRACE_V5_V1_GEPA_Contracted/[src]/06_evaluation/output/v5_reveal_test_full/metrics.json>). V5 chỉ có 24.93% coverage trên Devign và 26.56% trên ReVeal; metric của V5 là metric trên phần hợp lệ, không phải trên toàn bộ target. Cần kiểm tra/reparse raw responses và báo cáo coverage trước mọi so sánh. Các run V3/V4 hiện chỉ có metric contract Devign.
-
-Các kết quả của Enhanced V1/V2 lịch sử trong báo cáo tổng hợp **không được chép vào bảng này**: chúng chưa được xác nhận bằng cùng contract, parser, cohort ID và chính sách invalid. Xem [báo cáo gửi thầy](<../REPORT_TO_TEACHER/bao_cao_tong_hop_GRACE_reimplementation.md>) để biết số liệu lịch sử và các giới hạn của chúng.
-
-## Chạy các notebook
-
-Mọi lệnh chạy project thực hiện trong **WSL Ubuntu**, dùng môi trường Linux phù hợp với requirements của từng nhánh. Trước inference cần có Joern Linux, Google ADC và các giá trị routing trong `Graduation-Project/.env`; không đưa credential vào notebook hoặc run config. Các pipeline V3–V5 dùng CPU cho xử lý local và gọi Vertex từ xa; không có stage cần Kaggle GPU.
-
-### Enhanced V1 lịch sử — `Reveal_grace_enhanced`
-
-Trong WSL, kích hoạt môi trường legacy đã cài đủ notebook dependencies, vào folder và chạy notebook chính. GEPA là bước riêng, có nhiều API calls:
-
-```bash
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/Reveal_grace_enhanced
-jupyter lab setup_and_run_wsl.ipynb
-# Sau khi pipeline và dữ liệu đã sẵn sàng, nếu chủ ý chạy lại GEPA:
-jupyter lab optimize_prompt_dspy.ipynb
+```powershell
+New-Item -ItemType Directory -Force 'GRACE/data/drive_bundles/vector_embedding','GRACE/data/drive_bundles/cpg'
+./GRACE/shared/bundle_tools/join_bundle_parts.ps1 -PartsDirectory 'GRACE/data/drive_bundles/vector_embedding' -ArchiveName 'GRACE_B2_vector_embedding_bundle.zip'
+./GRACE/shared/bundle_tools/join_bundle_parts.ps1 -PartsDirectory 'GRACE/data/drive_bundles/cpg' -ArchiveName 'GRACE_B2_cpg_bundle.zip'
+Expand-Archive -LiteralPath 'GRACE/data/drive_bundles/vector_embedding/GRACE_B2_vector_embedding_bundle.zip' -DestinationPath 'GRACE/data/drive_bundles/vector_embedding/extracted'
+Expand-Archive -LiteralPath 'GRACE/data/drive_bundles/cpg/GRACE_B2_cpg_bundle.zip' -DestinationPath 'GRACE/data/drive_bundles/cpg/extracted'
 ```
 
-Đây là quy trình lịch sử, không dùng để tạo kết quả contract mới.
+Script ghép kiểm tra SHA-256 của từng phần và của ZIP hoàn chỉnh, đồng thời từ chối ghi đè file ZIP đã tồn tại. Mỗi ZIP chứa `BUNDLE_MANIFEST.json` ghi đường dẫn nguồn, kích thước và SHA-256 của từng file.
 
-### Enhanced V2 lịch sử — `GRACE_V2_CoT_GraphVerb`
+## Bước 1 — Tải dataset và chuẩn hóa ID
 
-```bash
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V2_CoT_GraphVerb
-jupyter lab setup_and_run_wsl.ipynb
+Code: [download_contract_data.py](GRACE/shared/download_contract_data.py). Revision nguồn Devign và ReVeal được pin trong [evaluation_contract.yaml](GRACE/shared/evaluation_contract.yaml); script ghi `data_manifest.json` cùng hash mỗi split.
+
+```powershell
+python GRACE/shared/download_contract_data.py --dataset devign --contract GRACE/shared/evaluation_contract.yaml --out GRACE/output/local_full/devign/raw
+python GRACE/shared/download_contract_data.py --dataset reveal --contract GRACE/shared/evaluation_contract.yaml --out GRACE/output/local_full/reveal/raw
 ```
 
-Notebook chạy pipeline legacy có checkpoint. Kết quả sinh ra không tự động tuân thủ contract; dùng khi cần tái kiểm tra lịch sử, không dùng để kết luận trực tiếp với V3–V5.
+Mỗi thư mục `raw/` có `train.jsonl`, `validation.jsonl`, `test.jsonl` và manifest. Các ID được chuẩn hóa theo dạng `devign:<split>:<source_id>` và `reveal:<split>:<row_index>` để có thể đối chiếu duy nhất.
 
-### V3 và V4 — contract notebooks
+## Bước 2 — Làm sạch và chốt donor bank
 
-Chạy notebook trong đúng thư mục version, chọn kernel WSL có dependencies của version đó:
+Code đã dùng để tạo snapshot: [freeze_research_data.py](GRACE/freeze_research_data.py). Script gắn ID train, nhãn, hash code, loại trùng chính xác, phát hiện xung đột nhãn và đánh dấu near-duplicate bằng Jaccard token 3-gram ≥ 0,9. Near-duplicate chỉ được ghi cờ, không tự động loại khỏi evaluation. Script từ chối ghi đè snapshot đã tồn tại.
 
-```bash
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V3_EnhancedV1_Contracted
-jupyter lab '[notebooks]/run_full_v3.ipynb'
+Kết quả đã chốt: Devign giữ **21.691/21.854** donor; ReVeal giữ **17.636/18.187** donor. Donor IDs của hai bank retrieval được đưa lên Drive khớp 100% với tập `keep_in_bank` trong freeze evidence.
 
-# V4, chạy riêng trong terminal WSL khác hoặc sau khi dừng notebook trước:
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE_V4_EnhancedV2_Contracted
-jupyter lab '[notebooks]/run_full_v4.ipynb'
+**Phụ thuộc thứ tự:** script freeze hiện ghi cả `donors.jsonl` có graph, nên nó cần CPG train từ Bước 3. Hãy tải và chuẩn hóa dữ liệu ở Bước 1, trích xuất CPG ở Bước 3, rồi chạy lệnh freeze dưới đây để materialize snapshot donor hoàn chỉnh:
+
+```powershell
+python GRACE/freeze_research_data.py
 ```
 
-Mặc định notebook chọn YAML full-test Devign; để chạy ReVeal riêng, chọn `reveal_test_full.yaml` trong ô cấu hình notebook. Không sửa model, seed, parser, target limit hoặc metric trực tiếp trong code: các giá trị thí nghiệm đến từ YAML/contract. V4 mặc định `REUSE_DATA_FROM_V3=True`; chỉ dùng lại targets/graphs khi run manifest khớp. Đặt thành `False` nếu muốn tạo lại hai artifact đó.
+Output: `GRACE/output/research_freeze_20261101/{devign,reveal}/` gồm donor bank, manifest từng split, cờ near-duplicate và `stats.json`; `freeze_manifest.json` ghi hash của script và artifact.
 
-### V5 — contract pipeline có GEPA
+## Bước 3 — Trích xuất CPG bằng Joern
 
-V5 có venv WSL riêng tại `/mnt/c/MY-FILES/.venv-grace-v5`:
+Code: [prepare_joern_cpg.py](GRACE/shared/prepare_joern_cpg.py), kèm [graph_extractor.py](GRACE/shared/graph_extractor.py). Script cần Joern và Java; nó từ chối chạy trực tiếp trên Windows nên hãy dùng Linux/WSL. Đặt `JOERN_HOME` trỏ đến thư mục cài Joern, rồi chạy từ repo root:
 
 ```bash
-source /mnt/c/MY-FILES/.venv-grace-v5/bin/activate
-cd /mnt/c/MY-FILES/LAB-THAY-THO
-jupyter lab 'Graduation-Project/GRACE_V5_V1_GEPA_Contracted/[notebooks]/run_full_v5.ipynb'
+export JOERN_HOME="$PWD/.tools/joern"
+for dataset in devign reveal; do
+  for split in train validation test; do
+    python GRACE/shared/prepare_joern_cpg.py \
+      --dataset "$dataset" \
+      --input "GRACE/output/local_full/$dataset/raw/$split.jsonl" \
+      --output "GRACE/output/local_full/cpg_recovered_joern_final_20261031/$dataset/cpg/$split.jsonl" \
+      --joern-home "$JOERN_HOME"
+  done
+done
 ```
 
-Chọn kernel `Python (GRACE V5)`. Chạy từ đầu sẽ chạy GEPA cho cả Devign và ReVeal rồi full test, có thể tốn nhiều lượt Vertex. Nếu GEPA đã hoàn tất và chỉ muốn tiếp tục/chạy lại test, chạy ô setup (`In[1]`) rồi ô full pipeline (`In[3]`); không chạy lại ô GEPA (`In[2]`) trừ khi chủ ý tối ưu prompt lại. Output/checkpoint nằm trong `[src]/00_gepa_optimization/` và từng stage `[src]/01...06...`.
+Mỗi file đầu ra giữ ID mẫu và có `nodes`/`edges`; các mẫu Joern không tạo được graph vẫn có record lỗi để audit. Kết quả được đối chiếu với prompt B2: số query thiếu graph là Devign validation/test **3/2**, ReVeal validation/test **27/23**. Mọi query và demo ID cần graph trong prompt đều tồn tại trong export.
 
-### Các nhánh nghiên cứu chưa có kết quả contract cuối
+## Bước 4 — Tạo vector CodeT5
 
-- `Grace-with-filters-v2` (Delta-GRACE): bắt đầu bằng kiểm contract/parser, sau đó chạy notebooks theo stage trong `[src]`; xem [README riêng](<./Grace-with-filters-v2/README.md>). Không coi run card/preflight là kết quả inference.
-- `GRACE-with-filters`: xem [README riêng](<./GRACE-with-filters/README.md>). Đây là hướng cascade/OOF; chưa có một full-test notebook đơn để báo cáo như V3–V5.
+Code tổng quát cho ba split: [prepare_embedding_cache.py](GRACE/shared/prepare_embedding_cache.py), dùng encoder [embedding_engine.py](GRACE/shared/embedding_engine.py). Model được pin ở revision `02cd2d31bb7c6d0e4d91156167b2de044989c733`; vector là float32, 768 chiều, masked-mean pooling, max length 512.
+
+```powershell
+python GRACE/shared/prepare_embedding_cache.py --raw-dir GRACE/output/local_full/devign/raw --out GRACE/output/local_full/devign/embedding_cache --batch-size 64
+python GRACE/shared/prepare_embedding_cache.py --raw-dir GRACE/output/local_full/reveal/raw --out GRACE/output/local_full/reveal/embedding_cache --batch-size 64
+```
+
+Mỗi dataset/split tạo `vectors.npy` và `manifest.json`; cache hiện có thêm `import_provenance.json`. Manifest giữ thứ tự ID và SHA code để ngăn dùng nhầm vector hoặc cache cũ. Bản helper Kaggle Devign validation/test đã xác minh theo package manifest được giữ riêng tại [prepare_embedding_cache_devign_kaggle.py](GRACE/shared/embeddings/prepare_embedding_cache_devign_kaggle.py); nó cần Linux/GPU và chỉ chạy validation/test.
+
+### Đối chiếu với prompt B2 đã chạy
+
+Không dùng riêng output `downloaded_output_20261101_run3` làm chuẩn: đó là run dùng donor bank cũ và lệch 66 prompt Devign (28 validation, 38 test). Khi ghép các output B2 cũ còn hợp lệ với 66 mẫu chạy lại theo donor bank đã chốt, prompt hash khớp **10.011/10.011** prompt của B2 reference. Prompt mới cũng khớp nguyên văn với reference trên cả bốn dataset/split. Code SHA trong cache khớp raw code cho toàn bộ query và donor ID có trong prompt; các CPG ID không bị đánh dấu thiếu đều có trong CPG export.
+
+## Kiểm tra nguồn code
+
+- `freeze_research_data.py` trong repo khớp SHA-256 được ghi trong `freeze_manifest.json`.
+- Bản `prepare_joern_cpg.py` lưu tại `GRACE/shared/prepare_joern_cpg.py` khớp source hash ghi trong B2 bundle manifest.
+- B2 bundle manifest lịch sử ghi SHA `a6336b338f3e2e46e31f20c6addfc96b8993261a7773aa2c7f451cd9f9270698` cho helper CodeT5 tổng quát; file lịch sử có đúng hash đó không còn trong các source hiện tìm thấy. Repo giữ helper ba split hiện tại và bản Kaggle riêng đã được package manifest xác minh. Vì vậy cache hiện có được xác minh theo ID/code SHA và vector SHA, nhưng không khẳng định file helper tổng quát hiện tại là byte-identical với source lịch sử đã mất.
