@@ -166,6 +166,21 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 - **Output sinh ra:** tải output Kaggle về `GRACE/output/kaggle/<arm>/test/`; cần `status.json` báo `complete`, records đầy đủ dưới `output/seed_<seed>/<dataset>/test/records.jsonl` và `run_manifest.json`. Tính metric local bằng cách ghép records theo ID với nhãn test đã freeze.
 - **Output đã có:** output test có sẵn, nếu có, và thông tin exposure lịch sử nằm trong README/protocol của arm. Protocol cảnh báo một số test đã được chạy hoặc xem metric trong giai đoạn thăm dò; cần giữ rõ run identity khi báo cáo.
 
+#### 5.5 Tính điểm benchmark của các arm đã chạy
+
+- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/). Notebook chỉ benchmark 14 arm, không gồm B1-H2.
+- **Cách chạy:** chạy từ thư mục gốc repo. Cài dependencies nếu môi trường chưa có, mở notebook, rồi chọn **Run All** để chạy cell thiết lập, 14 cell arm và cell cuối theo đúng thứ tự:
+
+  ```bash
+  python -m pip install -r ext20-reproduction/requirements-lock.txt
+  python -m pip install jupyterlab
+  jupyter lab GRACE/benchmarking/benchmark_grace_arms.ipynb
+  ```
+
+  Mặc định `DATA_SOURCE = "history"`. Nếu dùng inference mới, đặt records theo `GRACE/output/ext20_benchmark/{dataset}/{split}/{arm}/{seed}/records.jsonl` rồi đổi thành `DATA_SOURCE = "output"`. Notebook kiểm tra ID/nhãn và hash threshold registry; dùng đúng ngưỡng đã khóa khi có entry, bao gồm B2-flip/B2-rep kế thừa B2. B3-family không có lock trong registry thì ghi rõ ngưỡng suy ra từ validation. Không chọn ngưỡng từ test.
+- **Output sinh ra:** `GRACE/output/ext20_benchmark/benchmark_results.json`, một JSON gồm metric theo arm/dataset/split/seed và điểm theo ID cho Ext20. Metric gồm AP, AUROC, MCC, balanced accuracy, precision, recall, F1, Brier, NLL và confusion counts. Notebook không tính CI bootstrap, McNemar hoặc Holm.
+- **Output đã có:** [benchmark_results.json](GRACE/output/ext20_benchmark/benchmark_results.json) đã được chạy với 14 arm/68 nhóm. Các dòng prediction test trong JSON đã bỏ nhãn theo ID; metric tổng hợp được tính bằng nhãn frozen giữ local. Nếu artifact không có trong checkout, chạy lại notebook sau khi đặt `inputs.parquet` ở đường dẫn trên. [Threshold registry](GRACE/benchmarking/thresholds.json) được đóng gói cùng notebook.
+
 ### Thứ tự chạy của các arm
 
 Chạy theo thứ tự dưới đây. Mỗi arm vẫn có đủ bốn bước riêng: dựng bundle → validation → khóa ngưỡng → test.
@@ -186,12 +201,29 @@ Trong từng nhóm, chỉ những phụ thuộc nêu trên mới buộc phải c
 | B2 | [B2](GRACE/B2s/B2/README.md), [B2-flip](GRACE/B2s/B2-flip/README.md), [B2-rep](GRACE/B2s/B2-rep/README.md), [B2-rand](GRACE/B2s/B2-rand/README.md), [B2-nolabel](GRACE/B2s/B2-nolabel/README.md), [B2-labelonly](GRACE/B2s/B2-labelonly/README.md) |
 | B3 | [B3](GRACE/B3s/B3/README.md), [B3-nodiff](GRACE/B3s/B3-nodiff/README.md), [B3-swap](GRACE/B3s/B3-swap/README.md), [B3-flip](GRACE/B3s/B3-flip/README.md) |
 
+### Raw respond từ các lần chạy arm thực tế được lưu ở thư mục
+
+Raw records được giữ trong [`GRACE/history/`](GRACE/history/) theo mẫu:
+
+```text
+GRACE/history/{dataset}/{split}/{arm}/{seed}/records.jsonl
+```
+
+Thư mục hiện có 72 file `records.jsonl` từ các lần chạy được chọn: 11 arm chính và 4 arm B3; gồm Devign/ReVeal, validation/test, seed 42 và các seed 42/43/44 của B1-shuf, B2-rand. B3-swap và B3-flip chỉ có test. Benchmark 14 arm bỏ B1-H2, nhưng raw records B1-H2 vẫn được lưu trong history. Ví dụ: [B2 Devign validation seed 42](GRACE/history/devign/validation/B2/42/records.jsonl).
+
+Bảng đối chiếu đủ từng file với arm/dataset/split/seed và nguồn run nằm trong [GRACE README — Raw inference records cho Ext20](GRACE/README.md#raw-inference-records-cho-ext20). Các records history giữ nguyên nội dung raw; không dùng bảng metric thay cho raw response.
+
+**Lưu ý nhãn test:** các file test trong `GRACE/history/` đã bỏ trường top-level `label` để publish; bản đầy đủ và bảng nhãn `inputs.parquet` vẫn được giữ local. Link nguồn test trong bảng provenance cũng trỏ tới bản đã bỏ nhãn.
+
 ## Đối chiếu run B2 lịch sử (không phải quy trình tái tạo)
 
 `downloaded_output_20261101_run3` dùng donor bank cũ và lệch 66 prompt Devign (28 validation, 38 test). Khi chạy thực tế, 66 prompt này được inference lại bằng donor bank đã chốt rồi ghép vào các output cũ; tập ghép đạt hash **10.011/10.011** so với reference lịch sử. Đây là cách vá một run đã bắt đầu sai donor, không phải cách tái tạo chuẩn và không được dùng lại trong notebook. Quy trình tái tạo hiện tại tạo cả split từ đầu bằng donor bank đã freeze. Code SHA trong cache lịch sử khớp raw code query và donor IDs của prompt; CPG IDs không bị đánh dấu thiếu đều có trong CPG export.
+
 
 ## Kiểm tra nguồn code
 
 - [freeze_research_data.py](GRACE/freeze_research_data.py) khớp SHA-256 trong `freeze_manifest.json`.
 - [prepare_joern_cpg.py](GRACE/shared/prepare_joern_cpg.py) khớp source hash ghi trong B2 bundle manifest.
 - B2 bundle manifest lịch sử ghi SHA `a6336b338f3e2e46e31f20c6addfc96b8993261a7773aa2c7f451cd9f9270698` cho helper CodeT5 tổng quát; file lịch sử có đúng hash đó không còn trong source hiện tìm thấy. Vì vậy cache hiện có được xác minh theo ID/code SHA và vector SHA, nhưng không khẳng định helper tổng quát hiện tại byte-identical với source lịch sử đã mất.
+
+# Mô hình logistic Ppost
