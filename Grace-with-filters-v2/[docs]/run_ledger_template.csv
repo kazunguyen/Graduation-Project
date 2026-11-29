@@ -1,1 +1,0 @@
-run_id,git_commit,contract_hash,dataset,split,target_ids_path,patch_cards_path,joern_version,graph_coverage,model_provider,model_revision,prompt_hash,retrieval_config,temperature,max_tokens,seed,truncation_policy,raw_responses_path,parser_report_path,metrics_path,cost,labels_previously_viewed,notes

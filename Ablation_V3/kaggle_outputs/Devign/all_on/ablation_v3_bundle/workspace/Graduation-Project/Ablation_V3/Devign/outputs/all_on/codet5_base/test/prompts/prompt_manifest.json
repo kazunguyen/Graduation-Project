@@ -1,9 +1,0 @@
-{
-  "context_limit": 8192,
-  "count": 2732,
-  "gepa_instruction_sha256": "d0a1814d179d69ff1a39ac7f2a897f4edac14715e4407b21406448f5ee042347",
-  "graph_view": "verbalized_slice",
-  "retrieval": "tri_signal_jaccard_mmr_per_class_2",
-  "security_cot": true,
-  "template_sha256": "7b018e2a1e7388e6118c1f7a7fb6b41fdb7db91684d41c64f49273fd349cb098"
-}

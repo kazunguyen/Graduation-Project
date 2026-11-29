@@ -1,4 +1,0 @@
--r requirements_cpu.txt
-FlagEmbedding
-tree-sitter
-tree-sitter-c

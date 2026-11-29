@@ -1,4 +1,0 @@
-﻿Variant,Security Relevance@1,Security Relevance@5 (selected top-4),Label Agreement@1 (%),Vuln Target Correct Demo@1 (%),Dangerous Demo Count,Target-label coverage (%),Dual-label coverage (%),Avg selected demos,Mean pairwise demo cosine,Latency (ms/query)
-global_rrf_top4,0.6847,0.6873,48.8108,78.636,93,98.9023,95.9385,4.0,0.9864,3.591
-stratified_rrf_no_mmr,0.6718,0.6614,44.5298,100.0,91,100.0,100.0,4.0,0.9873,3.4125
-v2_c8_mmr_stratified,0.6718,0.6491,44.5298,100.0,91,100.0,100.0,4.0,0.866,0.2823

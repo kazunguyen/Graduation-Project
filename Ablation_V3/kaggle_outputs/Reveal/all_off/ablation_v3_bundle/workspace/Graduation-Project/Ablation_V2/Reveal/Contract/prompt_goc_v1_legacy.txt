@@ -1,5 +1,0 @@
-Historical Reveal V1 instruction, preserved for reference only:
-
-In the above code snippet, check for potential security vulnerabilities and output either 'Vulnerable' or 'Non-vulnerable'. You are now an excellent programmer. You are conducting a function vulnerability detection task for C/C++ language.
-
-Source: Reveal_grace_enhanced/basep.py. This legacy prompt uses textual class names and does not satisfy the current frozen binary output contract. Do not pass it directly to the ablation model; normalize and freeze any C3 control prompt before the test run.

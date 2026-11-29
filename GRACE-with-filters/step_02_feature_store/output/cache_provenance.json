@@ -1,6 +1,0 @@
-{
-  "bge": "Reusable after code_hash alignment; it is code-derived and label-free.",
-  "cpg": "Reusable after code_hash alignment; it is code-derived and label-free.",
-  "retrieval": "Not reusable. Historical demonstrations were selected from an old train pool and must be recomputed per new fold.",
-  "sbt": "Not automatically reused. The V1 cache lacks a code-order manifest for its old training partition; regenerate it from the current manifest."
-}
