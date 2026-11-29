@@ -21,8 +21,13 @@ def iter_rows(path, dataset):
     def validated(items):
         for i, item in enumerate(items):
             if not any(item.get(k) is not None and str(item.get(k)).strip()
-                       for k in ('record_id', 'id', 'idx')):
+                       for k in ('record_id', 'id', 'idx', 'function_uid')):
                 raise ValueError(f'{path}: every sample needs a stable explicit id')
+            # The frozen, deduplicated donor bank uses `function_uid`; expose it
+            # as the canonical ID so retrieval can consume that bank directly.
+            if not any(item.get(k) is not None and str(item.get(k)).strip()
+                       for k in ('record_id', 'id', 'idx')):
+                item = {**item, 'id': item['function_uid']}
             row = standardize_sample(item, i, dataset)
             if row['id'] in seen:
                 raise ValueError(f'{path}: duplicate ids')

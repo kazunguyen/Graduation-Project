@@ -1,0 +1,137 @@
+# Giao thức đăng ký trước — bản để commit + tag prereg-v1
+study_id: grace_diag_replication_v1
+version: prereg-v1
+registered_at: null                    # chỉ điền ngày/giờ thực tế sau khi OSF xác nhận
+historical_document_date: "2026-10-31"
+test_exposure_disclosure: >
+  Test Devign/ReVeal đã được xem trong giai đoạn thăm dò (36 run qua API, dev-100, H1–H3).
+  B0/B1/B2 đã chạy test và xem metric trước khi gửi OSF; B2-flip đã xem 230 nhãn raw Devign test.
+  Ngưỡng hiện tại chọn trên validation nhưng không có bằng chứng đã khóa trước mọi test lịch sử.
+  Chỉ các phân tích thực sự chưa làm tại thời điểm gửi mới có thể được đăng ký trước phân tích.
+
+datasets:
+  devign:  {hf: "DetectVul/devign@main",  retrieval_bank: train, threshold_split: validation, conclusion_split: test}
+  reveal:  {hf: "claudios/ReVeal@main",    retrieval_bank: train, threshold_split: validation, conclusion_split: test}
+dedup:
+  normalize: strip_comments_and_whitespace
+  exact_overlap_with_eval: remove_from_bank
+  near_duplicate_jaccard_3gram: 0.9          # chỉ gắn cờ; báo cáo cả test đầy đủ và test không gần trùng
+  label_conflict_groups: remove_from_bank
+  manifest_sha256:
+    devign: "5a084a10e5c191039e56e351bf8d722fe017424f159a84d6b92be86a1d0f4952"
+    reveal: "59498c4a4ab038babe558675c183c2b104b0145590fb0accf8b02cd5440d57f7"
+
+backend:                                       # chi tiết trong configs/backend_*.yaml
+  primary_model: "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+  serving: "Các run B0/B1/B2/B2-flip/B2-rand đã đối chiếu: llama-cpp-python 0.3.16, GGUF Q4_K_M, n_ctx 8192 trên Kaggle"
+  api_fallback_scope: "llama-server/vLLM chỉ là phương án dự kiến, chưa dùng trong các run đã đối chiếu; nếu dùng phải ghi run identity riêng"
+  fallback_models: ["Qwen/Qwen2.5-Coder-32B-Instruct", "Qwen/Qwen2.5-Coder-14B-Instruct"]
+  decoding: {temperature: 0.0, max_tokens: 1, logprobs: true, top_logprobs: 5, seed: 42}
+  guided_choice: "auto: bật nếu smoke test < 99% prompt có token 0/1 trong top-5; ghi vào bài"
+  missing_digit_rule: "Chỉ cho backend API top-k: token 0/1 vắng nhận cận trên p <= p(token thấp nhất trong top-k), cờ s_bounded và báo tỷ lệ; không áp dụng cho run Kaggle full logits"
+  quantization_note: "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf; SHA-256 f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335; nguồn ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF; tokenizer revision b2cff646eb4bb1d68355c01b18ae02e7cf42d120; --n_ctx 8192 ở backend API dự kiến, n_ctx 8192 trong notebook đã chạy"
+
+token_budget: {total: 8192, target_code: 3000, demo: 1500, graph: 1500, reserve: 64}
+graph_prefix: {nodes: 40, edges: 80}
+graph_full: {nodes_max: 40, edges_max: 80, policy: largest_fitting_closed_node_prefix}
+graph_h2: {source_nodes_max: 40, source_edges_max: 80, required_spec_metadata: h2_source_limits}
+validation_selection: full_official_validation
+prompt_order: [role_domain, target_code, question, node_info, edge_info, demonstration, answer]   # Hình 6 + mã tác giả
+
+arms_file: configs/arms.yaml
+tiers:
+  1: [B0, B1, B2, B2-flip, B2-rep]
+  2: [B2-rand, B2-nolabel, B2-labelonly, B1-shuf]
+  3: [B1-full, B1-H2, B3, B3-nodiff, B3-swap, B3-flip]
+seeds: {headline: 42, all: [42, 43, 44], stochastic_arms: [B2-rand, B1-shuf, SUP-LR, SUP-MLP, SUP-METRIC]}
+
+scoring:
+  score: "Run Kaggle thực tế: s = sigmoid(logit_1 - logit_0) từ logits toàn vocabulary ở token đầu tiên; top5 chỉ chẩn đoán"
+  invalid: "valid của score cần cả hai token ID và logits hữu hạn; response_valid của raw greedy báo riêng; lỗi trước record dừng/checkpoint, không ép score về 0"
+  api_topk_rule: "Nếu backend API chỉ có top-k logprob: cần cả 0/1 hoặc dùng cận trên với s_bounded; báo tỷ lệ, nếu >1% thì chạy lại với top_logprobs=20 theo phản hồi của thầy"
+  thresholds: "s >= 0.5 (câu trả lời của model) và τ* = argmax MCC trên validation, lưới 0.01..0.99 bước 0.01, hòa -> gần 0.5"
+thresholds:
+  grid: null                                    # null = linspace(0.01, 0.99, 99)
+  rule: "τ*[dataset, arm, seed] = argmax MCC trên validation của chính arm đó; chỉ mẫu hợp lệ; MCC không xác định bị bỏ qua"
+  tie_break: closest_to_0.5
+  inherit: "B2-rep, B2-flip -> τ* của B2; B3-flip, B3-swap -> τ* của B3 (không chọn lại ngưỡng cho probe lặp/đảo)"
+  validation_set: "toàn bộ official validation; Devign manifest: 5a084a10e5c191039e56e351bf8d722fe017424f159a84d6b92be86a1d0f4952; ReVeal manifest: 59498c4a4ab038babe558675c183c2b104b0145590fb0accf8b02cd5440d57f7"
+  order: "Arm chưa chạy test: validation -> tính tau* -> khóa/hash/commit -> test -> evaluate_final --thresholds; arm cũ khai báo test đã tiếp xúc, không áp dụng hồi tố"
+  locked_file: configs/thresholds.json
+  total_locked: 14
+
+metrics:
+  threshold_free: [auroc, auprc]
+  thresholded: [mcc, balanced_accuracy, f1, precision, recall, positive_rate, invalid_rate]
+  baselines: [ALL-1, ALL-0, RAND]
+  complementarity: [repair_harm_by_class, oracle_ceiling_with_random_reference, delta_mcc_post_minus_pre, routing_curves]
+  cost: [tokens_per_prompt, gpu_seconds_per_1000, cpu_seconds_per_1000_anchor, cold_vs_warm_cache]
+
+stats:
+  n_boot: 5000
+  bootstrap_seed: 20261117
+  cluster_unit: "Devign: commit_id (2,068 clusters trên Test); ReVeal: file_hash (646 clusters trên Test, hoàn thiện ở Bước 0)"
+  family_correction: holm
+  margins: {mcc: 0.03, auroc: 0.02, ba: 0.01, mcc_meta: 0.02, routing: 0.02}     # δ: mức lợi ích nhỏ nhất đáng quan tâm (biên thực chất δ = 0.02), khai báo trước
+  verdict_rule: "benefit: CI>0 và Δ>=δ | no_meaningful_benefit: cận trên CI<δ | harm: CI<0 | inconclusive: còn lại"
+
+primary_contrasts:                             # Bảng B; metric đầu tiên là chính
+  - {name: H1.1, hypothesis: "GRACE không vượt zero-shot trên Devign Test (B0 vs B2)", a: B0, b: B2, datasets: [devign], metrics: [mcc, auroc], margins: {mcc: 0.03, auroc: 0.02}}
+  - {name: H1.2, hypothesis: "GRACE không vượt zero-shot trên ReVeal Test (B0 vs B2)", a: B0, b: B2, datasets: [reveal], metrics: [mcc, auroc], margins: {mcc: 0.03, auroc: 0.02}}
+  - {name: H2.1, hypothesis: "Demo tác động qua nhãn (net sensitivity >= 15 điểm)", a: B2, b: B2-flip, metrics: [mcc]}
+  - {name: H2.2a, hypothesis: "Nội dung demo không mang tín hiệu", a: B2, b: B2-rand, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H2.2b, hypothesis: "Demo bỏ nhãn không hơn không demo", a: B1, b: B2-nolabel, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H2.2c, hypothesis: "Chỉ gợi ý nhãn đã tái tạo tác dụng của demo", a: B2-labelonly, b: B2, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H2.3, hypothesis: "Cặp tương phản chỉ dịch chuyển điểm hoạt động", a: B2, b: B3, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H3.1a, hypothesis: "Graph không thêm tín hiệu", a: B0, b: B1, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H3.1b, hypothesis: "Graph xáo trộn không khác graph thật", a: B1-shuf, b: B1, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H3.1c, hypothesis: "Đóng gói H2 không khác prefix", a: B1, b: B1-H2, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
+  - {name: H5.1, hypothesis: "Mốc có giám sát thắng rõ", a: B2, b: SUP-LR, metrics: [mcc, auroc], margins: {mcc: 0.15, auroc: 0.05}}
+  - {name: H5.3, hypothesis: "Routing q=10% Benefit vs Confidence (Paired Bootstrap CI) & LLM không bổ sung tín hiệu sau truy vấn", a: P-PRE, b: P-POST, metrics: [mcc], margins: {mcc: 0.02, routing: 0.02}}
+
+complementarity:
+  pre_features: "34 đặc trưng nền của H3-B (logit 5 view, p, |p−0.5|, |mlp−lexical|, 26 numeric)"
+  expert_features: "[s, valid, s·p, s−p]; invalid → s=0.5, valid=0; P_post fallback về P_pre"
+  meta_model: {type: logistic_regression, C: 1.0, folds: 3, oof: true, scaler: standard, fold_strategy: stratified_group_kfold}
+  routing: {budgets: [0.05, 0.10, 0.25], random_seeds: 20, confidence: "|logit p − logit τ|", benefit: ridge_alpha_10, oracle: repairs_only, q10_contrast: "benefit_minus_confidence", paired_bootstrap_ci: true, delta_margin: 0.02}
+  reference_experts: [ALL-0, ALL-1, "RANDOM cùng tỷ lệ đoán 1 (20 seed)"]
+
+blind_review:
+  retrieval_relevance: {targets_per_dataset: 100, raters: 2, adjudicator: third_rater, rubric: [sink, variable, guard, evidence_line]}
+  error_packets: {cells: [FN_repaired, FN_created, FP_repaired, FP_created], per_cell: 15, raters: 2}
+  label_audit: {per_dataset: 100, source: "50 FN + 50 FP của SUP-LR", verdicts: [label_ok, label_suspicious, not_enough_context]}
+
+exposure_ledger:
+  template: {arm: "", dataset: "", split: "", first_run_utc: "", commit: "", metrics_viewed: "none|labels_only|mcc_auroc|contrasts",
+             identity_matches_frozen_protocol: "yes|no", action: "keep|rerun|rerun_repeat_only"}
+  entries:
+    - {arm: B0, dataset: devign, split: validation, first_run_utc: "2026-11-01T04:21:38Z", commit: "7b045e7", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B0, dataset: devign, split: test, first_run_utc: "2026-11-01T04:21:38Z", commit: "7b045e7", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B0, dataset: reveal, split: validation, first_run_utc: "2026-11-01T04:21:38Z", commit: "7b045e7", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B0, dataset: reveal, split: test, first_run_utc: "2026-11-01T04:21:38Z", commit: "7b045e7", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B1, dataset: devign, split: validation, first_run_utc: "2026-11-01T10:17:36Z", commit: "0785f78", metrics_viewed: labels_only, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B1, dataset: devign, split: test, first_run_utc: "2026-11-01T10:17:36Z", commit: "0785f78", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B1, dataset: reveal, split: validation, first_run_utc: "2026-11-01T10:17:36Z", commit: "0785f78", metrics_viewed: labels_only, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B1, dataset: reveal, split: test, first_run_utc: "2026-11-01T23:59:00Z", commit: "0785f78", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2, dataset: devign, split: validation, first_run_utc: "2026-10-31T17:05:34Z", commit: "8f48ea9", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2, dataset: devign, split: test, first_run_utc: "2026-11-01T02:12:23Z", commit: "8f48ea9", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2, dataset: reveal, split: validation, first_run_utc: "2026-10-31T17:05:34Z", commit: "8f48ea9", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2, dataset: reveal, split: test, first_run_utc: "2026-11-01T02:12:23Z", commit: "8f48ea9", metrics_viewed: mcc_auroc, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2-flip, dataset: devign, split: validation, first_run_utc: "2026-11-01T14:46:02Z", commit: "484b901", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2-flip, dataset: devign, split: test, first_run_utc: "2026-11-01T14:46:02Z", commit: "484b901", metrics_viewed: labels_only, identity_matches_frozen_protocol: "yes", action: rerun}
+    - {arm: B2-flip, dataset: reveal, split: validation, first_run_utc: "2026-11-01T14:46:02Z", commit: "484b901", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2-flip, dataset: reveal, split: test, first_run_utc: "unexecuted", commit: "none", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2-rep, dataset: devign, split: validation, first_run_utc: "unexecuted", commit: "none", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: rerun_repeat_only}
+    - {arm: B2-rep, dataset: devign, split: test, first_run_utc: "unexecuted", commit: "none", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: rerun_repeat_only}
+    - {arm: B2-rep, dataset: reveal, split: validation, first_run_utc: "unexecuted", commit: "none", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: rerun_repeat_only}
+    - {arm: B2-rep, dataset: reveal, split: test, first_run_utc: "unexecuted", commit: "none", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: rerun_repeat_only}
+    - {arm: B2-rand, dataset: devign, split: validation, first_run_utc: "2026-11-02T00:04:23Z", commit: "484b901", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: keep}
+    - {arm: B2-rand, dataset: reveal, split: validation, first_run_utc: "2026-11-02T00:04:23Z", commit: "484b901", metrics_viewed: none, identity_matches_frozen_protocol: "yes", action: keep}
+  osf_existing_data_level: "following_analysis: B0/B1/B2 test đã xem metric; B2-flip Devign test 230 raw labels đã xem; B2-rand validation đã chạy một phần; prior_to_analysis chỉ cho từng phân tích thực sự chưa làm khi gửi OSF"
+  plan_frozen_evidence: "Commit 49cd2a2 (2026-11-01) là bản ghi kế hoạch lịch sử sau khi inference bắt đầu, không phải bằng chứng OSF đăng ký trước; xem exposure_ledger"
+
+stop_rules:
+  - "Nếu lợi thế của SUP-LR biến mất sau khử trùng/kiểm toán nhãn: sửa dữ liệu trước, không viết."
+  - "Nếu audit cho thấy graph/demo không thực sự tới model (demo rỗng, graph thiếu > 5%): sửa contract, chạy lại arm liên quan."
+  - "Nếu smoke test không đạt: không đăng ký trước cho đến khi backend ổn định."
+  - "Từ bản đăng ký hiện tại, mọi đổi model/ngưỡng/arm phải có amendment ghi ngày và phân loại thăm dò; không áp dụng quy tắc này hồi tố cho run đã tiếp xúc."
