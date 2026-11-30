@@ -285,6 +285,8 @@ step4_sbt.pkl
 /GRACE/output/local_full/
 # Frozen research data produced by GRACE/freeze_research_data.py.
 /GRACE/output/research_freeze_20261101/
+# Kaggle bundles built by each arm's 01_build_bundles notebook (prompts, datasets, kernels); regenerated locally.
+/GRACE/output/kaggle/
 # LAVE step 1 prepared inputs (lock + CodeT5 NPZ copies).
 /LAVE/input/
 /worklogs-kltn/
