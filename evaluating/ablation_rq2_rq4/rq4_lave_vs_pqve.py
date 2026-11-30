@@ -16,7 +16,7 @@ SPEC = Comparison(
     name="rq4_lave_vs_pqve",
     title="LAVE (P_post) - PQVE (P_pre)",
     a=('step7', 'P_post'),
-    b=('step7', 'P_pre'),
+    b=('pqve', 'P_pre'),
     section='ablation_rq2_rq4',
     row='P_pre',
 )

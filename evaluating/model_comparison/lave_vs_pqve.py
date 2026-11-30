@@ -16,7 +16,7 @@ SPEC = Comparison(
     name="lave_vs_pqve",
     title="LAVE (P_post) - PQVE (P_pre)",
     a=('step7', 'P_post'),
-    b=('step7', 'P_pre'),
+    b=('pqve', 'P_pre'),
     section='model_comparison',
     row='P_post − P_pre',
 )

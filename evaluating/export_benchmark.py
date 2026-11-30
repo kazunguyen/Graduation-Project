@@ -30,7 +30,7 @@ def sha256(path: Path) -> str:
 
 
 def export(config_dir: Path) -> dict:
-    evaluations, models, missing, shas = [], {ds: {} for ds in DATASETS}, [], set()
+    evaluations, models, missing, shas, pqve_shas = [], {ds: {} for ds in DATASETS}, [], set(), set()
     bootstrap = None
     for section, names in ORDER.items():
         for name in names:
@@ -41,6 +41,7 @@ def export(config_dir: Path) -> dict:
             o = json.loads(path.read_text(encoding="utf-8"))
             bootstrap = bootstrap or o["bootstrap"]
             shas.add(o["predictions_sha256"])
+            pqve_shas.add(o["pqve_predictions_sha256"])
             for ds in DATASETS:
                 models[ds].setdefault(o["A"], {k: o["datasets"][ds]["A"][k] for k in METRICS})
                 models[ds].setdefault(o["B"], {k: o["datasets"][ds]["B"][k] for k in METRICS})
@@ -59,12 +60,13 @@ def export(config_dir: Path) -> dict:
                                               "matching": rc["matching"], "all_match": rc["matching"] == rc["compared"],
                                               "rows": rc["rows"]}
             evaluations.append(entry)
-    if len(shas) > 1:
+    if len(shas) > 1 or len(pqve_shas) > 1:
         raise RuntimeError(f"{config_dir.name}: evaluations were run on different frozen predictions: {sorted(shas)}")
     compared = [e for e in evaluations if "report_comparison" in e]
     return {"schema": "lave_evaluation_benchmark_v1", "configuration": config_dir.name,
             "delta_definition": "delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC; MCC at the PQVE threshold locked on validation",
             "bootstrap": bootstrap, "step7_predictions_sha256": next(iter(shas), None),
+            "pqve_predictions_sha256": next(iter(pqve_shas), None),
             "evaluations_count": len(evaluations), "missing": missing,
             "models": models, "evaluations": evaluations,
             "report_comparison_total": {"evaluations_compared": len(compared),

@@ -7,7 +7,8 @@
     "seed": 20261117,
     "unit": "commit (Devign) / file (ReVeal), paired"
   },
-  "step7_predictions_sha256": "f87b1bcc31eff3e797db2c5a732611dd3a385982fce27f8448b972793d180a92",
+  "step7_predictions_sha256": "857b51af9ea61698d9c83f32442f58964b939cf7e02aac9adadfbcf3e79a48be",
+  "pqve_predictions_sha256": "cda7d2f9208a6a74041048136a81e6ef19e04946bacc118ba20c70bfc2c94c25",
   "evaluations_count": 11,
   "missing": [],
   "models": {
@@ -187,7 +188,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_pqve.json",
-      "result_sha256": "5f34063165aa2f2fc7adb0731cf239aad805d035150d602f05b2895d2aeec544",
+      "result_sha256": "876740655bf1b4c5421cda952b580d54419e132a00d62f4e243fa0b9757d7a25",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -497,7 +498,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_b2.json",
-      "result_sha256": "b841137a17072f49de0f07e64493b5748b67e3bcc6ae5a2d658074676b1af018",
+      "result_sha256": "8f31707b05fdd3827a4285bff455decec0d30daa87aa4debb1fed704a46ec136",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -807,7 +808,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_b0.json",
-      "result_sha256": "6dbdb5e16a04427a6e30bb868fa5067f67f06444e4de1fe5f356fe9da219fb8d",
+      "result_sha256": "909774d5fa2d682a260f43227f2b7b788302206630497d2a90180490c999e714",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1117,7 +1118,7 @@
         }
       },
       "result_file": "model_comparison/pqve_vs_b2.json",
-      "result_sha256": "47253c0697a10c20989797d911e8f517ec41262d7418f6bc5c47c1440d57ca63",
+      "result_sha256": "e7e1fbcd686377285e35e972836a4cd6b539ed4f4b119bcf8c69fe225d448007",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1427,7 +1428,7 @@
         }
       },
       "result_file": "model_comparison/pqve_vs_b0.json",
-      "result_sha256": "e7277c8338e148d424f37e09537d7443e8580f8f92433ade54eb95c34f2cb1f8",
+      "result_sha256": "251473780845a2febe9b2b3265bfd4ffa710f4b995a0d3a05f34857efac40fb2",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1737,7 +1738,7 @@
         }
       },
       "result_file": "model_comparison/b2_vs_b0.json",
-      "result_sha256": "ca900a58cf887136aa79a342d71186781bb7624c861a19d31fc9772aafc8a526",
+      "result_sha256": "35aaa8cc07d03b35b82177099eef4c18e5fc9058340da3dc8e23570a47dae0a0",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -2047,7 +2048,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_flip.json",
-      "result_sha256": "21dc20d38c3625c436ad86f9c17934357dda1f98d30a3ce2d554a742cff0ed84",
+      "result_sha256": "1b0c2a5f612c3dabe5420d58f6fe9f5b461dd76e14bd86ce52ebe39d3c345c8c",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2315,7 +2316,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_nolabel.json",
-      "result_sha256": "eb743bb8a4524d93897e5fda5f6e13fbbf245a4fd939ca79fdd3e178f445bbc8",
+      "result_sha256": "2d1cdfbf3c5f6bff15b68895ed1161637e3f99598178b475fe5c30590e95bafa",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2583,7 +2584,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_rand.json",
-      "result_sha256": "972f5f3ab88c40eb6f661e339add677b574100b3e70535b48cf49504680273dc",
+      "result_sha256": "eff22f7f38692ed9e014fd758fc9e5ad54d38f31c5d56973d9ca2c373e0687a5",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2851,7 +2852,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq3_lave_vs_b2_nocpg.json",
-      "result_sha256": "9abc54192db57eb3c5a4f112901edf89a26f23173a2e2a37f863f025f1f1a62a",
+      "result_sha256": "e55826f98ffa6ccbc5a5824371268a78b7e4636e393dff091d8f0707a08f48df",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -3119,7 +3120,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq4_lave_vs_pqve.json",
-      "result_sha256": "8988f395e92d52ab4c800ca9573e4620130d5d5a51daaa6d0714ebde4dab2875",
+      "result_sha256": "37cbf62d9907497efa4e22e84e392e57f587d8bfe293e6ac75526cad5953677d",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,

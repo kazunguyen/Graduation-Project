@@ -6,8 +6,8 @@ with a 95% CI from a paired group bootstrap (5,000 draws, seed 20261117, groups 
 exactly as in the test-split comparison and the RQ2-RQ4 analysis of the Ext20 report. MCC uses the PQVE threshold locked on validation for
 every model.
 
-Inputs are the label-free predictions frozen by LAVE step 7 (P_pre, P_post, B2, B0) and step 8 (one folder per
-RQ2/RQ3 variant). The predictions' SHA-256 is checked against the step lock before any test label is
+Inputs are the label-free predictions frozen by LAVE step 7 (P_post, B2, B0), step 8 (one folder per RQ2/RQ3
+variant) and PQVE step 7 (P_pre, with the MCC threshold from the PQVE weights). The predictions' SHA-256 is checked against the step lock before any test label is
 read. With --report-docx the numbers are compared with the report's tables at the report's precision.
 """
 from __future__ import annotations
@@ -38,10 +38,12 @@ NUM = re.compile(r"[+\-−≈]?\d+,\d+")
 class Comparison:
     name: str                 # file/result name, e.g. "lave_vs_pqve"
     title: str                # human title
-    a: tuple[str, str]        # (source, column) of model A; source: "step7" or "step8"
+    a: tuple[str, str]        # (source, column) of model A; source: "step7", "step8" or "pqve"
     b: tuple[str, str]        # (source, column) of model B
     section: str = ""          # "model_comparison" or "ablation_rq2_rq4": which report table and which results sub-folder
     row: str | None = None    # row label of this comparison in that report table
+    step8_dir: str | None = None    # default --step8-dir (repo-relative); default LAVE/output/rq23
+    results_dir: str | None = None  # default --output-dir (repo-relative); default evaluating/results/pen1/<section>
 
 
 def sha256(path: Path) -> str:
@@ -148,13 +150,22 @@ def compare_with_report(spec: Comparison, results: dict, tables: dict) -> list[d
 
 
 # ------------------------------------------------------------------ run one comparison
-def load_scores(spec: Comparison, step7: Path, step8: Path | None):
+def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, pqve_weights: Path):
     """Predictions of A and B per dataset, plus tau, after checking the frozen-prediction hashes."""
     lock7 = json.loads((step7 / "score_lock.json").read_text(encoding="utf-8"))
     p7 = step7 / "frozen_test_predictions.csv"
     if sha256(p7) != lock7["predictions_sha256"]:
-        raise RuntimeError("step 7 predictions changed since they were frozen; refusing to read test labels")
+        raise RuntimeError("LAVE step 7 predictions changed since they were frozen; refusing to read test labels")
     frames = {"step7": pd.read_csv(p7, dtype={"id": str})}
+
+    lock_pqve = json.loads((pqve / "score_lock.json").read_text(encoding="utf-8"))
+    p_pqve = pqve / "frozen_test_predictions.csv"
+    if sha256(p_pqve) != lock_pqve["predictions_sha256"] or sha256(pqve_weights) != lock_pqve["weights_sha256"]:
+        raise RuntimeError("PQVE predictions or weights changed since they were frozen; refusing to read test labels")
+    frames["pqve"] = pd.read_csv(p_pqve, dtype={"id": str})
+    with np.load(pqve_weights, allow_pickle=False) as w:
+        taus = {ds: float(w[f"{ds}_threshold"]) for ds in DATASETS}
+
     for source, column in (spec.a, spec.b):
         if source != "step8" or f"step8:{column}" in frames:
             continue
@@ -165,20 +176,22 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None):
         if sha256(p8) != lock8["predictions_sha256"] or lock8.get("step7_predictions_sha256") != lock7["predictions_sha256"]:
             raise RuntimeError(f"step 8 predictions of {column} or their link to step 7 changed; refusing to read test labels")
         frames[f"step8:{column}"] = pd.read_csv(p8, dtype={"id": str})
-    taus = {ds: float(lock7["datasets"][ds]["P_pre_tau"]) for ds in DATASETS}
-    return frames, taus, lock7
+    return frames, taus, lock7, lock_pqve
 
 
 def run(spec: Comparison) -> int:
     ap = argparse.ArgumentParser(description=f"{spec.title}: delta AP, AUROC, MCC with paired group-bootstrap CI")
     ap.add_argument("--step7-dir", type=Path, default=REPO / "LAVE/output/test", help="LAVE step 7 output")
-    ap.add_argument("--step8-dir", type=Path, default=REPO / "LAVE/output/rq23", help="LAVE step 8 output: one sub-folder per variant (RQ2/RQ3 only)")
+    ap.add_argument("--pqve-dir", type=Path, default=REPO / "PQVE/output/test", help="PQVE step 7 output (P_pre)")
+    ap.add_argument("--pqve-weights", type=Path, default=REPO / "PQVE/output/model/pqve_weights.npz", help="PQVE step 6 weights (MCC threshold)")
+    ap.add_argument("--step8-dir", type=Path, default=REPO / (spec.step8_dir or "LAVE/output/rq23"), help="folder with one sub-folder per variant (LAVE step 8)")
     ap.add_argument("--labels", type=Path, default=LABELS, help="frozen inputs.parquet (test labels and groups)")
     ap.add_argument("--report-docx", type=Path, help="optional report .docx whose tables are compared")
-    ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results" / "pen1" / spec.section)
+    ap.add_argument("--output-dir", type=Path, default=REPO / spec.results_dir if spec.results_dir else Path(__file__).resolve().parent / "results" / "pen1" / spec.section)
     args = ap.parse_args()
 
-    frames, taus, lock7 = load_scores(spec, args.step7_dir.resolve(), args.step8_dir.resolve())
+    frames, taus, lock7, lock_pqve = load_scores(spec, args.step7_dir.resolve(), args.step8_dir.resolve(),
+                                                 args.pqve_dir.resolve(), args.pqve_weights.resolve())
     results = {}
     for ds in DATASETS:
         truth = pd.read_parquet(args.labels, columns=["id", "dataset", "split", "target_label", "group_id"],
@@ -187,7 +200,7 @@ def run(spec: Comparison) -> int:
         z = truth[["id", "target_label", "group_id"]]
         cols = {}
         for tag, (source, col) in (("A", spec.a), ("B", spec.b)):
-            f = frames[source if source == "step7" else f"step8:{col}"]
+            f = frames[source if source in ("step7", "pqve") else f"step8:{col}"]
             f = f[f.dataset == ds][["id", col]].rename(columns={col: tag})
             z = z.merge(f, on="id", validate="one_to_one")
         z = z.sort_values("id")
@@ -204,7 +217,8 @@ def run(spec: Comparison) -> int:
     out = {"comparison": spec.name, "title": spec.title, "A": spec.a[1], "B": spec.b[1],
            "definition": "delta = M(A) - M(B); MCC at the PQVE threshold locked on validation",
            "bootstrap": {"draws": DRAWS, "seed": SEED, "unit": "commit (Devign) / file (ReVeal), paired"},
-           "step7_dir": str(args.step7_dir), "predictions_sha256": lock7["predictions_sha256"], "datasets": results}
+           "step7_dir": str(args.step7_dir), "predictions_sha256": lock7["predictions_sha256"],
+           "pqve_predictions_sha256": lock_pqve["predictions_sha256"], "datasets": results}
     exit_code = 0
     if args.report_docx:
         rows = compare_with_report(spec, results, report_tables(args.report_docx.resolve()))

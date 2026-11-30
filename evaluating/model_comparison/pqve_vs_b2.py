@@ -15,7 +15,7 @@ from common import Comparison, run
 SPEC = Comparison(
     name="pqve_vs_b2",
     title="PQVE (P_pre) - B2",
-    a=('step7', 'P_pre'),
+    a=('pqve', 'P_pre'),
     b=('step7', 'B2'),
     section='model_comparison',
     row='P_pre − B2',
