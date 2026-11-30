@@ -1,0 +1,432 @@
+{
+  "arm": "B2_nocpg",
+  "dataset": "devign",
+  "split_used": "validation",
+  "locked_at_utc": "2026-11-26T18:23:23.471581+00:00",
+  "rules_sha256": "80fbbd6fc78fb714eaa43f849ea78117a96ebdc495f10629d61f5295ea3c0d78",
+  "identity": {
+    "model_sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
+    "tokenizer": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "tokenizer_revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+    "quantization": "Q4_K_M",
+    "backend": "llama-cpp-python",
+    "backend_version": "0.3.16",
+    "scoring": "unconstrained_first_token_logits_v1",
+    "seed_recorded": 42,
+    "context_tokens": 8192
+  },
+  "validation_prompt_set_sha256": "ecc22d2f652470d8c43bf154ab0c079d14ccafd06411f9ac524024abbe75ef79",
+  "n_expected": 2732,
+  "validation_evidence_sha256": "3946d9c905c29286750058ff28b4c9c1b7e31bc3155a0ccbac17dc014a2b5619",
+  "source_evidence": [
+    {
+      "path": "/kaggle/working/b2_nocpg_devign_validation/devign/validation/records.jsonl",
+      "records_sha256": "590865a2da2af9a6ed4a7d1383915a2c93c025eee02e1e9853a63774a48bae84"
+    }
+  ],
+  "temporal_claim": "locked at actual time; does not certify that external test inference had not started",
+  "tau": 0.74,
+  "validation_mcc": 0.0712018628532074,
+  "n_valid": 2732,
+  "n_invalid": 0,
+  "score_coverage": 1.0,
+  "degenerate": false,
+  "grid_results": [
+    {
+      "threshold": 0.01,
+      "mcc": 0.04518095492819072
+    },
+    {
+      "threshold": 0.02,
+      "mcc": 0.046768365595805876
+    },
+    {
+      "threshold": 0.03,
+      "mcc": 0.042624287581987386
+    },
+    {
+      "threshold": 0.04,
+      "mcc": 0.03821615488809824
+    },
+    {
+      "threshold": 0.05,
+      "mcc": 0.04285183129313487
+    },
+    {
+      "threshold": 0.06,
+      "mcc": 0.04720359048491901
+    },
+    {
+      "threshold": 0.07,
+      "mcc": 0.04539716238547303
+    },
+    {
+      "threshold": 0.08,
+      "mcc": 0.04619123254824824
+    },
+    {
+      "threshold": 0.09,
+      "mcc": 0.042754656637814796
+    },
+    {
+      "threshold": 0.1,
+      "mcc": 0.039999656693123005
+    },
+    {
+      "threshold": 0.11,
+      "mcc": 0.03682189657917935
+    },
+    {
+      "threshold": 0.12,
+      "mcc": 0.0407494682605256
+    },
+    {
+      "threshold": 0.13,
+      "mcc": 0.04010908743347017
+    },
+    {
+      "threshold": 0.14,
+      "mcc": 0.04002623045899085
+    },
+    {
+      "threshold": 0.15,
+      "mcc": 0.04443819512234755
+    },
+    {
+      "threshold": 0.16,
+      "mcc": 0.04753759302946286
+    },
+    {
+      "threshold": 0.17,
+      "mcc": 0.045981333807683676
+    },
+    {
+      "threshold": 0.18,
+      "mcc": 0.04833345816666513
+    },
+    {
+      "threshold": 0.19,
+      "mcc": 0.048506720520741516
+    },
+    {
+      "threshold": 0.2,
+      "mcc": 0.048680295282756796
+    },
+    {
+      "threshold": 0.21,
+      "mcc": 0.050290101915152895
+    },
+    {
+      "threshold": 0.22,
+      "mcc": 0.051891219652075084
+    },
+    {
+      "threshold": 0.23,
+      "mcc": 0.05134627868324044
+    },
+    {
+      "threshold": 0.24,
+      "mcc": 0.049377747507165434
+    },
+    {
+      "threshold": 0.25,
+      "mcc": 0.05293914811589769
+    },
+    {
+      "threshold": 0.26,
+      "mcc": 0.05212725828227726
+    },
+    {
+      "threshold": 0.27,
+      "mcc": 0.05202938118215926
+    },
+    {
+      "threshold": 0.28,
+      "mcc": 0.05388028778308689
+    },
+    {
+      "threshold": 0.29,
+      "mcc": 0.053514755226773104
+    },
+    {
+      "threshold": 0.3,
+      "mcc": 0.05605487944027593
+    },
+    {
+      "threshold": 0.31,
+      "mcc": 0.05499110559282808
+    },
+    {
+      "threshold": 0.32,
+      "mcc": 0.05559429603995217
+    },
+    {
+      "threshold": 0.33,
+      "mcc": 0.052893969462120535
+    },
+    {
+      "threshold": 0.34,
+      "mcc": 0.05186000748690301
+    },
+    {
+      "threshold": 0.35,
+      "mcc": 0.04919471532524026
+    },
+    {
+      "threshold": 0.36,
+      "mcc": 0.04963414937913749
+    },
+    {
+      "threshold": 0.37,
+      "mcc": 0.04887608162678182
+    },
+    {
+      "threshold": 0.38,
+      "mcc": 0.046049292284388074
+    },
+    {
+      "threshold": 0.39,
+      "mcc": 0.04555198237148958
+    },
+    {
+      "threshold": 0.4,
+      "mcc": 0.04762348465285344
+    },
+    {
+      "threshold": 0.41,
+      "mcc": 0.04969066515308416
+    },
+    {
+      "threshold": 0.42,
+      "mcc": 0.049878701806030754
+    },
+    {
+      "threshold": 0.43,
+      "mcc": 0.05006702277179574
+    },
+    {
+      "threshold": 0.44,
+      "mcc": 0.050940363530212515
+    },
+    {
+      "threshold": 0.45,
+      "mcc": 0.05205966723452032
+    },
+    {
+      "threshold": 0.46,
+      "mcc": 0.05274273601508996
+    },
+    {
+      "threshold": 0.47,
+      "mcc": 0.05131629942748982
+    },
+    {
+      "threshold": 0.48,
+      "mcc": 0.0508232321229687
+    },
+    {
+      "threshold": 0.49,
+      "mcc": 0.04984299503712598
+    },
+    {
+      "threshold": 0.5,
+      "mcc": 0.05052328353343866
+    },
+    {
+      "threshold": 0.51,
+      "mcc": 0.052561626214532364
+    },
+    {
+      "threshold": 0.52,
+      "mcc": 0.05299490100884099
+    },
+    {
+      "threshold": 0.53,
+      "mcc": 0.055458081539723175
+    },
+    {
+      "threshold": 0.54,
+      "mcc": 0.05337146194684093
+    },
+    {
+      "threshold": 0.55,
+      "mcc": 0.0551537903221115
+    },
+    {
+      "threshold": 0.56,
+      "mcc": 0.05374947812466194
+    },
+    {
+      "threshold": 0.57,
+      "mcc": 0.05485448307316464
+    },
+    {
+      "threshold": 0.58,
+      "mcc": 0.055714999041687044
+    },
+    {
+      "threshold": 0.59,
+      "mcc": 0.05748648982400109
+    },
+    {
+      "threshold": 0.6,
+      "mcc": 0.05743086189324235
+    },
+    {
+      "threshold": 0.61,
+      "mcc": 0.056469106598642724
+    },
+    {
+      "threshold": 0.62,
+      "mcc": 0.05575238855884733
+    },
+    {
+      "threshold": 0.63,
+      "mcc": 0.05975285712349132
+    },
+    {
+      "threshold": 0.64,
+      "mcc": 0.061268766376104344
+    },
+    {
+      "threshold": 0.65,
+      "mcc": 0.06145441492988342
+    },
+    {
+      "threshold": 0.66,
+      "mcc": 0.06296554674923788
+    },
+    {
+      "threshold": 0.67,
+      "mcc": 0.06069126371204763
+    },
+    {
+      "threshold": 0.68,
+      "mcc": 0.06375992761289384
+    },
+    {
+      "threshold": 0.69,
+      "mcc": 0.06436922630244517
+    },
+    {
+      "threshold": 0.7,
+      "mcc": 0.06742401011956149
+    },
+    {
+      "threshold": 0.71,
+      "mcc": 0.06629408336405195
+    },
+    {
+      "threshold": 0.72,
+      "mcc": 0.07023335746823511
+    },
+    {
+      "threshold": 0.73,
+      "mcc": 0.0677441111195264
+    },
+    {
+      "threshold": 0.74,
+      "mcc": 0.0712018628532074
+    },
+    {
+      "threshold": 0.75,
+      "mcc": 0.06807418284870549
+    },
+    {
+      "threshold": 0.76,
+      "mcc": 0.06891643921704052
+    },
+    {
+      "threshold": 0.77,
+      "mcc": 0.06757042679331496
+    },
+    {
+      "threshold": 0.78,
+      "mcc": 0.0675325451052635
+    },
+    {
+      "threshold": 0.79,
+      "mcc": 0.06485925986506719
+    },
+    {
+      "threshold": 0.8,
+      "mcc": 0.06788606864052844
+    },
+    {
+      "threshold": 0.81,
+      "mcc": 0.06697896969009684
+    },
+    {
+      "threshold": 0.82,
+      "mcc": 0.069123503794278
+    },
+    {
+      "threshold": 0.83,
+      "mcc": 0.06715042784715357
+    },
+    {
+      "threshold": 0.84,
+      "mcc": 0.06386366806474689
+    },
+    {
+      "threshold": 0.85,
+      "mcc": 0.06578915557805788
+    },
+    {
+      "threshold": 0.86,
+      "mcc": 0.06575662990279849
+    },
+    {
+      "threshold": 0.87,
+      "mcc": 0.06272064984616806
+    },
+    {
+      "threshold": 0.88,
+      "mcc": 0.06292347927874986
+    },
+    {
+      "threshold": 0.89,
+      "mcc": 0.0678653840838009
+    },
+    {
+      "threshold": 0.9,
+      "mcc": 0.0659208102670439
+    },
+    {
+      "threshold": 0.91,
+      "mcc": 0.06848854570805661
+    },
+    {
+      "threshold": 0.92,
+      "mcc": 0.05994988309175168
+    },
+    {
+      "threshold": 0.93,
+      "mcc": 0.056802561490541255
+    },
+    {
+      "threshold": 0.94,
+      "mcc": 0.0575357633269583
+    },
+    {
+      "threshold": 0.95,
+      "mcc": 0.052760211400945584
+    },
+    {
+      "threshold": 0.96,
+      "mcc": 0.0609919724708892
+    },
+    {
+      "threshold": 0.97,
+      "mcc": 0.062039238550933705
+    },
+    {
+      "threshold": 0.98,
+      "mcc": 0.05629329759669963
+    },
+    {
+      "threshold": 0.99,
+      "mcc": 0.06566431384081689
+    }
+  ]
+}
