@@ -1,0 +1,190 @@
+{
+  "sources": {
+    "devign|B0|42": {
+      "file": "configs/thresholds_corrected.json",
+      "preregistered_tau": 0.08,
+      "sha256": "6305dd55f6fa7af9e20e2a2fce5cc5cbdfbc908198cac661ec90dccc4f1172e8"
+    },
+    "devign|B1-full|42": {
+      "file": "09_Arm_B1_Full/config/threshold.json",
+      "sha256": "5884a152aa7a760257503e5454c9e0f05f119912f22151839c37ce7e2149c267"
+    },
+    "devign|B1-shuf|42": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "devign|B1-shuf|43": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "devign|B1-shuf|44": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "devign|B1|42": {
+      "file": "configs/thresholds_corrected.json",
+      "preregistered_tau": 0.88,
+      "sha256": "6305dd55f6fa7af9e20e2a2fce5cc5cbdfbc908198cac661ec90dccc4f1172e8"
+    },
+    "devign|B2-flip|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B2-labelonly|42": {
+      "file": "12_Arm_B2_LabelOnly/config/threshold.json",
+      "sha256": "4bed7dead5176404aa84d5cc64d8d4292bdff31ca51c074a1b13591dec000527"
+    },
+    "devign|B2-nolabel|42": {
+      "file": "10_Arm_B2_NoLabel/config/threshold.json",
+      "sha256": "a1177cc1ee29fe9988184652187400f86c1f3c6a835eda1cd13ea5265fe4273b"
+    },
+    "devign|B2-rand|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B2-rand|43": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B2-rand|44": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B2-rep|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B2|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "devign|B3-flip|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/devign_threshold_lock.json",
+      "sha256": "53769b653d53a30f52ed815c34ce15778561ecb5e33f9cd4b09dc8e2c1d7d7f4"
+    },
+    "devign|B3-nodiff|42": {
+      "file": "Runs-management/run_handoff_20261109/B3_NODIFF_VALIDATION/validation_threshold_lock.json",
+      "sha256": "c4c438a413ffafcbcac993be49c12963497a3290a8dc679f2c3e6fee763bdebf"
+    },
+    "devign|B3-swap|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/devign_threshold_lock.json",
+      "sha256": "53769b653d53a30f52ed815c34ce15778561ecb5e33f9cd4b09dc8e2c1d7d7f4"
+    },
+    "devign|B3|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/devign_threshold_lock.json",
+      "sha256": "53769b653d53a30f52ed815c34ce15778561ecb5e33f9cd4b09dc8e2c1d7d7f4"
+    },
+    "reveal|B0|42": {
+      "file": "configs/thresholds_corrected.json",
+      "preregistered_tau": 0.44,
+      "sha256": "6305dd55f6fa7af9e20e2a2fce5cc5cbdfbc908198cac661ec90dccc4f1172e8"
+    },
+    "reveal|B1-full|42": {
+      "file": "09_Arm_B1_Full/config/threshold.json",
+      "sha256": "5884a152aa7a760257503e5454c9e0f05f119912f22151839c37ce7e2149c267"
+    },
+    "reveal|B1-shuf|42": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "reveal|B1-shuf|43": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "reveal|B1-shuf|44": {
+      "file": "08_Arm_B1_Shuf/config/threshold.json",
+      "sha256": "0c23919caa3e162fd91ee7611a6d683216afa64fa23f48dd18d4b52ad72b2be0"
+    },
+    "reveal|B1|42": {
+      "file": "configs/thresholds_corrected.json",
+      "preregistered_tau": 0.74,
+      "sha256": "6305dd55f6fa7af9e20e2a2fce5cc5cbdfbc908198cac661ec90dccc4f1172e8"
+    },
+    "reveal|B2-flip|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B2-labelonly|42": {
+      "file": "12_Arm_B2_LabelOnly/config/threshold.json",
+      "sha256": "4bed7dead5176404aa84d5cc64d8d4292bdff31ca51c074a1b13591dec000527"
+    },
+    "reveal|B2-nolabel|42": {
+      "file": "10_Arm_B2_NoLabel/config/threshold.json",
+      "sha256": "a1177cc1ee29fe9988184652187400f86c1f3c6a835eda1cd13ea5265fe4273b"
+    },
+    "reveal|B2-rand|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B2-rand|43": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B2-rand|44": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B2-rep|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B2|42": {
+      "file": "configs/thresholds.json",
+      "sha256": "564f6a8f1dfad6784b40db37496647b2ddcd4a7fba9b3cfb2bb68daf6da3f713"
+    },
+    "reveal|B3-flip|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/reveal_threshold_lock.json",
+      "sha256": "63556e5a135125b03b9931b8e9e91e035acfb09c87fe5674d2631f69a43c81d2"
+    },
+    "reveal|B3-nodiff|42": {
+      "file": "Runs-management/run_handoff_20261109/B3_NODIFF_VALIDATION/validation_threshold_lock.json",
+      "sha256": "c4c438a413ffafcbcac993be49c12963497a3290a8dc679f2c3e6fee763bdebf"
+    },
+    "reveal|B3-swap|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/reveal_threshold_lock.json",
+      "sha256": "63556e5a135125b03b9931b8e9e91e035acfb09c87fe5674d2631f69a43c81d2"
+    },
+    "reveal|B3|42": {
+      "file": "Runs-management/b3_verified_patch_v1/threshold_release_20261109_v1/reveal_threshold_lock.json",
+      "sha256": "63556e5a135125b03b9931b8e9e91e035acfb09c87fe5674d2631f69a43c81d2"
+    }
+  },
+  "thresholds": {
+    "devign|B0|42": 0.98,
+    "devign|B1-full|42": 0.99,
+    "devign|B1-shuf|42": 0.98,
+    "devign|B1-shuf|43": 0.96,
+    "devign|B1-shuf|44": 0.67,
+    "devign|B1|42": 0.98,
+    "devign|B2-flip|42": 0.7,
+    "devign|B2-labelonly|42": 0.99,
+    "devign|B2-nolabel|42": 0.98,
+    "devign|B2-rand|42": 0.99,
+    "devign|B2-rand|43": 0.99,
+    "devign|B2-rand|44": 0.99,
+    "devign|B2-rep|42": 0.7,
+    "devign|B2|42": 0.7,
+    "devign|B3-flip|42": 0.99,
+    "devign|B3-nodiff|42": 0.92,
+    "devign|B3-swap|42": 0.99,
+    "devign|B3|42": 0.99,
+    "reveal|B0|42": 0.3,
+    "reveal|B1-full|42": 0.01,
+    "reveal|B1-shuf|42": 0.66,
+    "reveal|B1-shuf|43": 0.01,
+    "reveal|B1-shuf|44": 0.04,
+    "reveal|B1|42": 0.63,
+    "reveal|B2-flip|42": 0.12,
+    "reveal|B2-labelonly|42": 0.02,
+    "reveal|B2-nolabel|42": 0.21,
+    "reveal|B2-rand|42": 0.89,
+    "reveal|B2-rand|43": 0.62,
+    "reveal|B2-rand|44": 0.64,
+    "reveal|B2-rep|42": 0.12,
+    "reveal|B2|42": 0.12,
+    "reveal|B3-flip|42": 0.01,
+    "reveal|B3-nodiff|42": 0.01,
+    "reveal|B3-swap|42": 0.01,
+    "reveal|B3|42": 0.01
+  }
+}
