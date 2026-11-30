@@ -87,11 +87,11 @@ primary_contrasts:                             # Bảng B; metric đầu tiên l
   - {name: H3.1b, hypothesis: "Graph xáo trộn không khác graph thật", a: B1-shuf, b: B1, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
   - {name: H3.1c, hypothesis: "Đóng gói H2 không khác prefix", a: B1, b: B1-H2, metrics: [auroc, mcc], margins: {auroc: 0.02, mcc: 0.03}}
   - {name: H5.1, hypothesis: "Mốc có giám sát thắng rõ", a: B2, b: SUP-LR, metrics: [mcc, auroc], margins: {mcc: 0.15, auroc: 0.05}}
-  - {name: H5.3, hypothesis: "Routing q=10% Benefit vs Confidence (Paired Bootstrap CI) & LLM không bổ sung tín hiệu sau truy vấn", a: P-PRE, b: P-POST, metrics: [mcc], margins: {mcc: 0.02, routing: 0.02}}
+  - {name: H5.3, hypothesis: "Routing q=10% Benefit vs Confidence (Paired Bootstrap CI) & LLM không bổ sung tín hiệu sau truy vấn", a: PQVE, b: LAVE, metrics: [mcc], margins: {mcc: 0.02, routing: 0.02}}
 
 complementarity:
   pre_features: "34 đặc trưng nền của H3-B (logit 5 view, p, |p−0.5|, |mlp−lexical|, 26 numeric)"
-  expert_features: "[s, valid, s·p, s−p]; invalid → s=0.5, valid=0; P_post fallback về P_pre"
+  expert_features: "[s, valid, s·p, s−p]; invalid → s=0.5, valid=0; LAVE fallback về PQVE"
   meta_model: {type: logistic_regression, C: 1.0, folds: 3, oof: true, scaler: standard, fold_strategy: stratified_group_kfold}
   routing: {budgets: [0.05, 0.10, 0.25], random_seeds: 20, confidence: "|logit p − logit τ|", benefit: ridge_alpha_10, oracle: repairs_only, q10_contrast: "benefit_minus_confidence", paired_bootstrap_ci: true, delta_margin: 0.02}
   reference_experts: [ALL-0, ALL-1, "RANDOM cùng tỷ lệ đoán 1 (20 seed)"]

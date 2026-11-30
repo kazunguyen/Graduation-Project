@@ -22,5 +22,5 @@ arms:
 # Các arm không gọi LLM (tính bằng supervised_anchor.py và complementarity.py):
 #   ALL-1, ALL-0, RAND            mốc sàn theo phân bố nhãn
 #   SUP-LR, SUP-MLP, SUP-METRIC   mốc có giám sát (embedding CodeT5 đóng băng; 26 code metrics)
-#   P-PRE, P-POST                 cặp meta-model 34 / 34+4 đặc trưng
+#   PQVE, LAVE                    cặp mô hình đối chiếu / tăng cường LLM
 #   ROUTE-random/confidence/benefit/oracle  đường chất lượng theo ngân sách

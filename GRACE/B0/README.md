@@ -56,6 +56,28 @@ Nếu dataset đã tồn tại, dùng `kaggle datasets version -p "GRACE/output/
 
 Nếu `status.json` ghi `timed_out`, lấy ZIP checkpoint từ output. Tạo dataset riêng tư chứa ZIP bằng `kaggle datasets init -p <checkpoint-dir>`, điền metadata, rồi chạy `kaggle datasets create -p <checkpoint-dir>`. Thêm ID dataset checkpoint vào `dataset_sources` trong `kernel-metadata.json` đã stage và push lại kernel. Checkpoint chỉ nối tiếp cùng bundle và split.
 
+## 5. Nhập output vào cây dữ liệu Ext20 trong Graduation-Project
+
+Sau khi tải output Kaggle xong, chạy importer một lần cho từng split. Script tự tìm các nhóm dataset/seed trong thư mục tải về, xác minh manifest, census, ID, model SHA và log-probability, rồi đặt file vào `GRACE/runs/final/{dataset}/{split}/B0/{seed}/`. Đích nằm trong Graduation-Project, không nằm trong GRACE-summary.
+
+```powershell
+python GRACE/shared/kaggle_workflow/import_inference_output.py `
+  --arm B0 --split validation `
+  --source "GRACE/output/kaggle/B0/validation"
+```
+
+Sau bước khóa ngưỡng, tải output test rồi chạy:
+
+```powershell
+python GRACE/shared/kaggle_workflow/import_inference_output.py `
+  --arm B0 --split test `
+  --source "GRACE/output/kaggle/B0/test"
+```
+
+Mỗi nhóm output được lưu trong `GRACE/runs/final/{dataset}/{split}/B0/{seed}/` gồm `records.jsonl` đã chuẩn hóa cho Ext20, `source_records.jsonl` nguyên bản tải từ Kaggle, manifest nguồn và manifest nhập. Với validation, importer ghép `label` và `group` từ `ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet` theo ID. Với test, importer chỉ đọc ID và điểm; không đọc nhãn test.
+
+Nếu cùng arm/dataset/split/seed đã có output khác, importer dừng thay vì ghi đè. Chỉ dùng `--replace` khi muốn lưu bản hiện tại vào `superseded_imports/` trước khi thay.
+
 Xem [cách đối chiếu output theo ID với records tham chiếu](../shared/README.md#chạy).
 
 [Kaggle CLI datasets](https://github.com/Kaggle/kaggle-cli/blob/main/docs/datasets.md) · [Kaggle CLI kernels](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md)
