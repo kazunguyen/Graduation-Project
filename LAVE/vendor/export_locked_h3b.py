@@ -479,9 +479,11 @@ def _export_dataset(step6_root: Path, output_root: Path, lock_sha: str,
 
 
 def run_locked_export(step6_root: Path, h3b_root: Path,
-                      output_root: Path | None = None) -> list[dict[str, Any]]:
+                      output_root: Path | None = None,
+                      data_root: Path | None = None) -> list[dict[str, Any]]:
+    """data_root is the base for the relative paths recorded in the lock (default: step6_root.parent)."""
     step6_root = step6_root.resolve()
-    summary_root = step6_root.parent
+    summary_root = data_root.resolve() if data_root else step6_root.parent
     lock_path = step6_root / "step6_lock.json"
     adapter_path = step6_root / "cache" / "anchor_npz" / "adapter_manifest.json"
     if not lock_path.is_file() or not adapter_path.is_file():
@@ -542,8 +544,10 @@ def main() -> None:
     parser.add_argument("--step6-root", type=Path, required=True)
     parser.add_argument("--h3b-root", type=Path, required=True)
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--data-root", type=Path,
+                        help="base for the paths stored in step6_lock.json (default: parent of --step6-root)")
     args = parser.parse_args()
-    results = run_locked_export(args.step6_root, args.h3b_root, args.output_root)
+    results = run_locked_export(args.step6_root, args.h3b_root, args.output_root, args.data_root)
     for result in results:
         for split, files in result["outputs"].items():
             print(result["dataset"], split, files["xpre"]["path"], files["gate"]["path"])

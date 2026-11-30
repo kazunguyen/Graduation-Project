@@ -1,4 +1,4 @@
-# GRACE gốc (B2): hướng dẫn tái tạo pipeline
+# I. GRACE gốc (B2): hướng dẫn tái tạo pipeline
 
 README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ dataset gốc. Các lệnh được chạy từ thư mục gốc của repo, trừ phần Joern chạy trong Linux/WSL. Đường dẫn output bên dưới đều nằm trong repo tại `GRACE/output/`.
 
@@ -168,7 +168,7 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 
 #### 5.5 Tính điểm benchmark của các arm đã chạy
 
-- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/). Notebook chỉ benchmark 14 arm, không gồm B1-H2.
+- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/). Notebook benchmark 14 arm; B1-H2 không nằm trong vector LAVE.
 - **Cách chạy:** chạy từ thư mục gốc repo. Cài dependencies nếu môi trường chưa có, mở notebook, rồi chọn **Run All** để chạy cell thiết lập, 14 cell arm và cell cuối theo đúng thứ tự:
 
   ```bash
@@ -177,9 +177,9 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
   jupyter lab GRACE/benchmarking/benchmark_grace_arms.ipynb
   ```
 
-  Mặc định `DATA_SOURCE = "history"`. Nếu dùng inference mới, đặt records theo `GRACE/output/ext20_benchmark/{dataset}/{split}/{arm}/{seed}/records.jsonl` rồi đổi thành `DATA_SOURCE = "output"`. Notebook kiểm tra ID/nhãn và hash threshold registry; dùng đúng ngưỡng đã khóa khi có entry, bao gồm B2-flip/B2-rep kế thừa B2. B3-family không có lock trong registry thì ghi rõ ngưỡng suy ra từ validation. Không chọn ngưỡng từ test.
-- **Output sinh ra:** `GRACE/output/ext20_benchmark/benchmark_results.json`, một JSON gồm metric theo arm/dataset/split/seed và điểm theo ID cho Ext20. Metric gồm AP, AUROC, MCC, balanced accuracy, precision, recall, F1, Brier, NLL và confusion counts. Notebook không tính CI bootstrap, McNemar hoặc Holm.
-- **Output đã có:** [benchmark_results.json](GRACE/output/ext20_benchmark/benchmark_results.json) đã được chạy với 14 arm/68 nhóm. Các dòng prediction test trong JSON đã bỏ nhãn theo ID; metric tổng hợp được tính bằng nhãn frozen giữ local. Nếu artifact không có trong checkout, chạy lại notebook sau khi đặt `inputs.parquet` ở đường dẫn trên. [Threshold registry](GRACE/benchmarking/thresholds.json) được đóng gói cùng notebook.
+  Mặc định `DATA_SOURCE = "history"`. Nếu dùng inference mới, đặt records theo `GRACE/benchmarking/output/{dataset}/{split}/{arm}/{seed}/records.jsonl` rồi đổi thành `DATA_SOURCE = "output"`. Notebook kiểm tra ID/nhãn và hash threshold registry; dùng đúng ngưỡng đã khóa khi có entry, bao gồm B2-flip/B2-rep kế thừa B2. B3-family không có lock trong registry thì ghi rõ ngưỡng suy ra từ validation. Không chọn ngưỡng từ test.
+- **Output sinh ra:** `GRACE/benchmarking/output/benchmark_results.json`, một JSON gồm metric theo arm/dataset/split/seed và điểm theo ID cho Ext20. Metric gồm AP, AUROC, MCC, balanced accuracy, precision, recall, F1, Brier, NLL và confusion counts. Notebook không tính CI bootstrap, McNemar hoặc Holm.
+- **Output đã có:** [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) có 14 arm/68 nhóm. Các dòng prediction test trong JSON đã bỏ nhãn theo ID; metric tổng hợp được tính bằng nhãn frozen giữ local. Nếu artifact không có trong checkout, chạy lại notebook sau khi đặt `inputs.parquet` ở đường dẫn trên. [Threshold registry](GRACE/benchmarking/thresholds.json) được đóng gói cùng notebook.
 
 ### Thứ tự chạy của các arm
 
@@ -201,7 +201,7 @@ Trong từng nhóm, chỉ những phụ thuộc nêu trên mới buộc phải c
 | B2 | [B2](GRACE/B2s/B2/README.md), [B2-flip](GRACE/B2s/B2-flip/README.md), [B2-rep](GRACE/B2s/B2-rep/README.md), [B2-rand](GRACE/B2s/B2-rand/README.md), [B2-nolabel](GRACE/B2s/B2-nolabel/README.md), [B2-labelonly](GRACE/B2s/B2-labelonly/README.md) |
 | B3 | [B3](GRACE/B3s/B3/README.md), [B3-nodiff](GRACE/B3s/B3-nodiff/README.md), [B3-swap](GRACE/B3s/B3-swap/README.md), [B3-flip](GRACE/B3s/B3-flip/README.md) |
 
-### Raw respond từ các lần chạy arm thực tế được lưu ở thư mục
+### Raw response từ các lần chạy arm thực tế
 
 Raw records được giữ trong [`GRACE/history/`](GRACE/history/) theo mẫu:
 
@@ -209,7 +209,7 @@ Raw records được giữ trong [`GRACE/history/`](GRACE/history/) theo mẫu:
 GRACE/history/{dataset}/{split}/{arm}/{seed}/records.jsonl
 ```
 
-Thư mục hiện có 72 file `records.jsonl` từ các lần chạy được chọn: 11 arm chính và 4 arm B3; gồm Devign/ReVeal, validation/test, seed 42 và các seed 42/43/44 của B1-shuf, B2-rand. B3-swap và B3-flip chỉ có test. Benchmark 14 arm bỏ B1-H2, nhưng raw records B1-H2 vẫn được lưu trong history. Ví dụ: [B2 Devign validation seed 42](GRACE/history/devign/validation/B2/42/records.jsonl).
+Thư mục hiện có 72 file `records.jsonl` từ các lần chạy được chọn: 11 arm chính và 4 arm B3; gồm Devign/ReVeal, validation/test, seed 42 và các seed 42/43/44 của B1-shuf, B2-rand. B3-swap và B3-flip chỉ có test. Benchmark dùng 14 arm; B1-H2 không thuộc 10 điểm LLM của LAVE. Các vector B1-shuf và B2-rand gồm ba seed 42/43/44. Ví dụ: [B2 Devign validation seed 42](GRACE/history/devign/validation/B2/42/records.jsonl).
 
 Bảng đối chiếu đủ từng file với arm/dataset/split/seed và nguồn run nằm trong [GRACE README — Raw inference records cho Ext20](GRACE/README.md#raw-inference-records-cho-ext20). Các records history giữ nguyên nội dung raw; không dùng bảng metric thay cho raw response.
 
@@ -219,11 +219,146 @@ Bảng đối chiếu đủ từng file với arm/dataset/split/seed và nguồn
 
 `downloaded_output_20261101_run3` dùng donor bank cũ và lệch 66 prompt Devign (28 validation, 38 test). Khi chạy thực tế, 66 prompt này được inference lại bằng donor bank đã chốt rồi ghép vào các output cũ; tập ghép đạt hash **10.011/10.011** so với reference lịch sử. Đây là cách vá một run đã bắt đầu sai donor, không phải cách tái tạo chuẩn và không được dùng lại trong notebook. Quy trình tái tạo hiện tại tạo cả split từ đầu bằng donor bank đã freeze. Code SHA trong cache lịch sử khớp raw code query và donor IDs của prompt; CPG IDs không bị đánh dấu thiếu đều có trong CPG export.
 
-
 ## Kiểm tra nguồn code
 
 - [freeze_research_data.py](GRACE/freeze_research_data.py) khớp SHA-256 trong `freeze_manifest.json`.
 - [prepare_joern_cpg.py](GRACE/shared/prepare_joern_cpg.py) khớp source hash ghi trong B2 bundle manifest.
 - B2 bundle manifest lịch sử ghi SHA `a6336b338f3e2e46e31f20c6addfc96b8993261a7773aa2c7f451cd9f9270698` cho helper CodeT5 tổng quát; file lịch sử có đúng hash đó không còn trong source hiện tìm thấy. Vì vậy cache hiện có được xác minh theo ID/code SHA và vector SHA, nhưng không khẳng định helper tổng quát hiện tại byte-identical với source lịch sử đã mất.
 
-# Mô hình logistic Ppost
+
+# II. Mô hình logistic LAVE
+
+- **Tên tiếng Việt:** Mô hình Kết hợp theo Ngữ cảnh Mã (tên Mục 5 của báo cáo Ext20). Mô hình trong báo cáo còn được gọi là P_post.
+- **Tên tiếng Anh:** Code-Context Combination Model, dịch sát tên tiếng Việt. Báo cáo và repo chỉ dùng chữ viết tắt **LAVE** mà không ghi cụm đầy đủ; nếu có cụm tiếng Anh chính thức thì thay vào đây.
+- **Mô hình nền đối chiếu:** **PQVE** (P_pre), hồi quy logistic chỉ dùng 34 đặc trưng SRC-34. Thư mục `LAVE/` hiện chưa có code huấn luyện PQVE.
+
+LAVE là hồi quy logistic trên **149 đầu vào**: 34 đặc trưng SRC-34 (8 điểm SUP/gate + 26 đặc trưng mã tĩnh) + 10 điểm LLM + 3 tín hiệu prompt + 102 tích tương tác (34 × 3). Mười điểm LLM gồm tám arm đơn B0, B1, B1-full, B2, B2-flip, B2-labelonly, B2-nolabel, B3, cộng trung bình ba seed của B1-shuf và của B2-rand. **B1-H2 không thuộc vector đầu vào LAVE.** Chi tiết từng bước và tham số nằm trong [LAVE/README.md](LAVE/README.md). Mọi lệnh chạy từ thư mục gốc repo, Python 3.11 (`python -m pip install -r LAVE/requirements.txt`).
+
+## 0. Chuẩn bị dữ liệu Phần I (bỏ qua nếu đã chạy xong Phần I, Bước 1–4)
+
+LAVE đọc các dữ liệu của Phần I ở vị trí chuẩn bên dưới. Các thư mục này **không có trong Git** (đã nằm trong `.gitignore`); nếu chưa chạy Phần I, tải sẵn từ Drive thay vì dựng lại:
+
+| Bundle | Link Drive | Gồm | Tải về / sau giải nén |
+|---|---|---|---|
+| `vector_embedding` | [thư mục](https://drive.google.com/drive/folders/10uDqghAuyEjgBUvSsCtH_Ywb9GbjCTb5): [part001](https://drive.google.com/file/d/1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH/view), [part002](https://drive.google.com/file/d/1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq/view), [part003](https://drive.google.com/file/d/1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-/view), [manifest](https://drive.google.com/file/d/1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO/view) | 6 split raw, 6 cache CodeT5, donor bank và freeze evidence | 203 MB / 0,4 GB |
+| `cpg` | [thư mục](https://drive.google.com/drive/folders/1TDHuPeGgRmYgMB9kTifNjCrrtYjBgBJx): [part001](https://drive.google.com/file/d/1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T/view), [part002](https://drive.google.com/file/d/1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw/view), [part003](https://drive.google.com/file/d/1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31/view), [part004](https://drive.google.com/file/d/1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm/view), [part005](https://drive.google.com/file/d/1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f/view), [manifest](https://drive.google.com/file/d/1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM/view) | 6 CPG JSONL (cần cho bước freeze) và provenance | 470 MB / 6,7 GB |
+
+Cần khoảng 8 GB trống. Chạy từ thư mục gốc repo (PowerShell, Windows 10+ có sẵn `curl.exe`; nếu Drive đòi xác nhận thì tải bằng trình duyệt vào đúng thư mục):
+
+```powershell
+$dl = "GRACE/output/downloads"
+New-Item -ItemType Directory -Force "$dl/vector_embedding", "$dl/cpg" | Out-Null
+$files = @(
+  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.parts.json", "1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO"),
+  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part001", "1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH"),
+  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part002", "1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq"),
+  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part003", "1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.parts.json", "1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.part001", "1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.part002", "1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.part003", "1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.part004", "1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm"),
+  @("cpg", "GRACE_B2_cpg_bundle.zip.part005", "1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f")
+)
+foreach ($f in $files) {
+  curl.exe -L -o "$dl/$($f[0])/$($f[1])" "https://drive.usercontent.google.com/download?id=$($f[2])&export=download&confirm=t"
+}
+```
+
+Ghép các part (script kiểm tra kích thước và SHA-256 từng part và cả archive), giải nén vào đúng cây thư mục (script kiểm tra SHA-256 từng file theo `BUNDLE_MANIFEST.json`, không ghi đè), rồi dựng thư mục freeze:
+
+```powershell
+foreach ($name in "vector_embedding", "cpg") {
+  $partsDir = "GRACE/output/downloads/$name"
+  $archiveName = (Get-Content (Get-ChildItem $partsDir -Filter '*.parts.json' | Select-Object -First 1).FullName -Raw | ConvertFrom-Json).archive_name
+  & 'GRACE/shared/bundle_tools/join_bundle_parts.ps1' -PartsDirectory $partsDir -ArchiveName $archiveName
+}
+python GRACE/shared/bundle_tools/place_bundles.py `
+  --vector-zip GRACE/output/downloads/vector_embedding/GRACE_B2_vector_embedding_bundle.zip `
+  --cpg-zip GRACE/output/downloads/cpg/GRACE_B2_cpg_bundle.zip
+python GRACE/freeze_research_data.py
+```
+
+Kết quả nằm dưới `GRACE/output/`:
+
+| Thư mục | Nội dung | Từ |
+|---|---|---|
+| `local_full/{devign,reveal}/raw/` | `train/validation/test.jsonl`, `data_manifest.json` | Phần I, Bước 1 (bundle `vector_embedding`) |
+| `local_full/{devign,reveal}/embedding_cache/{split}/` | `vectors.npy`, `manifest.json`, `import_provenance.json` | Phần I, Bước 4 (bundle `vector_embedding`) |
+| `local_full/cpg_recovered_joern_final_20261031/{devign,reveal}/cpg/` | `{split}.jsonl` | Phần I, Bước 3 (bundle `cpg`) |
+| `local_full/donor_bank/` | `*_new_bank.jsonl`, `freeze_evidence/` (kể cả `freeze_manifest.json` tham chiếu) | bundle `vector_embedding` |
+| `research_freeze_20261101/` | `{devign,reveal}/{split}_raw.jsonl`, `{split}_manifest.jsonl`, `donors.jsonl`, `near_pairs.jsonl`, `stats.json` và `freeze_manifest.json` | Phần I, Bước 2 (`freeze_research_data.py`) |
+
+Bước freeze phải cho `files_sha256` trong `research_freeze_20261101/freeze_manifest.json` trùng với `local_full/donor_bank/freeze_evidence/freeze_manifest.json`. Có thể kiểm tra nhanh toàn bộ phần này mà chưa huấn luyện gì bằng `python LAVE/step1_train_sup.py --prepare-only` (xem Mục 1).
+
+## 1. Sinh file tổng hợp đầu vào
+
+- **Input:**
+  - Freeze `GRACE/output/research_freeze_20261101` (Phần I, Bước 2) và cache CodeT5 `GRACE/output/local_full/{devign,reveal}/embedding_cache/` (Phần I, Bước 4). Hai thư mục này không có sẵn trong repo; tải từ bundle Drive hoặc chạy lại như Phần I.
+  - [GRACE/benchmarking/output/benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) do [notebook benchmark](GRACE/benchmarking/benchmark_grace_arms.ipynb) tạo (Bước 5.5 ở Phần I). Điểm LLM chỉ lấy từ `predictions[].score`; nhãn test đã được lược bỏ.
+- **Bước 1 gồm hai việc.** (A) Chuẩn bị đầu vào, không huấn luyện: kiểm tra từng split đóng băng có cache CodeT5 cùng ID và SHA-256 mã nguồn theo đúng thứ tự, đổi vector sang NPZ khớp ID và ghi file lock chứa đường dẫn tương đối (so với thư mục gốc repo) và SHA-256 của các file freeze trong `GRACE/output/`. (B) Tự huấn luyện các view SUP trên tập train. Thư mục `LAVE/input/sup_inputs/` chỉ là đầu vào (NPZ + lock), không chứa điểm SUP.
+- **Câu lệnh:**
+
+  ```powershell
+  python LAVE/step1_train_sup.py --output-root LAVE/output/sup_predictions
+  python LAVE/step2_compute_source_metrics.py --output-dir LAVE/output/static_metrics
+  python LAVE/step3_aggregate_llm_scores.py --benchmark-results GRACE/benchmarking/output/benchmark_results.json --output-dir LAVE/output/llm_10
+  python LAVE/step4_build_interaction_matrix.py --sup-dir LAVE/output/sup_predictions --metrics-dir LAVE/output/static_metrics --llm-dir LAVE/output/llm_10 --output-dir LAVE/output/matrices
+  python LAVE/verify_lave_inputs.py --sup-dir LAVE/output/sup_predictions --metrics-dir LAVE/output/static_metrics --llm-dir LAVE/output/llm_10 --benchmark-results GRACE/benchmarking/output/benchmark_results.json --matrix-dir LAVE/output/matrices --output LAVE/output/verification.json
+  ```
+
+  Mỗi thư mục output phải mới hoặc rỗng; `LAVE/input/sup_inputs/` không được tồn tại trước khi chạy Bước 1.
+- **Output** (trong `LAVE/input/` và `LAVE/output/`):
+  - `LAVE/input/sup_inputs/`: lock và NPZ CodeT5 do Bước 1 (phần A) tạo.
+  - `sup_predictions/{devign,reveal}/sup_{validation,test}.npz`: 8 cột SUP/gate.
+  - `static_metrics/*_static_metrics.csv`: 26 đặc trưng mã tĩnh cho 4 cặp dataset/split.
+  - `llm_10/*_llm_10.csv`: 10 điểm LLM cho 4 cặp dataset/split.
+  - `matrices/{devign,reveal}_{validation,test}_lave_raw47.npz` và `_lave_149.npz`, `*_validation_scalers.json`, `manifest.json`. Số hàng: Devign 2.732/2.732, ReVeal 2.273/2.274 (validation/test).
+  - `verification.json`: xác nhận 149 cột, điểm LLM khớp benchmark, nhãn test đã bị lược bỏ.
+- **Lưu ý:** Bước 1 chạy không có `--seed-cache`, tức fit lại H3-B không dùng cache fit/OOF đã khóa. Bảy cột SUP/gate (cột 0, 1, 2, 3, 5, 6, 7) vì thế lệch nhẹ so với snapshot Ext20 trong `GRACE-summary`; cột 4, 26 cột static, 10 điểm LLM và 3 tín hiệu khớp tới khoảng 1e-12.
+
+## 2. Huấn luyện mô hình LAVE trên tập train và validation
+
+Theo báo cáo, tập validation là tập huấn luyện của LAVE (tập train chỉ dùng để dựng các mô hình nền SRC-34 ở Bước 1).
+
+- **Input:**
+  - `LAVE/output/matrices/*_validation_lave_raw47.npz` từ Mục 1.
+  - Bảng nhãn và nhóm đã khóa `inputs.parquet` ([đường dẫn](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet)). Chỉ đọc các dòng validation. Nhóm là commit (Devign) hoặc file (ReVeal).
+- **Câu lệnh:**
+
+  ```powershell
+  python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output LAVE/output/model/lave_weights.npz --interaction-penalty 1.0
+  ```
+
+  Script chọn C trong {0,001; 0,01; 0,05; 0,1; 1,0} bằng AP OOF gộp của CV 3 fold theo nhóm (hòa thì chọn C nhỏ hơn), scaler và 102 tích chỉ fit trong fold train. Sau đó fit lại trên toàn validation bằng majorization–minimization. Chạy khoảng 30 giây; script không ghi đè file có sẵn.
+- **Output:** `LAVE/output/model/lave_weights.npz` (θ gồm hệ số chặn và 149 hệ số, C đã chọn, scaler từng khối, trung bình/độ lệch của tích tương tác, tên cột) và `lave_weights.json` (AP OOF theo từng C, chẩn đoán solver, hash đầu vào). Mỗi dataset có bộ trọng số riêng.
+- **Hệ số phạt cho 102 tích tương tác (`--interaction-penalty`).** Văn bản Mục 5.4 của báo cáo mô tả ridge đồng nhất (giá trị **1,0**, như lệnh trên), nhưng các số trong bảng kết quả của báo cáo chỉ tái tạo được với phạt **10,0** cho 102 tích (xem bảng ở Mục 3: với phạt 10,0 và SRC-34 đã khóa, cả 138 giá trị khớp; với 1,0 chỉ khớp 77/138). Tham số mặc định của script là 10,0; lệnh trên truyền 1,0 theo văn bản báo cáo.
+
+## 3. Sinh kết quả trên tập test và đối chiếu với báo cáo
+
+- **Input:**
+  - `LAVE/output/model/lave_weights.npz` từ Mục 2.
+  - `LAVE/output/matrices/*_{validation,test}_lave_raw47.npz` từ Mục 1. Dự đoán test dùng scaler và thống kê tích tương tác **đã lưu trong file trọng số** (fit trên validation), không fit lại trên test.
+  - [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) (điểm B2, B0 trên test), `inputs.parquet` (nhãn/nhóm) và file Word của báo cáo (đọc các bảng ở Mục 5 và 6).
+- **Câu lệnh:**
+
+  ```powershell
+  python LAVE/step7_evaluate_test.py --weights LAVE/output/model/lave_weights.npz --matrix-dir LAVE/output/matrices --benchmark-results GRACE/benchmarking/output/benchmark_results.json --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --report-docx "C:\MY-FILES\LAB-THAY-THO\Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx" --output-dir LAVE/output/test_pen1
+  ```
+
+  Chạy khoảng 4 phút. Script làm hai pha. Pha 1 không đọc nhãn test: fit PQVE (chuẩn hóa + hồi quy logistic L2 trên 34 đặc trưng SRC-34, chọn C bằng AP OOF gộp của CV 3 fold theo nhóm, ngưỡng MCC từ dự đoán OOF), tính điểm LAVE, lấy điểm B2/B0 từ benchmark, ghi `frozen_test_predictions.csv` và hash của nó. Pha 2 kiểm tra lại hash rồi mới đọc nhãn test, tính AP, AUROC, MCC (cùng ngưỡng của PQVE cho mọi mô hình) và hiệu có CI 95% (bootstrap ghép cặp theo nhóm, 5.000 lượt, seed 20261117), rồi so với các bảng của báo cáo ở 5 chữ số thập phân. Thoát với mã 0 chỉ khi mọi giá trị đều khớp.
+- **Output** (`LAVE/output/test_pen1/`): `frozen_test_predictions.csv`, `score_lock.json`, `test_metrics.json` (mọi chỉ số, hiệu và CI), `report_comparison.json` (138 giá trị: C, ngưỡng, 24 chỉ số mô hình, 36 hiệu × 3 số).
+- **Kết quả đối chiếu với báo cáo** (138 giá trị so với bảng ở Mục 5 và 6):
+
+| Cấu hình | SRC-34 | Phạt 102 tích | Khớp báo cáo (5 chữ số thập phân) | AP test P_post (Devign / ReVeal) |
+|---|---|---|---|---|
+| Báo cáo (Mục 6) | | | | 0,71390 / 0,48433 |
+| A. Chạy theo README này | Bước 1 fit lại, không có cache khóa | 1,0 | 22/138 | 0,70221 / 0,46356 |
+| B. Đối chứng | cột H3-B đã khóa trong `GRACE-summary` | 1,0 | 77/138 | 0,70070 / 0,46017 |
+| C. Đối chứng | cột H3-B đã khóa trong `GRACE-summary` | **10,0** | **138/138** | 0,71390 / 0,48433 |
+
+  - Điểm B2 và B0 khớp tuyệt đối về AP và AUROC ở mọi cấu hình, nên benchmark và dữ liệu test khớp báo cáo.
+  - Cấu hình C (SRC-34 đã khóa và phạt 10,0) khớp cả 138 giá trị, kể cả mọi CI: code huấn luyện và code test đúng, và các số trong báo cáo đến từ phạt 10,0.
+  - Hai nguyên nhân lệch độc lập: bảy cột SUP/gate (Bước 1 fit lại không có cache H3-B đã khóa; C_pre của ReVeal thành 1,0 thay vì 0,01 và ngưỡng 0,28 thay vì 0,12) và hệ số phạt 1,0 thay vì 10,0 (làm AP test P_post giảm khoảng 0,013 trên Devign và 0,024 trên ReVeal).
+  - Cấu hình B và C dùng cột H3-B đã khóa từ `GRACE-summary`, không có trong repo; chúng chỉ để tách nguyên nhân, không phải quy trình tái tạo.
+- Test đã xuất hiện trong các phân tích thăm dò trước nên kết quả vẫn là đánh giá thăm dò.

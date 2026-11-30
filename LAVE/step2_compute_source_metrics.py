@@ -38,14 +38,17 @@ def sha(path: Path) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--summary-root", type=Path, required=True,
-                    help="GRACE-summary root containing STEP6_supervised_anchors/step6_lock.json")
+    repo = Path(__file__).resolve().parents[1]
+    ap.add_argument("--prepared-root", type=Path, default=repo / "LAVE" / "input" / "sup_inputs",
+                    help="folder written by step 1 (contains step6_lock.json)")
+    ap.add_argument("--data-root", type=Path, default=repo,
+                    help="base for the paths stored in the lock (the repository root)")
     ap.add_argument("--output-dir", type=Path, required=True)
     ap.add_argument("--h3b-vendor", type=Path,
                     default=Path(__file__).resolve().parent / "vendor" / "h3b")
     args = ap.parse_args()
-    summary = args.summary_root.resolve()
-    lock_path = summary / "STEP6_supervised_anchors" / "step6_lock.json"
+    summary = args.data_root.resolve()
+    lock_path = args.prepared_root.resolve() / "step6_lock.json"
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     sys.path.insert(0, str(args.h3b_vendor.resolve()))
     from grace_h3v2 import features
