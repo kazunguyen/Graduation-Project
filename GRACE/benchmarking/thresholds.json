@@ -169,8 +169,8 @@
       "source": "prereg-v1:configs/thresholds.json",
       "tau": 0.7
     },
-    "devign|P-POST|42": {
-      "arm": "P-POST",
+    "devign|LAVE|42": {
+      "arm": "LAVE",
       "dataset": "devign",
       "mcc_val": null,
       "n_val": null,
@@ -179,8 +179,8 @@
       "source": "prereg-v1:configs/thresholds.json",
       "tau": 0.6
     },
-    "devign|P-PRE|42": {
-      "arm": "P-PRE",
+    "devign|PQVE|42": {
+      "arm": "PQVE",
       "dataset": "devign",
       "mcc_val": null,
       "n_val": null,
@@ -429,8 +429,8 @@
       "source": "prereg-v1:configs/thresholds.json",
       "tau": 0.12
     },
-    "reveal|P-POST|42": {
-      "arm": "P-POST",
+    "reveal|LAVE|42": {
+      "arm": "LAVE",
       "dataset": "reveal",
       "mcc_val": null,
       "n_val": null,
@@ -439,8 +439,8 @@
       "source": "prereg-v1:configs/thresholds.json",
       "tau": 0.1
     },
-    "reveal|P-PRE|42": {
-      "arm": "P-PRE",
+    "reveal|PQVE|42": {
+      "arm": "PQVE",
       "dataset": "reveal",
       "mcc_val": null,
       "n_val": null,
