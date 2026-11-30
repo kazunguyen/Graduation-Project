@@ -397,7 +397,7 @@ Số liệu dưới đây lấy từ các file benchmark do code của từng b�
 ## 1. Benchmark của các arm
 
 - **File:** [GRACE/benchmarking/output/benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json), do [notebook benchmark](GRACE/benchmarking/benchmark_grace_arms.ipynb) tạo (Phần I, Bước 5.5).
-- **Test split;** MCC ở ngưỡng đã đăng ký của từng arm ([thresholds.json](GRACE/benchmarking/thresholds.json)).
+- **Test split;** MCC ở ngưỡng của từng arm trong [thresholds.json](GRACE/benchmarking/thresholds.json): B2 theo ngưỡng đăng ký, B0 và B1 theo ngưỡng hiệu chỉnh hồi cứu trên validation đầy đủ.
 
 | Arm | Devign AP | Devign AUROC | Devign MCC | ReVeal AP | ReVeal AUROC | ReVeal MCC |
 |---|---|---|---|---|---|---|

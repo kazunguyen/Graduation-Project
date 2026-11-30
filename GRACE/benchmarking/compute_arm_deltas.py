@@ -5,7 +5,7 @@ the frozen test labels / groups from inputs.parquet, and writes arm_deltas.json:
 
   * delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC, with a 95% percentile CI from a paired group
     bootstrap (5,000 draws, seed 20261117, groups = commit for Devign and file for ReVeal). MCC of each arm
-    uses that arm's registered threshold, the same one the benchmark uses.
+    uses that arm's threshold from thresholds.json, the same one the benchmark uses.
   * the prediction-change rate of B2-flip and B2-rep against B2 at the registered B2 threshold, and their
     difference.
 
@@ -168,7 +168,7 @@ def main():
 
     out = {"schema": "grace_arm_deltas_v1",
            "benchmark_results_sha256": sha256(args.benchmark_results),
-           "delta_definition": "delta_M(A, B) = M(A) - M(B); MCC of each arm at its registered threshold",
+           "delta_definition": "delta_M(A, B) = M(A) - M(B); MCC of each arm at its threshold in thresholds.json",
            "bootstrap": {"draws": DRAWS, "seed": SEED, "unit": "commit (Devign) / file (ReVeal), paired"},
            "arms": out_arms, "pairs": out_pairs,
            "prediction_change_vs_B2": {"definition": "share of test predictions that differ from B2 at the registered B2 threshold",
