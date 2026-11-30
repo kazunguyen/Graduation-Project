@@ -501,3 +501,39 @@ Tỷ lệ dự đoán đổi so với B2 tại ngưỡng B2 đã khóa:
 | LAVE − LAVE thay B2 bằng B2_nocpg | reveal | +0,0455 [+0,0117; +0,0809] | +0,0159 [−0,0004; +0,0323] | +0,0468 [+0,0100; +0,0846] |
 | LAVE − PQVE | devign | +0,0162 [−0,0016; +0,0341] | +0,0230 [+0,0101; +0,0366] | +0,0728 [+0,0408; +0,1044] |
 | LAVE − PQVE | reveal | +0,1215 [+0,0687; +0,1716] | +0,0244 [+0,0020; +0,0475] | +0,0672 [+0,0140; +0,1180] |
+
+# VI. Đối chứng LAVE bỏ ma trận tích tương tác
+
+LAVE 47 cột (34 SRC-34 + 10 điểm LLM + 3 tín hiệu prompt, không có 102 tích tương tác), giữ nguyên ID, fold CV, lưới C, quy tắc chọn C và ngưỡng đánh giá. Mã trong [LAVE_Ablations/](LAVE_Ablations/README.md), tách khỏi `LAVE/`. Môi trường như Phần II.
+
+- **Input:**
+  - `LAVE/output/matrices` (Phần II, Mục 1) và `LAVE/output/test` (Phần II, Mục 3).
+  - `PQVE/output/test` và `PQVE/output/model/pqve_weights.npz` (Phần III).
+  - `inputs.parquet`.
+- **Câu lệnh:**
+
+  ```bash
+  bash LAVE_Ablations/run_all.sh pen1
+  ```
+
+- **Output:**
+  - `LAVE_Ablations/output/pen1/ABL_no_interaction_products/`: `frozen_predictions.csv`, `score_lock.json`.
+  - `LAVE_Ablations/results/pen1/`: `lave_vs_no_interactions.json`, `no_interactions_vs_pqve.json` và `benchmark.json`.
+
+## Kết quả
+
+- **File:** [LAVE_Ablations/results/pen1/benchmark.json](LAVE_Ablations/results/pen1/benchmark.json).
+- **Test split;** MCC ở ngưỡng PQVE đã khóa trên validation. Δ = M(A) − M(B), CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117).
+
+| Mô hình | Devign AP | Devign AUROC | Devign MCC | ReVeal AP | ReVeal AUROC | ReVeal MCC |
+|---|---|---|---|---|---|---|
+| LAVE (149 cột) | 0,7007 | 0,7385 | 0,3596 | 0,4602 | 0,8369 | 0,4206 |
+| LAVE bỏ 102 tích (47 cột) | 0,7013 | 0,7288 | 0,3365 | 0,4277 | 0,8248 | 0,3788 |
+| PQVE (34 cột) | 0,6845 | 0,7154 | 0,2868 | 0,3386 | 0,8125 | 0,3534 |
+
+| So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
+|---|---|---|---|---|
+| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | devign | −0,0006 [−0,0161; +0,0148] | +0,0096 [−0,0009; +0,0201] | +0,0232 [−0,0030; +0,0488] |
+| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | reveal | +0,0325 [−0,0164; +0,0775] | +0,0120 [−0,0090; +0,0335] | +0,0418 [−0,0017; +0,0858] |
+| LAVE bỏ 102 tích (47 cột) − PQVE | devign | +0,0168 [+0,0072; +0,0265] | +0,0134 [+0,0051; +0,0217] | +0,0496 [+0,0230; +0,0759] |
+| LAVE bỏ 102 tích (47 cột) − PQVE | reveal | +0,0890 [+0,0563; +0,1218] | +0,0123 [−0,0061; +0,0294] | +0,0254 [−0,0153; +0,0649] |
