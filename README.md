@@ -1,6 +1,6 @@
 # I. GRACE gốc (B2): hướng dẫn tái tạo pipeline
 
-README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ dataset gốc. Các lệnh được chạy từ thư mục gốc của repo, trừ phần Joern chạy trong Linux/WSL. Đường dẫn output bên dưới đều nằm trong repo tại `GRACE/output/`.
+README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ dataset gốc. Mọi lệnh chạy trong WSL (Ubuntu 24.04), từ thư mục gốc của repo (`/mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project`); phần Joern cũng chạy trong WSL. Đường dẫn output bên dưới đều nằm trong repo tại `GRACE/output/`.
 
 ## Môi trường chạy
 
@@ -14,7 +14,7 @@ README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ d
 
 - **Câu lệnh chạy** (từ repo root):
 
-  ```powershell
+  ```bash
   python GRACE/shared/download_contract_data.py --dataset devign --contract GRACE/shared/evaluation_contract.yaml --out GRACE/output/local_full/devign/raw
   python GRACE/shared/download_contract_data.py --dataset reveal --contract GRACE/shared/evaluation_contract.yaml --out GRACE/output/local_full/reveal/raw
   ```
@@ -29,7 +29,7 @@ README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ d
 
 - **Câu lệnh chạy:** sau khi đã có CPG train của cả Devign và ReVeal từ Bước 3, chạy từ repo root:
 
-  ```powershell
+  ```bash
   python GRACE/freeze_research_data.py
   ```
 
@@ -68,7 +68,7 @@ README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ d
 
 - **Câu lệnh chạy** (từ repo root):
 
-  ```powershell
+  ```bash
   python GRACE/shared/prepare_embedding_cache.py --raw-dir GRACE/output/local_full/devign/raw --out GRACE/output/local_full/devign/embedding_cache --batch-size 64
   python GRACE/shared/prepare_embedding_cache.py --raw-dir GRACE/output/local_full/reveal/raw --out GRACE/output/local_full/reveal/embedding_cache --batch-size 64
   ```
@@ -86,20 +86,14 @@ Chạy bước này một lần trước khi dựng bundle cho bất kỳ arm n�
 
 - **Dataset, donor bank đã chốt và cache CodeT5:** tải đủ ba part và manifest SHA-256 trong mục Bước 1/2/4 ở trên vào cùng một thư mục local. Đọc trường `archive_name` trong file `*.parts.json`, rồi ghép và kiểm tra từng part cùng SHA-256 archive bằng script trong repo:
 
-  ```powershell
-  $partsDir = 'GRACE/output/downloads/vector_embedding'
-  $partsManifest = Get-ChildItem $partsDir -Filter '*.parts.json' | Select-Object -First 1
-  $archiveName = (Get-Content $partsManifest.FullName -Raw | ConvertFrom-Json).archive_name
-  & 'GRACE/shared/bundle_tools/join_bundle_parts.ps1' -PartsDirectory $partsDir -ArchiveName $archiveName
+  ```bash
+  python3 GRACE/shared/bundle_tools/join_bundle_parts.py --parts-dir GRACE/output/downloads/vector_embedding
   ```
 
 - **CPG sáu split:** làm tương tự trong `GRACE/output/downloads/cpg`, tải đủ sáu part và file `*.parts.json` từ các link ở Bước 3, rồi chạy:
 
-  ```powershell
-  $partsDir = 'GRACE/output/downloads/cpg'
-  $partsManifest = Get-ChildItem $partsDir -Filter '*.parts.json' | Select-Object -First 1
-  $archiveName = (Get-Content $partsManifest.FullName -Raw | ConvertFrom-Json).archive_name
-  & 'GRACE/shared/bundle_tools/join_bundle_parts.ps1' -PartsDirectory $partsDir -ArchiveName $archiveName
+  ```bash
+  python3 GRACE/shared/bundle_tools/join_bundle_parts.py --parts-dir GRACE/output/downloads/cpg
   ```
 
 - Mỗi lệnh chỉ thành công khi đủ part, size/hash từng part và size/hash archive khớp manifest. Giải nén archive sau khi kiểm tra; xem trước danh sách file trong ZIP để đặt đúng cây thư mục chuẩn ghi ở phần **Output sinh ra** của Bước 1–4, không giải nén mù vào một đường dẫn tùy ý. Sau đó xác nhận các manifest nội bộ và ID/code hash trước khi dùng. Nếu chọn chạy lại từ dữ liệu nguồn, bỏ qua tải bundle Drive và làm đúng thứ tự phụ thuộc đã ghi ở Bước 1–4.
@@ -234,6 +228,15 @@ Bảng đối chiếu đủ từng file với arm/dataset/split/seed và nguồn
 
 LAVE là hồi quy logistic trên **149 đầu vào**: 34 đặc trưng SRC-34 (8 điểm SUP/gate + 26 đặc trưng mã tĩnh) + 10 điểm LLM + 3 tín hiệu prompt + 102 tích tương tác (34 × 3). Mười điểm LLM gồm tám arm đơn B0, B1, B1-full, B2, B2-flip, B2-labelonly, B2-nolabel, B3, cộng trung bình ba seed của B1-shuf và của B2-rand. **B1-H2 không thuộc vector đầu vào LAVE.** Chi tiết từng bước và tham số nằm trong [LAVE/README.md](LAVE/README.md). Mọi lệnh chạy từ thư mục gốc repo, Python 3.11 (`python -m pip install -r LAVE/requirements.txt`).
 
+**Môi trường chạy: WSL (Ubuntu 24.04).** Bản đã khóa (`h3b_export_manifest.json`, `h3b_source_root: /mnt/d/...`) được tạo trong WSL, nên mọi lệnh ở Phần II chạy trong WSL từ thư mục gốc repo, với Python 3.11 và venv đặt trong ổ ext4 của WSL (nhanh hơn trong `/mnt/c`). Ổ Windows nằm ở `/mnt/c`, `/mnt/d`.
+
+```bash
+cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project
+python3.11 -m venv ~/venv-lave
+source ~/venv-lave/bin/activate
+python -m pip install -r LAVE/requirements.txt
+```
+
 ## 0. Chuẩn bị dữ liệu Phần I (bỏ qua nếu đã chạy xong Phần I, Bước 1–4)
 
 LAVE đọc các dữ liệu của Phần I ở vị trí chuẩn bên dưới. Các thư mục này **không có trong Git** (đã nằm trong `.gitignore`); nếu chưa chạy Phần I, tải sẵn từ Drive thay vì dựng lại:
@@ -243,40 +246,35 @@ LAVE đọc các dữ liệu của Phần I ở vị trí chuẩn bên dưới. 
 | `vector_embedding` | [thư mục](https://drive.google.com/drive/folders/10uDqghAuyEjgBUvSsCtH_Ywb9GbjCTb5): [part001](https://drive.google.com/file/d/1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH/view), [part002](https://drive.google.com/file/d/1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq/view), [part003](https://drive.google.com/file/d/1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-/view), [manifest](https://drive.google.com/file/d/1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO/view) | 6 split raw, 6 cache CodeT5, donor bank và freeze evidence | 203 MB / 0,4 GB |
 | `cpg` | [thư mục](https://drive.google.com/drive/folders/1TDHuPeGgRmYgMB9kTifNjCrrtYjBgBJx): [part001](https://drive.google.com/file/d/1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T/view), [part002](https://drive.google.com/file/d/1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw/view), [part003](https://drive.google.com/file/d/1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31/view), [part004](https://drive.google.com/file/d/1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm/view), [part005](https://drive.google.com/file/d/1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f/view), [manifest](https://drive.google.com/file/d/1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM/view) | 6 CPG JSONL (cần cho bước freeze) và provenance | 470 MB / 6,7 GB |
 
-Cần khoảng 8 GB trống. Chạy từ thư mục gốc repo (PowerShell, Windows 10+ có sẵn `curl.exe`; nếu Drive đòi xác nhận thì tải bằng trình duyệt vào đúng thư mục):
+Cần khoảng 8 GB trống. Chạy trong WSL từ thư mục gốc repo (cần `curl`; nếu Drive đòi xác nhận thì tải bằng trình duyệt vào đúng thư mục):
 
-```powershell
-$dl = "GRACE/output/downloads"
-New-Item -ItemType Directory -Force "$dl/vector_embedding", "$dl/cpg" | Out-Null
-$files = @(
-  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.parts.json", "1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO"),
-  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part001", "1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH"),
-  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part002", "1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq"),
-  @("vector_embedding", "GRACE_B2_vector_embedding_bundle.zip.part003", "1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.parts.json", "1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.part001", "1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.part002", "1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.part003", "1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.part004", "1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm"),
-  @("cpg", "GRACE_B2_cpg_bundle.zip.part005", "1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f")
-)
-foreach ($f in $files) {
-  curl.exe -L -o "$dl/$($f[0])/$($f[1])" "https://drive.usercontent.google.com/download?id=$($f[2])&export=download&confirm=t"
-}
+```bash
+dl=GRACE/output/downloads
+mkdir -p "$dl/vector_embedding" "$dl/cpg"
+while read -r dir name id; do
+  curl -L -o "$dl/$dir/$name" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+done <<'EOF'
+vector_embedding GRACE_B2_vector_embedding_bundle.zip.parts.json 1VXTnGq04Sqgj-eSD9HegwRaVXzClhQOO
+vector_embedding GRACE_B2_vector_embedding_bundle.zip.part001 1pcuFB6KF-GE5PBdzuwphOpzZzsyDPxAH
+vector_embedding GRACE_B2_vector_embedding_bundle.zip.part002 1J6iZPtCgwm3QHMNL9GrtAl_yg03RwhGq
+vector_embedding GRACE_B2_vector_embedding_bundle.zip.part003 1mVbA2wYUAq6MjZhMISQSc98GCvqovTP-
+cpg GRACE_B2_cpg_bundle.zip.parts.json 1pF3xnCGrc1K9L3HFDhOm9fL9fZEGpldM
+cpg GRACE_B2_cpg_bundle.zip.part001 1CY7f-Cqw7rToqjqBaO7Y8fr2euQ5J57T
+cpg GRACE_B2_cpg_bundle.zip.part002 1rwAGbpRvTIIb4zkAGPrOkFfq7RipFRmw
+cpg GRACE_B2_cpg_bundle.zip.part003 1mjRjDv6ZOIdwxtpE_oAgeRZw-rDTXT31
+cpg GRACE_B2_cpg_bundle.zip.part004 1YYR6hxYAV94dDrZZlI8m81CtcmnGMBtm
+cpg GRACE_B2_cpg_bundle.zip.part005 1k5z2xG3qw9Ys_mLeTQoilhN_Ee90i_6f
+EOF
 ```
 
 Ghép các part (script kiểm tra kích thước và SHA-256 từng part và cả archive), giải nén vào đúng cây thư mục (script kiểm tra SHA-256 từng file theo `BUNDLE_MANIFEST.json`, không ghi đè), rồi dựng thư mục freeze:
 
-```powershell
-foreach ($name in "vector_embedding", "cpg") {
-  $partsDir = "GRACE/output/downloads/$name"
-  $archiveName = (Get-Content (Get-ChildItem $partsDir -Filter '*.parts.json' | Select-Object -First 1).FullName -Raw | ConvertFrom-Json).archive_name
-  & 'GRACE/shared/bundle_tools/join_bundle_parts.ps1' -PartsDirectory $partsDir -ArchiveName $archiveName
-}
-python GRACE/shared/bundle_tools/place_bundles.py `
-  --vector-zip GRACE/output/downloads/vector_embedding/GRACE_B2_vector_embedding_bundle.zip `
-  --cpg-zip GRACE/output/downloads/cpg/GRACE_B2_cpg_bundle.zip
-python GRACE/freeze_research_data.py
+```bash
+for name in vector_embedding cpg; do
+  python3 GRACE/shared/bundle_tools/join_bundle_parts.py --parts-dir "GRACE/output/downloads/$name"
+done
+python3 GRACE/shared/bundle_tools/place_bundles.py   --vector-zip GRACE/output/downloads/vector_embedding/GRACE_B2_vector_embedding_bundle.zip   --cpg-zip GRACE/output/downloads/cpg/GRACE_B2_cpg_bundle.zip
+python3 GRACE/freeze_research_data.py
 ```
 
 Kết quả nằm dưới `GRACE/output/`:
@@ -296,10 +294,10 @@ Bước freeze phải cho `files_sha256` trong `research_freeze_20261101/freeze_
 - **Input:**
   - Freeze `GRACE/output/research_freeze_20261101` (Phần I, Bước 2) và cache CodeT5 `GRACE/output/local_full/{devign,reveal}/embedding_cache/` (Phần I, Bước 4). Hai thư mục này không có sẵn trong repo; tải từ bundle Drive hoặc chạy lại như Phần I.
   - [GRACE/benchmarking/output/benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) do [notebook benchmark](GRACE/benchmarking/benchmark_grace_arms.ipynb) tạo (Bước 5.5 ở Phần I). Điểm LLM chỉ lấy từ `predictions[].score`; nhãn test đã được lược bỏ.
-- **Bước 1 gồm hai việc.** (A) Chuẩn bị đầu vào, không huấn luyện: kiểm tra từng split đóng băng có cache CodeT5 cùng ID và SHA-256 mã nguồn theo đúng thứ tự, đổi vector sang NPZ khớp ID và ghi file lock chứa đường dẫn tương đối (so với thư mục gốc repo) và SHA-256 của các file freeze trong `GRACE/output/`. (B) Tự huấn luyện các view SUP trên tập train. Thư mục `LAVE/input/sup_inputs/` chỉ là đầu vào (NPZ + lock), không chứa điểm SUP.
+- **Bước 1 gồm hai việc.** (A) Chuẩn bị đầu vào, không huấn luyện: kiểm tra từng split đóng băng có cache CodeT5 cùng ID và SHA-256 mã nguồn theo đúng thứ tự, đổi vector sang NPZ khớp ID và ghi file lock chứa đường dẫn tương đối (so với thư mục gốc repo) và SHA-256 của các file freeze trong `GRACE/output/`. (B) Tự huấn luyện các view SUP trên tập train và giữ 8 cột SUP/gate; trong WSL tám cột này giống hệt từng bit đầu ra H3-B đã khóa dùng trong báo cáo ([h3b_locked](ext20-reproduction/GRACE-summary/STEP6_supervised_anchors/runs/h3b_locked/step6_lock_64fb2c99d904)). Thư mục `LAVE/input/sup_inputs/` chỉ là đầu vào (NPZ + lock), không chứa điểm SUP.
 - **Câu lệnh:**
 
-  ```powershell
+  ```bash
   python LAVE/step1_train_sup.py --output-root LAVE/output/sup_predictions
   python LAVE/step2_compute_source_metrics.py --output-dir LAVE/output/static_metrics
   python LAVE/step3_aggregate_llm_scores.py --benchmark-results GRACE/benchmarking/output/benchmark_results.json --output-dir LAVE/output/llm_10
@@ -315,7 +313,7 @@ Bước freeze phải cho `files_sha256` trong `research_freeze_20261101/freeze_
   - `llm_10/*_llm_10.csv`: 10 điểm LLM cho 4 cặp dataset/split.
   - `matrices/{devign,reveal}_{validation,test}_lave_raw47.npz` và `_lave_149.npz`, `*_validation_scalers.json`, `manifest.json`. Số hàng: Devign 2.732/2.732, ReVeal 2.273/2.274 (validation/test).
   - `verification.json`: xác nhận 149 cột, điểm LLM khớp benchmark, nhãn test đã bị lược bỏ.
-- **Lưu ý:** Bước 1 chạy không có `--seed-cache`, tức fit lại H3-B không dùng cache fit/OOF đã khóa. Bảy cột SUP/gate (cột 0, 1, 2, 3, 5, 6, 7) vì thế lệch nhẹ so với snapshot Ext20 trong `GRACE-summary`; cột 4, 26 cột static, 10 điểm LLM và 3 tín hiệu khớp tới khoảng 1e-12.
+- **Lưu ý:** Bước 1 phải chạy trong WSL. Trên Windows, cùng mã và cùng phiên bản thư viện (scipy 1.17.1, scikit-learn 1.5.2, numpy 1.26.4, joblib 1.6.0) cho bảy cột SUP/gate khác bản đã khóa (MLP lệch tới khoảng 4 logit); trong WSL tám cột giống hệt từng bit. `--locked-xpre [thư mục]` sao chép cột từ bản đã khóa nếu không muốn fit lại.
 
 ## 2. Huấn luyện mô hình LAVE trên tập train và validation
 
@@ -326,39 +324,43 @@ Theo báo cáo, tập validation là tập huấn luyện của LAVE (tập trai
   - Bảng nhãn và nhóm đã khóa `inputs.parquet` ([đường dẫn](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet)). Chỉ đọc các dòng validation. Nhóm là commit (Devign) hoặc file (ReVeal).
 - **Câu lệnh:**
 
-  ```powershell
-  python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output LAVE/output/model/lave_weights.npz --interaction-penalty 1.0
+  ```bash
+  python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output LAVE/output/model/lave_weights.npz
   ```
 
   Script chọn C trong {0,001; 0,01; 0,05; 0,1; 1,0} bằng AP OOF gộp của CV 3 fold theo nhóm (hòa thì chọn C nhỏ hơn), scaler và 102 tích chỉ fit trong fold train. Sau đó fit lại trên toàn validation bằng majorization–minimization. Chạy khoảng 30 giây; script không ghi đè file có sẵn.
 - **Output:** `LAVE/output/model/lave_weights.npz` (θ gồm hệ số chặn và 149 hệ số, C đã chọn, scaler từng khối, trung bình/độ lệch của tích tương tác, tên cột) và `lave_weights.json` (AP OOF theo từng C, chẩn đoán solver, hash đầu vào). Mỗi dataset có bộ trọng số riêng.
-- **Hệ số phạt cho 102 tích tương tác (`--interaction-penalty`).** Văn bản Mục 5.4 của báo cáo mô tả ridge đồng nhất (giá trị **1,0**, như lệnh trên), nhưng các số trong bảng kết quả của báo cáo chỉ tái tạo được với phạt **10,0** cho 102 tích (xem bảng ở Mục 3: với phạt 10,0 và SRC-34 đã khóa, cả 138 giá trị khớp; với 1,0 chỉ khớp 77/138). Tham số mặc định của script là 10,0; lệnh trên truyền 1,0 theo văn bản báo cáo.
+- **Hệ số phạt cho 102 tích tương tác (`--interaction-penalty`).** Mặc định **1,0**: cùng một hệ số phạt cho cả 149 hệ số dốc, đúng như Mục 5.4 của báo cáo. Bản báo cáo 28/11 đã dùng 10,0 cho 102 tích (chạy bằng runner `ext20_no_b1h2_*` có `INTERACTION_PENALTY=10.0`), mâu thuẫn với văn bản; từ 30/11/2026 cấu hình chính thức là 1,0 và số liệu báo cáo được cập nhật theo đó. `--interaction-penalty 10` chỉ còn dùng để đối chiếu bản cũ.
 
-## 3. Sinh kết quả trên tập test và đối chiếu với báo cáo
+## 3. Sinh kết quả trên tập test
 
 - **Input:**
   - `LAVE/output/model/lave_weights.npz` từ Mục 2.
   - `LAVE/output/matrices/*_{validation,test}_lave_raw47.npz` từ Mục 1. Dự đoán test dùng scaler và thống kê tích tương tác **đã lưu trong file trọng số** (fit trên validation), không fit lại trên test.
-  - [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) (điểm B2, B0 trên test), `inputs.parquet` (nhãn/nhóm) và file Word của báo cáo (đọc các bảng ở Mục 5 và 6).
+  - [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) (điểm B2, B0 trên test) và `inputs.parquet` (nhãn/nhóm).
 - **Câu lệnh:**
 
-  ```powershell
-  python LAVE/step7_evaluate_test.py --weights LAVE/output/model/lave_weights.npz --matrix-dir LAVE/output/matrices --benchmark-results GRACE/benchmarking/output/benchmark_results.json --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --report-docx "C:\MY-FILES\LAB-THAY-THO\Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx" --output-dir LAVE/output/test_pen1
+  ```bash
+  python LAVE/step7_evaluate_test.py --weights LAVE/output/model/lave_weights.npz --matrix-dir LAVE/output/matrices --benchmark-results GRACE/benchmarking/output/benchmark_results.json --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output-dir LAVE/output/test
   ```
 
-  Chạy khoảng 4 phút. Script làm hai pha. Pha 1 không đọc nhãn test: fit PQVE (chuẩn hóa + hồi quy logistic L2 trên 34 đặc trưng SRC-34, chọn C bằng AP OOF gộp của CV 3 fold theo nhóm, ngưỡng MCC từ dự đoán OOF), tính điểm LAVE, lấy điểm B2/B0 từ benchmark, ghi `frozen_test_predictions.csv` và hash của nó. Pha 2 kiểm tra lại hash rồi mới đọc nhãn test, tính AP, AUROC, MCC (cùng ngưỡng của PQVE cho mọi mô hình) và hiệu có CI 95% (bootstrap ghép cặp theo nhóm, 5.000 lượt, seed 20261117), rồi so với các bảng của báo cáo ở 5 chữ số thập phân. Thoát với mã 0 chỉ khi mọi giá trị đều khớp.
-- **Output** (`LAVE/output/test_pen1/`): `frozen_test_predictions.csv`, `score_lock.json`, `test_metrics.json` (mọi chỉ số, hiệu và CI), `report_comparison.json` (138 giá trị: C, ngưỡng, 24 chỉ số mô hình, 36 hiệu × 3 số).
-- **Kết quả đối chiếu với báo cáo** (138 giá trị so với bảng ở Mục 5 và 6):
+  Chạy khoảng 4 phút. Pha 1 không đọc nhãn test: fit PQVE (chuẩn hóa + hồi quy logistic L2 trên 34 đặc trưng SRC-34, chọn C bằng AP OOF gộp của CV 3 fold theo nhóm, ngưỡng MCC từ dự đoán OOF), tính điểm LAVE, lấy điểm B2/B0 từ benchmark, ghi `frozen_test_predictions.csv` và hash của nó. Pha 2 kiểm tra lại hash rồi mới đọc nhãn test, tính AP, AUROC, MCC (cùng ngưỡng của PQVE cho mọi mô hình) và hiệu có CI 95% (bootstrap ghép cặp theo nhóm, 5.000 lượt, seed 20261117). Tùy chọn `--report-docx <file>` so thêm 138 giá trị với bảng Mục 5–6 của một bản báo cáo.
+- **Output** (`LAVE/output/test/`): `frozen_test_predictions.csv`, `score_lock.json`, `test_metrics.json` (mọi chỉ số, hiệu và CI).
+- **Kết quả chính (penalty 1,0):** AP test P_post 0,70070 (Devign) / 0,46017 (ReVeal). Δ(P_post, P_pre): AP +0,0162 [−0,0016; +0,0341] / +0,1215 [+0,0687; +0,1716]; MCC +0,0728 [+0,0408; +0,1044] / +0,0672 [+0,0140; +0,1180].
+- **Đối chiếu với bản báo cáo 28/11** (138 giá trị ở Mục 5 và 6):
 
-| Cấu hình | SRC-34 | Phạt 102 tích | Khớp báo cáo (5 chữ số thập phân) | AP test P_post (Devign / ReVeal) |
+| Cấu hình | SRC-34 | Phạt 102 tích | Khớp bản 28/11 | AP test P_post (Devign / ReVeal) |
 |---|---|---|---|---|
-| Báo cáo (Mục 6) | | | | 0,71390 / 0,48433 |
-| A. Chạy theo README này | Bước 1 fit lại, không có cache khóa | 1,0 | 22/138 | 0,70221 / 0,46356 |
-| B. Đối chứng | cột H3-B đã khóa trong `GRACE-summary` | 1,0 | 77/138 | 0,70070 / 0,46017 |
-| C. Đối chứng | cột H3-B đã khóa trong `GRACE-summary` | **10,0** | **138/138** | 0,71390 / 0,48433 |
+| Chính thức (Mục 1–3 ở trên, chạy trong WSL) | fit lại = H3-B đã khóa | **1,0** | 77/138 (P_pre, B0, B2, ngưỡng, C_pre khớp; chỉ P_post và C_post ReVeal đổi) | 0,70070 / 0,46017 |
+| Bản 28/11 (`--interaction-penalty 10`) | fit lại = H3-B đã khóa | 10,0 | **138/138** | 0,71390 / 0,48433 |
+| Chạy trên Windows (không dùng được) | fit lại, lệch bản khóa | 1,0 | 22/138 | 0,70221 / 0,46356 |
 
-  - Điểm B2 và B0 khớp tuyệt đối về AP và AUROC ở mọi cấu hình, nên benchmark và dữ liệu test khớp báo cáo.
-  - Cấu hình C (SRC-34 đã khóa và phạt 10,0) khớp cả 138 giá trị, kể cả mọi CI: code huấn luyện và code test đúng, và các số trong báo cáo đến từ phạt 10,0.
-  - Hai nguyên nhân lệch độc lập: bảy cột SUP/gate (Bước 1 fit lại không có cache H3-B đã khóa; C_pre của ReVeal thành 1,0 thay vì 0,01 và ngưỡng 0,28 thay vì 0,12) và hệ số phạt 1,0 thay vì 10,0 (làm AP test P_post giảm khoảng 0,013 trên Devign và 0,024 trên ReVeal).
-  - Cấu hình B và C dùng cột H3-B đã khóa từ `GRACE-summary`, không có trong repo; chúng chỉ để tách nguyên nhân, không phải quy trình tái tạo.
+## 4. Phân tích bỏ tín hiệu RQ2/RQ3
+
+  ```bash
+  python LAVE/step8_rq23_ablations.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --step7-dir LAVE/output/test --output-dir LAVE/output/rq23
+  ```
+
+  Bốn biến thể (bỏ cue B2-flip, bỏ cue B2-nolabel, bỏ trung bình B2-rand, thay B2 bằng B2_nocpg), mỗi biến thể chọn C và fit lại trên validation như Mục 2, chấm test hai pha như Mục 3. Script fit lại cả mô hình đầy đủ và dừng nếu không ra đúng P_post của Mục 3. Output `LAVE/output/rq23/ablation_metrics.json`: Δ = M(P_post) − M(biến thể) kèm CI 95%. Với `--interaction-penalty 10` script tái tạo chính xác Mục 7 của bản 28/11. Chi tiết trong [LAVE/README.md](LAVE/README.md#bước-8--phân-tích-bỏ-tín-hiệu-rq2rq3).
+
 - Test đã xuất hiện trong các phân tích thăm dò trước nên kết quả vẫn là đánh giá thăm dò.

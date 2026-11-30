@@ -37,6 +37,18 @@ CV_SEED = 20364123                               # 20261123 + 100000 + 1000 * 3,
 MM_MAX, GRAD_L2_TOL, GRAD_INF_TOL = 100000, 1e-8, 1e-6
 
 
+REPO = Path(__file__).resolve().parents[1]
+
+
+def rel(path: Path) -> str:
+    """Repo-relative POSIX path when possible, so recorded provenance is machine-independent."""
+    path = Path(path).resolve()
+    try:
+        return path.relative_to(REPO).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with Path(path).open("rb") as f:
@@ -130,8 +142,8 @@ def load_validation(matrix_dir: Path, labels_path: Path, dataset: str):
     ids, X = ids[order], X[order]
     y = table.loc[ids, "target_label"].to_numpy(np.int8)
     groups = table.loc[ids, "group_id"].astype(str).to_numpy()
-    return ids, X, names, y, groups, {"matrix": str(path), "matrix_sha256": sha256(path),
-                                       "labels_table": str(labels_path), "labels_sha256": sha256(labels_path)}
+    return ids, X, names, y, groups, {"matrix": rel(path), "matrix_sha256": sha256(path),
+                                       "labels_table": rel(labels_path), "labels_sha256": sha256(labels_path)}
 
 
 # ---------------------------------------------------------------- C selection + final fit
@@ -184,10 +196,9 @@ def main() -> None:
     ap.add_argument("--labels", type=Path, required=True,
                     help="frozen inputs.parquet (validation labels and commit/file group IDs; test rows are never read)")
     ap.add_argument("--output", type=Path, required=True, help="weights .npz to write (must not exist)")
-    ap.add_argument("--interaction-penalty", type=float, default=10.0,
-                    help="relative L2 penalty on the 102 products. Default 10.0 reproduces the archived "
-                         "locked weights behind the report's numbers to ~1e-12; 1.0 is the uniform ridge "
-                         "described in the report text and gives different weights/C")
+    ap.add_argument("--interaction-penalty", type=float, default=1.0,
+                    help="relative L2 penalty on the 102 products. Default 1.0 is the uniform ridge used "
+                         "for the reported LAVE results; 10.0 reproduces the superseded pre-30/11 numbers")
     ap.add_argument("--cv-seed", type=int, default=CV_SEED)
     args = ap.parse_args()
     out = args.output.resolve()

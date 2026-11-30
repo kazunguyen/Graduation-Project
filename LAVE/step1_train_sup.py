@@ -8,9 +8,12 @@ SHA-256(stripped code), converts the vectors to ID-aligned NPZ files, and writes
 (step6_lock.json) whose paths point at those repo files together with their SHA-256 hashes.
 Everything is written to --prepared-root (default LAVE/input/sup_inputs); step 2 reads the same folder.
 
-Part B (training). Runs the locked H3-B export, which fits the SUP views (semantic LR, balanced LR,
-MLP, lexical, numeric), fusion and gate on the official train split with grouped OOF, then keeps
-only the 8 SUP/gate columns for validation and test.
+Part B (SUP columns). By default the locked H3-B export fits the SUP views (semantic LR, balanced LR,
+MLP, lexical, numeric), fusion and gate on the official train split with grouped OOF, and only the 8
+SUP/gate columns are kept. Run it in WSL/Linux: there the fit reproduces the locked H3-B columns behind
+the report bit for bit, while the same code and library versions on Windows give different columns
+(the MLP differs by up to ~4 logits). With --locked-xpre <dir> the 8 columns are instead copied from
+locked H3-B outputs ({ds}/xpre_{split}.npz) after checking that the IDs match the frozen splits.
 
 CodeT5 itself is never run here and no CodeT5 vector is recomputed.
 """
@@ -32,6 +35,8 @@ DATASETS = ("devign", "reveal")
 SPLITS = ("train", "validation", "test")
 MODEL = "Salesforce/codet5-base@02cd2d31bb7c6d0e4d91156167b2de044989c733"
 POOLING, MAX_LENGTH, DIM = "masked_mean", 512, 768
+LOCKED_XPRE = (REPO / "ext20-reproduction" / "GRACE-summary" / "STEP6_supervised_anchors" / "runs"
+               / "h3b_locked" / "step6_lock_64fb2c99d904")
 
 
 def file_sha(path: Path) -> str:
@@ -157,6 +162,10 @@ def main() -> None:
     ap.add_argument("--output-root", type=Path, help="SUP outputs (required unless --prepare-only)")
     ap.add_argument("--seed-cache", type=Path,
                     help="Optional frozen H3-B fit/OOF cache; copied into output-root/cache before export")
+    ap.add_argument("--locked-xpre", type=Path, nargs="?", const=LOCKED_XPRE, default=None,
+                    help="copy the 8 SUP/gate columns from locked H3-B outputs ({ds}/xpre_{split}.npz) instead "
+                         "of fitting; without a value the copy under ext20-reproduction/ is used")
+    ap.add_argument("--refit", action="store_true", help=argparse.SUPPRESS)  # default behaviour, kept for old commands
     ap.add_argument("--prepare-only", action="store_true",
                     help="only verify the data and write the prepared inputs; do not train")
     args = ap.parse_args()
@@ -172,25 +181,36 @@ def main() -> None:
     if args.prepare_only:
         return
 
-    work = out / ".h3b_internal"
-    cache = work / "cache"
-    if args.seed_cache:
-        source = args.seed_cache.resolve()
-        if not source.is_dir():
-            raise FileNotFoundError(f"H3-B fit/OOF cache directory not found: {source}")
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(source, cache)
+    if args.locked_xpre is None:
+        work = out / ".h3b_internal"
+        cache = work / "cache"
+        if args.seed_cache:
+            source = args.seed_cache.resolve()
+            if not source.is_dir():
+                raise FileNotFoundError(f"H3-B fit/OOF cache directory not found: {source}")
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(source, cache)
+        exporter = Path(__file__).resolve().parent / "vendor" / "export_locked_h3b.py"
+        command = [sys.executable, str(exporter), "--step6-root", str(args.prepared_root.resolve()),
+                   "--data-root", str(REPO), "--h3b-root", str(args.h3b_root.resolve()), "--output-root", str(work)]
+        subprocess.run(command, check=True)
+        source_root, mode = work, "refit"
+    else:
+        source_root, mode = args.locked_xpre.resolve(), "locked_xpre"
+        if not source_root.is_dir():
+            raise FileNotFoundError(f"locked H3-B xpre folder not found: {source_root}")
 
-    exporter = Path(__file__).resolve().parent / "vendor" / "export_locked_h3b.py"
-    command = [sys.executable, str(exporter), "--step6-root", str(args.prepared_root.resolve()),
-               "--data-root", str(REPO), "--h3b-root", str(args.h3b_root.resolve()), "--output-root", str(work)]
-    subprocess.run(command, check=True)
-
+    prepared = args.prepared_root.resolve()
     outputs = {}
     for dataset in DATASETS:
-        source_dir = work / dataset
-        training_manifest_path = source_dir / "h3b_export_manifest.json"
-        training_manifest = json.loads(training_manifest_path.read_text(encoding="utf-8"))
+        source_dir = source_root / dataset
+        if mode == "refit":
+            training_manifest_path = source_dir / "h3b_export_manifest.json"
+            provenance = {"h3b_export_manifest_sha256": file_sha(training_manifest_path),
+                          "source_h3b_run_fingerprint": json.loads(
+                              training_manifest_path.read_text(encoding="utf-8"))["run_fingerprint"]}
+        else:
+            provenance = {"locked_xpre_dir": source_dir.relative_to(REPO).as_posix()}
         dataset_out = out / dataset
         dataset_out.mkdir(parents=True, exist_ok=True)
         split_outputs = {}
@@ -202,30 +222,32 @@ def main() -> None:
                 names = z["feature_names"].astype(str)
             if full_x.shape != (len(ids), 34) or len(names) != 34 or names[5] != "p_gate":
                 raise ValueError(f"Unexpected H3-B schema in {source_xpre}")
+            with np.load(prepared / "cache" / "anchor_npz" / dataset / f"{split}.npz", allow_pickle=False) as z:
+                frozen_ids = z["ids"].astype(str)
+            if not np.array_equal(ids, frozen_ids):
+                raise ValueError(f"{source_xpre}: IDs/order differ from the frozen {dataset}/{split} split")
             sup_x = full_x[:, :8]
             target = dataset_out / f"sup_{split}.npz"
             np.savez_compressed(target, ids=ids, X=sup_x, feature_names=names[:8])
             split_outputs[split] = {
                 "path": target.name, "rows": len(ids), "columns": list(names[:8]),
                 "sha256": file_sha(target), "source_xpre_sha256": file_sha(source_xpre),
-                "source_h3b_run_fingerprint": training_manifest["run_fingerprint"],
             }
         (dataset_out / "step1_manifest.json").write_text(
-            json.dumps({"schema": "lave_sup_outputs_v1", "dataset": dataset,
+            json.dumps({"schema": "lave_sup_outputs_v1", "dataset": dataset, "mode": mode,
                         "sup_columns": 8, "static_columns_emitted": 0,
                         "numeric_view_uses_static_metrics_internally": True,
-                        "h3b_export_manifest_sha256": file_sha(training_manifest_path),
-                        "splits": split_outputs}, indent=2) + "\n", encoding="utf-8")
+                        **provenance, "splits": split_outputs}, indent=2) + "\n", encoding="utf-8")
         outputs[dataset] = split_outputs
 
     (out / "manifest.json").write_text(
-        json.dumps({"schema": "lave_sup_outputs_v1", "output_columns": 8,
+        json.dumps({"schema": "lave_sup_outputs_v1", "mode": mode, "output_columns": 8,
                     "static_metric_columns_in_output": 0,
                     "static_metrics_are_an_internal_input_to_numeric_view": True,
                     "datasets": outputs}, indent=2) + "\n", encoding="utf-8")
-    shutil.rmtree(work)
-    print("Step 1 complete: wrote only 8 SUP/gate columns per split; static metrics are left to Step 2.")
-
+    if mode == "refit":
+        shutil.rmtree(work)
+    print(f"Step 1 complete ({mode}): wrote only 8 SUP/gate columns per split; static metrics are left to Step 2.")
 
 if __name__ == "__main__":
     main()

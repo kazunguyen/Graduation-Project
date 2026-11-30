@@ -154,7 +154,7 @@ def main() -> None:
     if manifest.get("source") != BENCHMARK_SOURCE_LABEL:
         raise ValueError("LLM feature manifest has an unexpected source")
     report = {"schema": "lave_source_verification_v2",
-              "benchmark_output": benchmark_path.as_posix(),
+              "benchmark_output": benchmark_path.relative_to(Path(__file__).resolve().parents[1]).as_posix(),
               "benchmark_sha256": sha(benchmark_path),
               "benchmark_schema": benchmark.get("schema_version"),
               "threshold_registry": benchmark.get("threshold_registry"),

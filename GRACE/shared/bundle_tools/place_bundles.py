@@ -4,7 +4,7 @@
         --vector-zip GRACE/output/downloads/vector_embedding/GRACE_B2_vector_embedding_bundle.zip \
         --cpg-zip    GRACE/output/downloads/cpg/GRACE_B2_cpg_bundle.zip
 
-(join the downloaded *.partNNN files first with join_bundle_parts.ps1, which checks the archive SHA-256.)
+(join the downloaded *.partNNN files first with join_bundle_parts.py, which checks the archive SHA-256.)
 Every member is checked against the bundle's BUNDLE_MANIFEST.json (size + SHA-256) before anything
 is placed, and nothing is overwritten. Layout written under GRACE/output/local_full/:
 

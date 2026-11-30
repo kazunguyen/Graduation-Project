@@ -41,7 +41,6 @@ MODELS = ("P_pre", "P_post", "B2", "B0")
 PAIRS = (("P_post", "P_pre"), ("P_post", "B2"), ("P_post", "B0"), ("P_pre", "B2"), ("P_pre", "B0"), ("B2", "B0"))
 METRICS = ("AP", "AUROC", "MCC")
 BOOT_DRAWS, BOOT_SEED = 5000, 20261117
-DEFAULT_DOCX = Path(r"C:\MY-FILES\LAB-THAY-THO\Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx")
 
 
 def sha256(path: Path) -> str:
@@ -115,7 +114,7 @@ def score_phase(args, out: Path):
     pred_path = out / "frozen_test_predictions.csv"
     pred.to_csv(pred_path, index=False, float_format="%.17g")
     lock = {"phase": "scored_without_test_labels", "predictions_sha256": sha256(pred_path),
-            "weights": str(args.weights), "weights_sha256": sha256(args.weights), "datasets": locks}
+            "weights": s6.rel(args.weights), "weights_sha256": sha256(args.weights), "datasets": locks}
     (out / "score_lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     return pred_path, lock
 
@@ -241,27 +240,32 @@ def main() -> int:
     ap.add_argument("--matrix-dir", type=Path, required=True, help="step 4 output")
     ap.add_argument("--benchmark-results", type=Path, required=True)
     ap.add_argument("--labels", type=Path, required=True, help="frozen inputs.parquet")
-    ap.add_argument("--report-docx", type=Path, default=DEFAULT_DOCX)
+    ap.add_argument("--report-docx", type=Path,
+                    help="optional: Ext20 report .docx whose Section 5-6 tables are compared with the computed values")
     ap.add_argument("--output-dir", type=Path, required=True, help="must be new or empty")
     ap.add_argument("--cv-seed", type=int, default=s6.CV_SEED)
     args = ap.parse_args()
     for name in ("weights", "matrix_dir", "benchmark_results", "labels", "report_docx", "output_dir"):
-        setattr(args, name, getattr(args, name).resolve())
+        if getattr(args, name) is not None:
+            setattr(args, name, getattr(args, name).resolve())
     args.output_dir.mkdir(parents=True, exist_ok=True)
     if any(args.output_dir.iterdir()):
         raise FileExistsError(f"output directory must be empty: {args.output_dir}")
 
     pred_path, lock = score_phase(args, args.output_dir)
     results = evaluate_phase(args, pred_path, lock)
+    (args.output_dir / "test_metrics.json").write_text(json.dumps({"lock": lock, "results": results}, indent=2) + "\n", encoding="utf-8")
+    if args.report_docx is None:
+        print(f"Wrote {args.output_dir / 'test_metrics.json'} (no --report-docx given, report comparison skipped)")
+        return 0
     locks_exp, metrics_exp, deltas_exp = report_values(args.report_docx)
     if len(locks_exp) != 2 or len(metrics_exp) != 24 or len(deltas_exp) != 36:
         raise ValueError(f"could not read the report tables (locks {len(locks_exp)}/2, metrics "
                          f"{len(metrics_exp)}/24, deltas {len(deltas_exp)}/36)")
     rows = compare(results, lock, locks_exp, metrics_exp, deltas_exp)
     n_match = sum(r["match"] for r in rows)
-    (args.output_dir / "test_metrics.json").write_text(json.dumps({"lock": lock, "results": results}, indent=2) + "\n", encoding="utf-8")
     (args.output_dir / "report_comparison.json").write_text(json.dumps(
-        {"report_docx": str(args.report_docx), "compared": len(rows), "matching_at_5_decimals": n_match, "rows": rows},
+        {"report_docx": args.report_docx.name, "report_docx_sha256": sha256(args.report_docx), "compared": len(rows), "matching_at_5_decimals": n_match, "rows": rows},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print("\nLocked values and model metrics, computed vs report (Sections 5-6):")
