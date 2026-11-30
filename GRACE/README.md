@@ -24,11 +24,9 @@ The shared importer is [import_inference_output.py](shared/kaggle_workflow/impor
 
 Các records dưới `GRACE/history/` được chọn từ những lượt trong [RUNS.md](https://github.com/kazunguyen/GRACE-summary/blob/f7595642c7edcfffc31d637c6f11cfddf22700a8/Runs-management/RUNS.md). Bố cục theo `history/{dataset}/{split}/{arm}/{seed}/records.jsonl`. Validation `records.jsonl` được giữ nguyên; bản test bỏ trường top-level `label`. Bản đầy đủ test labels ở lại trong nguồn local riêng. Không chép manifest, bảng metric, log nhập hay file hỗ trợ đối chiếu.
 
-**Giữ nhãn test riêng tư.** Các file test đã bỏ trường top-level `label` trong history được publish. Bản đầy đủ có nhãn vẫn được giữ trong nguồn local và không được push. Trên GRACE-summary/main, validation ở `runs/final/`; test ở `runs/public_redacted/`.
+Trên GRACE-summary/main, validation ở `runs/final/`; test (đã bỏ nhãn) ở `runs/public_redacted/`.
 
 Chọn nguồn theo sổ RUNS: B1-H2 dùng lượt Kaggle, không dùng Colab exploratory; B1-shuf và B2-rand giữ các seed 42/43/44; B2-rand dùng bộ final đã ghép. Với B3-swap, lấy I-30 hoàn tất thay vì checkpoint I-29; B3-flip lấy I-31. B3-swap/B3-flip không có validation inference riêng nên chỉ có records test, ngưỡng kế thừa từ B3.
-
-Lưu ý: I-27 B3-nodiff test cũ đã tồn tại trên GRACE-summary/main và có trường `label`. Bảng này không liên kết tới bản đó; nó trỏ tới bản test redacted mới. Không thực hiện viết lại lịch sử GitHub.
 
 | File local trong history | Arm | Dataset | Split | Seed | Nguồn trên GitHub |
 |---|---|---|---|---:|---|

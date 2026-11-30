@@ -58,7 +58,7 @@ Nếu `status.json` ghi `timed_out`, lấy ZIP checkpoint từ output. Tạo dat
 
 ## 5. Nhập output vào cây dữ liệu Ext20 trong Graduation-Project
 
-Sau khi tải output Kaggle xong, chạy importer một lần cho từng split. Script tự tìm các nhóm dataset/seed trong thư mục tải về, xác minh manifest, census, ID, model SHA và log-probability, rồi đặt file vào `GRACE/runs/final/{dataset}/{split}/B0/{seed}/`. Đích nằm trong Graduation-Project, không nằm trong GRACE-summary.
+Sau khi tải output Kaggle xong, chạy importer một lần cho từng split. Script tự tìm các nhóm dataset/seed trong thư mục tải về, xác minh manifest, census, ID, model SHA và log-probability, rồi đặt file vào `GRACE/runs/final/{dataset}/{split}/B0/{seed}/`.
 
 ```powershell
 python GRACE/shared/kaggle_workflow/import_inference_output.py `

@@ -1,6 +1,6 @@
 # Import inference output from Kaggle
 
-This importer places downloaded outputs inside this project, in a separate directory for each arm. It does not write to `GRACE-summary` on drive D.
+This importer places downloaded outputs inside this project, in a separate directory for each arm.
 
 ## Run after each Kaggle inference
 
