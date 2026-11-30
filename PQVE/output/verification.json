@@ -1,0 +1,38 @@
+{
+  "schema": "pqve_input_verification_v1",
+  "datasets": {
+    "devign": {
+      "validation": {
+        "rows": 2732,
+        "columns": 34,
+        "matches_sources_exactly": true,
+        "equals_lave_raw47_first_34": true
+      },
+      "test": {
+        "rows": 2732,
+        "columns": 34,
+        "matches_sources_exactly": true,
+        "equals_lave_raw47_first_34": true
+      }
+    },
+    "reveal": {
+      "validation": {
+        "rows": 2273,
+        "columns": 34,
+        "matches_sources_exactly": true,
+        "equals_lave_raw47_first_34": true
+      },
+      "test": {
+        "rows": 2274,
+        "columns": 34,
+        "matches_sources_exactly": true,
+        "equals_lave_raw47_first_34": true
+      }
+    }
+  },
+  "checks": {
+    "all_matrices_have_34_columns": true,
+    "no_llm_columns": true,
+    "lave_cross_check": true
+  }
+}

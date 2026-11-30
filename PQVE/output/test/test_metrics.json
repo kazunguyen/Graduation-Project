@@ -1,0 +1,32 @@
+{
+  "model": "PQVE (P_pre)",
+  "datasets": {
+    "devign": {
+      "n": 2732,
+      "threshold": 0.47000000000000003,
+      "AP": 0.6844815648007204,
+      "AUROC": 0.7154291432779377,
+      "MCC": 0.2868065830857056,
+      "AP_report": 0.68448,
+      "AP_matches_report": true,
+      "AUROC_report": 0.71543,
+      "AUROC_matches_report": true,
+      "MCC_report": 0.28681,
+      "MCC_matches_report": true
+    },
+    "reveal": {
+      "n": 2274,
+      "threshold": 0.12,
+      "AP": 0.3386465482333772,
+      "AUROC": 0.8125159533736066,
+      "MCC": 0.3533978996120614,
+      "AP_report": 0.33865,
+      "AP_matches_report": true,
+      "AUROC_report": 0.81252,
+      "AUROC_matches_report": true,
+      "MCC_report": 0.3534,
+      "MCC_matches_report": true
+    }
+  },
+  "all_match_report": true
+}
