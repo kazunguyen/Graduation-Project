@@ -4,7 +4,7 @@
   "sup_columns": 8,
   "static_columns_emitted": 0,
   "numeric_view_uses_static_metrics_internally": true,
-  "h3b_export_manifest_sha256": "fa845a93ef72498b14b1aba5743a4fccc3882c993f72a3eddab53132d33c04c1",
+  "h3b_export_manifest_sha256": "bb84efac2deafcecbfd0f172584efb91c722ad46514adb2b4c727a52bb7b7594",
   "splits": {
     "validation": {
       "path": "sup_validation.npz",
@@ -21,7 +21,7 @@
       ],
       "sha256": "ba7c4d155d84c7f80d6dfa79376af06e7e0561faf3574a992790f2859727f465",
       "source_xpre_sha256": "36e718cab022c96f4e607f49f1026c01e845edaea22a125202e435c8fd79c404",
-      "source_h3b_run_fingerprint": "109eeb9b05f4d7ec0d8132da93a047a7d5e0dfa899807681f045535eedf1d454"
+      "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
     },
     "test": {
       "path": "sup_test.npz",
@@ -38,7 +38,7 @@
       ],
       "sha256": "d411cc43d5b51a224850d2d00ea820bfcd507f6bcccc08fef051110c137eb651",
       "source_xpre_sha256": "fa3544c138e1e1a2414447aeb1f52d8fc43ad2119b167af4aef8992e824fd712",
-      "source_h3b_run_fingerprint": "109eeb9b05f4d7ec0d8132da93a047a7d5e0dfa899807681f045535eedf1d454"
+      "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
     }
   }
 }

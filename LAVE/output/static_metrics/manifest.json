@@ -1,6 +1,6 @@
 {
   "schema": "lave_static_metrics_v1",
-  "lock_sha256": "64fb2c99d9044548aaa07e949f1cd710580ff1b11571fdb833ddc18a56f80575",
+  "lock_sha256": "9c40598e42a6fba1e233227cf361432440193901a91c3d0875549ef80b92ff9b",
   "implementation": "GRACE-H3-BenchmarkEnsemble/grace_h3v2/features.py:numeric",
   "numeric_names": [
     "log_bytes",
