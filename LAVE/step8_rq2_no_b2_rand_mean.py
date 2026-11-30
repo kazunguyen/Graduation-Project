@@ -6,7 +6,7 @@ predictions (see step8_variant_common.py). Run (WSL, from the repository root):
 
     python LAVE/step8_rq2_no_b2_rand_mean.py \
       --matrix-dir LAVE/output/matrices \
-      --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+      --labels GRACE/output/frozen_inputs/inputs.parquet \
       --step7-dir LAVE/output/test \
       --output-dir LAVE/output/rq23/RQ2_no_B2_rand_mean
 """

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python}"
-LABELS=ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet
+LABELS=GRACE/output/frozen_inputs/inputs.parquet
 
 run_config() {  # tag step7_dir
   local tag="$1" s7="$2" out="LAVE_Ablations/output/$1" res="LAVE_Ablations/results/$1"

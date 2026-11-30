@@ -16,7 +16,7 @@ After the validation threshold is locked and the test inference has been downloa
 
 The fixed project-relative inputs are:
 
-- [Ext20 frozen input metadata](../../../ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet)
+- [Ext20 frozen input metadata](../../../GRACE/output/frozen_inputs/inputs.parquet)
 - [Inference runtime lock](inference_runtime_lock.json)
 
 ## Output location

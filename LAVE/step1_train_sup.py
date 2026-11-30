@@ -35,8 +35,7 @@ DATASETS = ("devign", "reveal")
 SPLITS = ("train", "validation", "test")
 MODEL = "Salesforce/codet5-base@02cd2d31bb7c6d0e4d91156167b2de044989c733"
 POOLING, MAX_LENGTH, DIM = "masked_mean", 512, 768
-LOCKED_XPRE = (REPO / "ext20-reproduction" / "GRACE-summary" / "STEP6_supervised_anchors" / "runs"
-               / "h3b_locked" / "step6_lock_64fb2c99d904")
+LOCKED_XPRE = REPO / "LAVE" / "locked_h3b" / "step6_lock_64fb2c99d904"
 
 
 def file_sha(path: Path) -> str:
@@ -164,7 +163,7 @@ def main() -> None:
                     help="Optional frozen H3-B fit/OOF cache; copied into output-root/cache before export")
     ap.add_argument("--locked-xpre", type=Path, nargs="?", const=LOCKED_XPRE, default=None,
                     help="copy the 8 SUP/gate columns from locked H3-B outputs ({ds}/xpre_{split}.npz) instead "
-                         "of fitting; without a value the copy under ext20-reproduction/ is used")
+                         "of fitting; without a value LAVE/locked_h3b/ is used")
     ap.add_argument("--refit", action="store_true", help=argparse.SUPPRESS)  # default behaviour, kept for old commands
     ap.add_argument("--prepare-only", action="store_true",
                     help="only verify the data and write the prepared inputs; do not train")

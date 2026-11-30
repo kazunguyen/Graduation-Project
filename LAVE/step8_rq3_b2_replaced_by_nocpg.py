@@ -6,7 +6,7 @@ step8_variant_common.py). Run (WSL, from the repository root):
 
     python LAVE/step8_rq3_b2_replaced_by_nocpg.py \
       --matrix-dir LAVE/output/matrices \
-      --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+      --labels GRACE/output/frozen_inputs/inputs.parquet \
       --step7-dir LAVE/output/test \
       --output-dir LAVE/output/rq23/RQ3_B2_replaced_by_B2_nocpg
 """

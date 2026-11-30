@@ -84,7 +84,7 @@ python LAVE/verify_lave_inputs.py \
 ```bash
 python LAVE/step6_train_lave.py \
   --matrix-dir LAVE/output/matrices \
-  --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+  --labels GRACE/output/frozen_inputs/inputs.parquet \
   --output LAVE/output/model/lave_weights.npz
 ```
 
@@ -119,13 +119,13 @@ for v in rq2_no_b2_flip_cue:RQ2_no_B2_flip_cue rq2_no_b2_nolabel_cue:RQ2_no_B2_n
          rq2_no_b2_rand_mean:RQ2_no_B2_rand_mean rq3_b2_replaced_by_nocpg:RQ3_B2_replaced_by_B2_nocpg; do
   python LAVE/step8_${v%%:*}.py \
     --matrix-dir LAVE/output/matrices \
-    --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+    --labels GRACE/output/frozen_inputs/inputs.parquet \
     --step7-dir LAVE/output/test \
     --output-dir LAVE/output/rq23/${v##*:}
 done
 ```
 
-- **Input:** ma trận của Bước 4, `inputs.parquet`, `LAVE/output/test` của Bước 7; riêng `RQ3_B2_replaced_by_B2_nocpg` cần thêm `ext20-reproduction/GRACE-summary/B2_nocpg/`.
+- **Input:** ma trận của Bước 4, `inputs.parquet`, `LAVE/output/test` của Bước 7; riêng `RQ3_B2_replaced_by_B2_nocpg` cần thêm `GRACE/B2s/B2-nocpg/`.
 - **Output:** `LAVE/output/rq23/<biến thể>/frozen_predictions.csv`, `score_lock.json`.
 
 ## Tính chỉ số

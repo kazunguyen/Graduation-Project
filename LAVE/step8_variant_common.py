@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import step6_train_lave as s6  # noqa: E402
 
 SIGNAL_EPS = 1e-6
-NOCPG_DEFAULT = s6.REPO / "ext20-reproduction" / "GRACE-summary" / "B2_nocpg"
+NOCPG_DEFAULT = s6.REPO / "GRACE" / "B2s" / "B2-nocpg"
 
 
 def logit(p):

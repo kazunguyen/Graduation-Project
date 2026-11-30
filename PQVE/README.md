@@ -37,7 +37,7 @@ python PQVE/verify_pqve_inputs.py \
 ```bash
 python PQVE/step6_train_pqve.py \
   --matrix-dir PQVE/output/matrices \
-  --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+  --labels GRACE/output/frozen_inputs/inputs.parquet \
   --output PQVE/output/model/pqve_weights.npz
 ```
 
@@ -50,7 +50,7 @@ python PQVE/step6_train_pqve.py \
 python PQVE/step7_evaluate_test.py \
   --weights PQVE/output/model/pqve_weights.npz \
   --matrix-dir PQVE/output/matrices \
-  --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+  --labels GRACE/output/frozen_inputs/inputs.parquet \
   --output-dir PQVE/output/test
 ```
 

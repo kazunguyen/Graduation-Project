@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[1]
 DATASETS = ("devign", "reveal")
 METRICS = ("AP", "AUROC", "MCC")
 DRAWS, SEED = 5000, 20261117
-LABELS = REPO / "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet"
+LABELS = REPO / "GRACE/output/frozen_inputs/inputs.parquet"
 NUM = re.compile(r"[+\-−≈]?\d+,\d+")
 
 

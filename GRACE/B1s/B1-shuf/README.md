@@ -72,7 +72,7 @@ python GRACE/shared/kaggle_workflow/import_inference_output.py `
   --source "GRACE/output/kaggle/B1-shuf/test"
 ```
 
-Mỗi nhóm output gồm `records.jsonl` đã chuẩn hóa cho Ext20, `source_records.jsonl` nguyên bản tải từ Kaggle, manifest nguồn và manifest nhập. Với validation, importer ghép `label` và `group` từ `ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet` theo ID. Với test, importer chỉ đọc ID và điểm; không đọc nhãn test. Nếu cùng arm/dataset/split/seed đã có output khác, importer dừng thay vì ghi đè; chỉ dùng `--replace` khi muốn lưu bản hiện tại vào `superseded_imports/` trước khi thay. Chi tiết: [tài liệu importer](../../shared/kaggle_workflow/README_import_inference_output.md).
+Mỗi nhóm output gồm `records.jsonl` đã chuẩn hóa cho Ext20, `source_records.jsonl` nguyên bản tải từ Kaggle, manifest nguồn và manifest nhập. Với validation, importer ghép `label` và `group` từ `GRACE/output/frozen_inputs/inputs.parquet` theo ID. Với test, importer chỉ đọc ID và điểm; không đọc nhãn test. Nếu cùng arm/dataset/split/seed đã có output khác, importer dừng thay vì ghi đè; chỉ dùng `--replace` khi muốn lưu bản hiện tại vào `superseded_imports/` trước khi thay. Chi tiết: [tài liệu importer](../../shared/kaggle_workflow/README_import_inference_output.md).
 
 Xem [cách đối chiếu output theo ID với records tham chiếu](../../shared/README.md#chạy).
 

@@ -27,7 +27,7 @@ from sklearn.metrics import average_precision_score, matthews_corrcoef, roc_auc_
 
 REPO = Path(__file__).resolve().parents[2]
 BENCHMARK = REPO / "GRACE/benchmarking/output/benchmark_results.json"
-LABELS = REPO / "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet"
+LABELS = REPO / "GRACE/output/frozen_inputs/inputs.parquet"
 OUTPUT = REPO / "GRACE/benchmarking/output/arm_deltas.json"
 DATASETS = ("devign", "reveal")
 METRICS = ("AP", "AUROC", "MCC")

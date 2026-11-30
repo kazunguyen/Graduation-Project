@@ -19,9 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GRACE_ROOT = PROJECT_ROOT / "GRACE"
 DEFAULT_DESTINATION = GRACE_ROOT / "runs" / "final"
 DEFAULT_RUNTIME_LOCK = GRACE_ROOT / "shared" / "kaggle_workflow" / "inference_runtime_lock.json"
-DEFAULT_METADATA = (PROJECT_ROOT / "ext20-reproduction" / "GRACE-summary" /
-                    "grace-notebook-experiments" / "runs" /
-                    "grace-research-offline-v2" / "inputs.parquet")
+DEFAULT_METADATA = (PROJECT_ROOT / "GRACE" / "output" / "frozen_inputs" / "inputs.parquet")
 COUNTS = {
     ("devign", "validation"): 2732,
     ("devign", "test"): 2732,
@@ -208,7 +206,7 @@ def load_validation_metadata(path: Path, dataset: str) -> dict[str, tuple[int, s
     try:
         import pyarrow.parquet as parquet
     except ImportError as exc:
-        raise RuntimeError("Validation import requires pyarrow; install ext20-reproduction/requirements-lock.txt") from exc
+        raise RuntimeError("Validation import requires pyarrow; install GRACE/benchmarking/requirements-lock.txt") from exc
     table = parquet.read_table(
         path, columns=["split", "dataset", "id", "target_label", "group_id"],
         filters=[("split", "==", "validation"), ("dataset", "==", dataset)],
@@ -234,7 +232,7 @@ def load_split_ids(path: Path, dataset: str, split: str) -> set[str]:
     try:
         import pyarrow.parquet as parquet
     except ImportError as exc:
-        raise RuntimeError("Ext20 import requires pyarrow; install ext20-reproduction/requirements-lock.txt") from exc
+        raise RuntimeError("Ext20 import requires pyarrow; install GRACE/benchmarking/requirements-lock.txt") from exc
     table = parquet.read_table(
         path, columns=["split", "dataset", "id"],
         filters=[("split", "==", split), ("dataset", "==", dataset)],

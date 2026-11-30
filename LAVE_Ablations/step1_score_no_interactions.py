@@ -11,7 +11,7 @@ Run (WSL, from the repository root):
 
     python LAVE_Ablations/step1_score_no_interactions.py \
       --matrix-dir LAVE/output/matrices \
-      --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet \
+      --labels GRACE/output/frozen_inputs/inputs.parquet \
       --step7-dir LAVE/output/test \
       --output-dir LAVE_Ablations/output/pen1/ABL_no_interaction_products
 """

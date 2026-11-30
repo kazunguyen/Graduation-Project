@@ -160,11 +160,11 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 
 #### 5.5 Tính điểm benchmark của các arm đã chạy
 
-- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/).
+- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](GRACE/benchmarking/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](GRACE/output/frozen_inputs/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/).
 - **Cách chạy:** chạy từ thư mục gốc repo. Cài dependencies nếu môi trường chưa có, mở notebook, rồi chọn **Run All** để chạy cell thiết lập, 14 cell arm và cell cuối theo đúng thứ tự:
 
   ```bash
-  python -m pip install -r ext20-reproduction/requirements-lock.txt
+  python -m pip install -r GRACE/benchmarking/requirements-lock.txt
   python -m pip install jupyterlab
   jupyter lab GRACE/benchmarking/benchmark_grace_arms.ipynb
   ```
@@ -302,11 +302,11 @@ Kiểm tra nhanh dữ liệu: `python LAVE/step1_train_sup.py --prepare-only`.
 
 ## 2. Huấn luyện LAVE
 
-- **Input:** `LAVE/output/matrices/*_validation_lave_raw47.npz` và bảng nhãn `inputs.parquet` ([đường dẫn](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet)).
+- **Input:** `LAVE/output/matrices/*_validation_lave_raw47.npz` và bảng nhãn `inputs.parquet` ([đường dẫn](GRACE/output/frozen_inputs/inputs.parquet)).
 - **Câu lệnh:**
 
   ```bash
-  python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output LAVE/output/model/lave_weights.npz
+  python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels GRACE/output/frozen_inputs/inputs.parquet --output LAVE/output/model/lave_weights.npz
   ```
 
 - **Output:** `LAVE/output/model/lave_weights.npz`, `lave_weights.json`.
@@ -325,12 +325,12 @@ Kiểm tra nhanh dữ liệu: `python LAVE/step1_train_sup.py --prepare-only`.
 
 ## 4. Chấm điểm các biến thể RQ2/RQ3
 
-- **Input:** `LAVE/output/matrices`, `inputs.parquet`, `LAVE/output/test` (Mục 3); riêng RQ3 cần thêm `ext20-reproduction/GRACE-summary/B2_nocpg/`.
+- **Input:** `LAVE/output/matrices`, `inputs.parquet`, `LAVE/output/test` (Mục 3); riêng RQ3 cần thêm `GRACE/B2s/B2-nocpg/`.
 - **Câu lệnh:**
 
   ```bash
   for v in rq2_no_b2_flip_cue:RQ2_no_B2_flip_cue rq2_no_b2_nolabel_cue:RQ2_no_B2_nolabel_cue rq2_no_b2_rand_mean:RQ2_no_B2_rand_mean rq3_b2_replaced_by_nocpg:RQ3_B2_replaced_by_B2_nocpg; do
-    python LAVE/step8_${v%%:*}.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --step7-dir LAVE/output/test --output-dir LAVE/output/rq23/${v##*:}
+    python LAVE/step8_${v%%:*}.py --matrix-dir LAVE/output/matrices --labels GRACE/output/frozen_inputs/inputs.parquet --step7-dir LAVE/output/test --output-dir LAVE/output/rq23/${v##*:}
   done
   ```
 
@@ -358,7 +358,7 @@ Hồi quy logistic trên 34 đặc trưng SRC-34, dùng lại đầu ra Bước 
 - **Câu lệnh:**
 
   ```bash
-  python PQVE/step6_train_pqve.py --matrix-dir PQVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output PQVE/output/model/pqve_weights.npz
+  python PQVE/step6_train_pqve.py --matrix-dir PQVE/output/matrices --labels GRACE/output/frozen_inputs/inputs.parquet --output PQVE/output/model/pqve_weights.npz
   ```
 
 - **Output:** `PQVE/output/model/pqve_weights.npz`.
@@ -369,7 +369,7 @@ Hồi quy logistic trên 34 đặc trưng SRC-34, dùng lại đầu ra Bước 
 - **Câu lệnh:**
 
   ```bash
-  python PQVE/step7_evaluate_test.py --weights PQVE/output/model/pqve_weights.npz --matrix-dir PQVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output-dir PQVE/output/test
+  python PQVE/step7_evaluate_test.py --weights PQVE/output/model/pqve_weights.npz --matrix-dir PQVE/output/matrices --labels GRACE/output/frozen_inputs/inputs.parquet --output-dir PQVE/output/test
   ```
 
 - **Output:** `PQVE/output/test/frozen_test_predictions.csv`, `score_lock.json`, `test_metrics.json`.
