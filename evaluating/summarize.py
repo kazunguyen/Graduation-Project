@@ -1,17 +1,19 @@
 """Collect the per-comparison JSON files of one configuration into summary.md (+ summary.json) per report section.
 
     python evaluating/summarize.py --results-dir evaluating/results/pen1
-writes results/pen1/section6/summary.md and results/pen1/section7/summary.md (+ .json).
+writes results/pen1/model_comparison/summary.md and results/pen1/ablation_rq2_rq4/summary.md (+ .json).
 """
 import argparse
 import json
 from pathlib import Path
 
 ORDER = {
-    "section6": ["lave_vs_pqve", "lave_vs_b2", "lave_vs_b0", "pqve_vs_b2", "pqve_vs_b0", "b2_vs_b0"],
-    "section7": ["rq2_lave_vs_no_b2_flip", "rq2_lave_vs_no_b2_nolabel", "rq2_lave_vs_no_b2_rand",
+    "model_comparison": ["lave_vs_pqve", "lave_vs_b2", "lave_vs_b0", "pqve_vs_b2", "pqve_vs_b0", "b2_vs_b0"],
+    "ablation_rq2_rq4": ["rq2_lave_vs_no_b2_flip", "rq2_lave_vs_no_b2_nolabel", "rq2_lave_vs_no_b2_rand",
                  "rq3_lave_vs_b2_nocpg", "rq4_lave_vs_pqve"],
 }
+TITLE = {"model_comparison": "model comparison on the test split",
+         "ablation_rq2_rq4": "RQ2-RQ4 additional analysis (components removed from LAVE)"}
 METRICS = ("AP", "AUROC", "MCC")
 NL = chr(10)
 
@@ -25,7 +27,7 @@ def summarize(d: Path, section: str, config: str):
     data = {n: json.loads((d / f"{n}.json").read_text(encoding="utf-8")) for n in ORDER[section] if (d / f"{n}.json").is_file()}
     if not data:
         return 0
-    lines = [f"# Evaluation summary: report {section.replace('section', 'Section ')} ({config})", "",
+    lines = [f"# Evaluation summary: report {TITLE[section]} ({config})", "",
              "delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 20261117); MCC at the PQVE threshold.", "",
              "## Model metrics on the test split (AP / AUROC / MCC)", "", "| Dataset | Model | AP | AUROC | MCC |", "|---|---|---|---|---|"]
     models = {}

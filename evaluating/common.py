@@ -3,7 +3,7 @@
 Every script here compares two models A and B on the Devign and ReVeal test splits and reports
     delta_M(A, B) = M(A) - M(B)   for M in AP, AUROC, MCC
 with a 95% CI from a paired group bootstrap (5,000 draws, seed 20261117, groups = commit / file),
-exactly as in Sections 6-7 of the Ext20 report. MCC uses the PQVE threshold locked on validation for
+exactly as in the test-split comparison and the RQ2-RQ4 analysis of the Ext20 report. MCC uses the PQVE threshold locked on validation for
 every model.
 
 Inputs are the label-free predictions frozen by LAVE step 7 (P_pre, P_post, B2, B0) and step 8 (the
@@ -40,9 +40,8 @@ class Comparison:
     title: str                # human title
     a: tuple[str, str]        # (source, column) of model A; source: "step7" or "step8"
     b: tuple[str, str]        # (source, column) of model B
-    s6: str | None = None     # row label in the report's Section 6 delta table
-    s7: str | None = None     # row label in the report's Section 7 table (RQ2-RQ4)
-    section: str = ""          # "section6" or "section7": sub-folder of the results
+    section: str = ""          # "model_comparison" or "ablation_rq2_rq4": which report table and which results sub-folder
+    row: str | None = None    # row label of this comparison in that report table
 
 
 def sha256(path: Path) -> str:
@@ -100,8 +99,8 @@ def docx_tables(path: Path):
 
 
 def report_tables(path: Path) -> dict:
-    """metrics[(ds, model)] -> {AP, AUROC, MCC}; s6[(ds, 'A − B')] and s7[(ds, label)] -> {metric: (delta, lo, hi, dec)}."""
-    out = {"metrics": {}, "s6": {}, "s7": {}}
+    """metrics[(ds, model)] -> {AP, AUROC, MCC}; model_comparison[(ds, 'A − B')] and ablation_rq2_rq4[(ds, label)] -> {metric: (delta, lo, hi, dec)}."""
+    out = {"metrics": {}, "model_comparison": {}, "ablation_rq2_rq4": {}}
 
     def triple(cells):
         res = {}
@@ -115,12 +114,12 @@ def report_tables(path: Path) -> dict:
         if head == ["Tập", "Mô hình", "AP", "AUROC", "MCC"] and not out["metrics"]:
             for r in rows[1:]:
                 out["metrics"][(r[0].lower(), r[1])] = {k: (num(c), decimals(c)) for k, c in zip(METRICS, r[2:5])}
-        elif head[:2] == ["Tập", "So sánh"] and not out["s6"]:
+        elif head[:2] == ["Tập", "So sánh"] and not out["model_comparison"]:
             for r in rows[1:]:
-                out["s6"][(r[0].lower(), re.sub(r"\s+", " ", r[1]))] = triple(r[2:5])
-        elif head[:2] == ["RQ / tập", "Mô hình B trong Δ(A,B)"] and not out["s7"]:
+                out["model_comparison"][(r[0].lower(), re.sub(r"\s+", " ", r[1]))] = triple(r[2:5])
+        elif head[:2] == ["RQ / tập", "Mô hình B trong Δ(A,B)"] and not out["ablation_rq2_rq4"]:
             for r in rows[1:]:
-                out["s7"][(r[0].split("·")[1].strip().lower(), r[1])] = triple(r[2:5])
+                out["ablation_rq2_rq4"][(r[0].split("·")[1].strip().lower(), r[1])] = triple(r[2:5])
     return out
 
 
@@ -139,13 +138,12 @@ def compare_with_report(spec: Comparison, results: dict, tables: dict) -> list[d
                 for k in METRICS:
                     exp, dec = tables["metrics"][(ds, model)][k]
                     add(f"{ds} {model} {k}", exp, r[side][k], dec)
-        for section, label in (("s6", spec.s6), ("s7", spec.s7)):
-            if label and (ds, label) in tables[section]:
-                for k in METRICS:
-                    d, lo, hi, dec = tables[section][(ds, label)][k]
-                    add(f"{ds} [{section.upper()}] {k} delta", d, r["delta"][k]["value"], dec)
-                    add(f"{ds} [{section.upper()}] {k} CI low", lo, r["delta"][k]["ci95"][0], dec)
-                    add(f"{ds} [{section.upper()}] {k} CI high", hi, r["delta"][k]["ci95"][1], dec)
+        if spec.row and (ds, spec.row) in tables[spec.section]:
+            for k in METRICS:
+                d, lo, hi, dec = tables[spec.section][(ds, spec.row)][k]
+                add(f"{ds} [{spec.section}] {k} delta", d, r["delta"][k]["value"], dec)
+                add(f"{ds} [{spec.section}] {k} CI low", lo, r["delta"][k]["ci95"][0], dec)
+                add(f"{ds} [{spec.section}] {k} CI high", hi, r["delta"][k]["ci95"][1], dec)
     return rows
 
 
