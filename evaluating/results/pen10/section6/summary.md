@@ -1,4 +1,4 @@
-# Evaluation summary (pen10)
+# Evaluation summary: report Section 6 (pen10)
 
 delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 20261117); MCC at the PQVE threshold.
 
@@ -19,8 +19,8 @@ delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 202
 
 | Comparison (A - B) | Dataset | dAP [95% CI] | dAUROC [95% CI] | dMCC [95% CI] | Report match |
 |---|---|---|---|---|---|
-| LAVE (P_post) - PQVE (P_pre) | devign | +0.0294 [+0.0149; +0.0439] | +0.0292 [+0.0186; +0.0400] | +0.0742 [+0.0452; +0.1031] | 48/48 |
-| LAVE (P_post) - PQVE (P_pre) | reveal | +0.1457 [+0.0976; +0.1949] | +0.0324 [+0.0123; +0.0527] | +0.0631 [+0.0128; +0.1129] | 48/48 |
+| LAVE (P_post) - PQVE (P_pre) | devign | +0.0294 [+0.0149; +0.0439] | +0.0292 [+0.0186; +0.0400] | +0.0742 [+0.0452; +0.1031] | 30/30 |
+| LAVE (P_post) - PQVE (P_pre) | reveal | +0.1457 [+0.0976; +0.1949] | +0.0324 [+0.0123; +0.0527] | +0.0631 [+0.0128; +0.1129] | 30/30 |
 | LAVE (P_post) - B2 | devign | +0.2283 [+0.1898; +0.2652] | +0.2141 [+0.1775; +0.2522] | +0.3186 [+0.2592; +0.3791] | 30/30 |
 | LAVE (P_post) - B2 | reveal | +0.3622 [+0.2967; +0.4332] | +0.2788 [+0.2227; +0.3319] | +0.3520 [+0.2813; +0.4219] | 30/30 |
 | LAVE (P_post) - B0 | devign | +0.1986 [+0.1600; +0.2358] | +0.2041 [+0.1682; +0.2406] | +0.3224 [+0.2584; +0.3825] | 30/30 |
@@ -31,11 +31,3 @@ delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 202
 | PQVE (P_pre) - B0 | reveal | +0.2127 [+0.1551; +0.2733] | +0.2385 [+0.1812; +0.2933] | +0.2742 [+0.2032; +0.3457] | 30/30 |
 | B2 - B0 | devign | -0.0297 [-0.0489; -0.0101] | -0.0100 [-0.0280; +0.0078] | +0.0038 [-0.0329; +0.0402] | 30/30 |
 | B2 - B0 | reveal | -0.0039 [-0.0188; +0.0089] | -0.0079 [-0.0357; +0.0183] | -0.0147 [-0.0530; +0.0233] | 30/30 |
-| LAVE - LAVE without the B2-flip score and the B2 - B2-flip signal | devign | +0.0028 [-0.0041; +0.0096] | +0.0050 [-0.0001; +0.0100] | +0.0120 [-0.0067; +0.0311] | 24/24 |
-| LAVE - LAVE without the B2-flip score and the B2 - B2-flip signal | reveal | +0.0867 [+0.0512; +0.1232] | +0.0209 [+0.0088; +0.0333] | +0.0451 [+0.0031; +0.0873] | 24/24 |
-| LAVE - LAVE without the B2-nolabel score and the B2 - B2-nolabel signal | devign | -0.0002 [-0.0023; +0.0018] | +0.0007 [-0.0008; +0.0022] | -0.0007 [-0.0091; +0.0074] | 24/24 |
-| LAVE - LAVE without the B2-nolabel score and the B2 - B2-nolabel signal | reveal | +0.0079 [-0.0176; +0.0355] | +0.0060 [-0.0034; +0.0176] | +0.0189 [-0.0063; +0.0438] | 24/24 |
-| LAVE - LAVE without the mean B2-rand score | devign | -0.0000 [-0.0004; +0.0004] | +0.0001 [-0.0003; +0.0004] | +0.0053 [+0.0007; +0.0101] | 24/24 |
-| LAVE - LAVE without the mean B2-rand score | reveal | +0.0072 [-0.0074; +0.0232] | -0.0003 [-0.0044; +0.0035] | -0.0058 [-0.0278; +0.0144] | 24/24 |
-| LAVE - LAVE with B2 replaced by B2_nocpg | devign | +0.0096 [+0.0009; +0.0181] | +0.0093 [+0.0031; +0.0156] | +0.0228 [+0.0032; +0.0421] | 24/24 |
-| LAVE - LAVE with B2 replaced by B2_nocpg | reveal | +0.0464 [+0.0143; +0.0807] | +0.0111 [+0.0014; +0.0206] | +0.0305 [+0.0003; +0.0608] | 24/24 |

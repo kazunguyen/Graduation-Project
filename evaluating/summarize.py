@@ -1,13 +1,17 @@
-"""Collect the per-comparison JSON files of one results folder into summary.md (+ summary.json).
+"""Collect the per-comparison JSON files of one configuration into summary.md (+ summary.json) per report section.
 
     python evaluating/summarize.py --results-dir evaluating/results/pen1
+writes results/pen1/section6/summary.md and results/pen1/section7/summary.md (+ .json).
 """
 import argparse
 import json
 from pathlib import Path
 
-ORDER = ["lave_vs_pqve", "lave_vs_b2", "lave_vs_b0", "pqve_vs_b2", "pqve_vs_b0", "b2_vs_b0",
-         "rq2_lave_vs_no_b2_flip", "rq2_lave_vs_no_b2_nolabel", "rq2_lave_vs_no_b2_rand", "rq3_lave_vs_b2_nocpg"]
+ORDER = {
+    "section6": ["lave_vs_pqve", "lave_vs_b2", "lave_vs_b0", "pqve_vs_b2", "pqve_vs_b0", "b2_vs_b0"],
+    "section7": ["rq2_lave_vs_no_b2_flip", "rq2_lave_vs_no_b2_nolabel", "rq2_lave_vs_no_b2_rand",
+                 "rq3_lave_vs_b2_nocpg", "rq4_lave_vs_pqve"],
+}
 METRICS = ("AP", "AUROC", "MCC")
 NL = chr(10)
 
@@ -17,21 +21,18 @@ def fmt(d):
     return f"{d['value']:+.4f} [{lo:+.4f}; {hi:+.4f}]"
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--results-dir", type=Path, required=True)
-    args = ap.parse_args()
-    d = args.results_dir.resolve()
-    data = {n: json.loads((d / f"{n}.json").read_text(encoding="utf-8")) for n in ORDER if (d / f"{n}.json").is_file()}
-    lines = [f"# Evaluation summary ({d.name})", "",
+def summarize(d: Path, section: str, config: str):
+    data = {n: json.loads((d / f"{n}.json").read_text(encoding="utf-8")) for n in ORDER[section] if (d / f"{n}.json").is_file()}
+    if not data:
+        return 0
+    lines = [f"# Evaluation summary: report {section.replace('section', 'Section ')} ({config})", "",
              "delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 20261117); MCC at the PQVE threshold.", "",
              "## Model metrics on the test split (AP / AUROC / MCC)", "", "| Dataset | Model | AP | AUROC | MCC |", "|---|---|---|---|---|"]
     models = {}
-    for n in ("lave_vs_pqve", "lave_vs_b2", "pqve_vs_b0"):
-        if n in data:
-            for ds, r in data[n]["datasets"].items():
-                models.setdefault((ds, data[n]["A"]), r["A"])
-                models.setdefault((ds, data[n]["B"]), r["B"])
+    for o in data.values():
+        for ds, r in o["datasets"].items():
+            models.setdefault((ds, o["A"]), r["A"])
+            models.setdefault((ds, o["B"]), r["B"])
     for (ds, m), v in sorted(models.items()):
         lines.append(f"| {ds} | {m} | {v['AP']:.5f} | {v['AUROC']:.5f} | {v['MCC']:.5f} |")
     lines += ["", "## Comparisons", "", "| Comparison (A - B) | Dataset | dAP [95% CI] | dAUROC [95% CI] | dMCC [95% CI] | Report match |", "|---|---|---|---|---|---|"]
@@ -44,6 +45,17 @@ def main():
     (d / "summary.json").write_text(json.dumps({n: {ds: r["delta"] for ds, r in o["datasets"].items()}
                                                 for n, o in data.items()}, indent=2) + NL, encoding="utf-8")
     print(f"wrote {d / 'summary.md'} ({len(data)} comparisons)")
+    return len(data)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--results-dir", type=Path, required=True, help="configuration folder, e.g. evaluating/results/pen1")
+    args = ap.parse_args()
+    root = args.results_dir.resolve()
+    for section in ORDER:
+        if (root / section).is_dir():
+            summarize(root / section, section, root.name)
 
 
 if __name__ == "__main__":

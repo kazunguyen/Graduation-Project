@@ -42,6 +42,7 @@ class Comparison:
     b: tuple[str, str]        # (source, column) of model B
     s6: str | None = None     # row label in the report's Section 6 delta table
     s7: str | None = None     # row label in the report's Section 7 table (RQ2-RQ4)
+    section: str = ""          # "section6" or "section7": sub-folder of the results
 
 
 def sha256(path: Path) -> str:
@@ -174,7 +175,7 @@ def run(spec: Comparison) -> int:
     ap.add_argument("--step8-dir", type=Path, default=REPO / "LAVE/output/rq23", help="LAVE step 8 output (RQ2/RQ3 only)")
     ap.add_argument("--labels", type=Path, default=LABELS, help="frozen inputs.parquet (test labels and groups)")
     ap.add_argument("--report-docx", type=Path, help="optional report .docx whose tables are compared")
-    ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results" / "pen1")
+    ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results" / "pen1" / spec.section)
     args = ap.parse_args()
 
     frames, taus, lock7 = load_scores(spec, args.step7_dir.resolve(), args.step8_dir.resolve())

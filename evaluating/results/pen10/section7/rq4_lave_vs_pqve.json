@@ -1,5 +1,5 @@
 {
-  "comparison": "lave_vs_pqve",
+  "comparison": "rq4_lave_vs_pqve",
   "title": "LAVE (P_post) - PQVE (P_pre)",
   "A": "P_post",
   "B": "P_pre",
@@ -93,8 +93,8 @@
   },
   "report_comparison": {
     "docx": "/mnt/c/MY-FILES/LAB-THAY-THO/Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
-    "compared": 48,
-    "matching": 48,
+    "compared": 30,
+    "matching": 30,
     "rows": [
       {
         "item": "devign P_post AP",
@@ -135,69 +135,6 @@
         "item": "devign P_pre MCC",
         "report": 0.28681,
         "computed": 0.28681,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AP delta",
-        "report": 0.02942,
-        "computed": 0.02942,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AP CI low",
-        "report": 0.01488,
-        "computed": 0.01488,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AP CI high",
-        "report": 0.04386,
-        "computed": 0.04386,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AUROC delta",
-        "report": 0.02918,
-        "computed": 0.02918,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AUROC CI low",
-        "report": 0.01859,
-        "computed": 0.01859,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] AUROC CI high",
-        "report": 0.04003,
-        "computed": 0.04003,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] MCC delta",
-        "report": 0.07419,
-        "computed": 0.07419,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] MCC CI low",
-        "report": 0.04522,
-        "computed": 0.04522,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "devign [S6] MCC CI high",
-        "report": 0.10305,
-        "computed": 0.10305,
         "decimals": 5,
         "match": true
       },
@@ -303,69 +240,6 @@
         "item": "reveal P_pre MCC",
         "report": 0.3534,
         "computed": 0.3534,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AP delta",
-        "report": 0.14568,
-        "computed": 0.14568,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AP CI low",
-        "report": 0.09758,
-        "computed": 0.09758,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AP CI high",
-        "report": 0.19493,
-        "computed": 0.19493,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AUROC delta",
-        "report": 0.0324,
-        "computed": 0.0324,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AUROC CI low",
-        "report": 0.01229,
-        "computed": 0.01229,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] AUROC CI high",
-        "report": 0.05274,
-        "computed": 0.05274,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] MCC delta",
-        "report": 0.06311,
-        "computed": 0.06311,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] MCC CI low",
-        "report": 0.01275,
-        "computed": 0.01275,
-        "decimals": 5,
-        "match": true
-      },
-      {
-        "item": "reveal [S6] MCC CI high",
-        "report": 0.11288,
-        "computed": 0.11288,
         "decimals": 5,
         "match": true
       },
