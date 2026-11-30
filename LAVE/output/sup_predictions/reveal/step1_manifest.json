@@ -1,0 +1,44 @@
+{
+  "schema": "lave_sup_outputs_v1",
+  "dataset": "reveal",
+  "sup_columns": 8,
+  "static_columns_emitted": 0,
+  "numeric_view_uses_static_metrics_internally": true,
+  "h3b_export_manifest_sha256": "2a446af5df23b4202d4510c776b6f364bd079859b9c82cbd11caf19ef9f6c77f",
+  "splits": {
+    "validation": {
+      "path": "sup_validation.npz",
+      "rows": 2273,
+      "columns": [
+        "logit_semantic_lr",
+        "logit_semantic_lr_balanced",
+        "logit_semantic_mlp",
+        "logit_lexical",
+        "logit_numeric",
+        "p_gate",
+        "abs_p_gate_minus_half",
+        "abs_semantic_mlp_minus_lexical"
+      ],
+      "sha256": "2276b5ab5f63c40f6779f39ea2a491eeee528a4af269d26c637f1745b9a0fd34",
+      "source_xpre_sha256": "4c1104c17678d09a2594e5b3b96b8476fbb4428910e254c6bdb0fb66a59e797e",
+      "source_h3b_run_fingerprint": "fa0e17211b76015264798ad03baf06ca195bfd5624c6d7c0a6ba4af417405d44"
+    },
+    "test": {
+      "path": "sup_test.npz",
+      "rows": 2274,
+      "columns": [
+        "logit_semantic_lr",
+        "logit_semantic_lr_balanced",
+        "logit_semantic_mlp",
+        "logit_lexical",
+        "logit_numeric",
+        "p_gate",
+        "abs_p_gate_minus_half",
+        "abs_semantic_mlp_minus_lexical"
+      ],
+      "sha256": "afc6239cc8c32e7ffe2ceb74578e7e3944e5a9c377069f6cf5063663b54bee08",
+      "source_xpre_sha256": "880fc9e095f3c7598b5e550bc562eebc8123c390c1193734db2c2003dd7d1b72",
+      "source_h3b_run_fingerprint": "fa0e17211b76015264798ad03baf06ca195bfd5624c6d7c0a6ba4af417405d44"
+    }
+  }
+}

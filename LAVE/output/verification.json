@@ -1,0 +1,71 @@
+{
+  "schema": "lave_source_verification_v2",
+  "benchmark_output": "C:/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE/benchmarking/output/benchmark_results.json",
+  "benchmark_sha256": "7054ceb5d16c26f04386ec459263f4dfbc1d2fe9dfacc8ddf635cb49f87ebfc6",
+  "benchmark_schema": "grace-arm-benchmark-v3",
+  "threshold_registry": {
+    "path": "GRACE/benchmarking/thresholds.json",
+    "sha256": "033d84341daddf245c6cbbdc215d85a9f9c7f9173c8cdf806a116cd93de1912e"
+  },
+  "checks": {
+    "llm_features_read_from_grace_benchmark_output": true,
+    "benchmark_test_labels_redacted": true,
+    "benchmark_scores_match_llm_files": true,
+    "raw47_matches_separate_source_files": true,
+    "all_design_matrices_have_149_columns": true
+  },
+  "datasets": {
+    "devign": {
+      "validation": {
+        "rows": 2732,
+        "sup_columns": 8,
+        "static_columns": 26,
+        "llm_columns": 10,
+        "prompt_signal_columns": 3,
+        "interaction_columns": 102,
+        "raw47_matches_sources_exactly": true,
+        "design_columns": 149,
+        "design_max_abs_error_vs_saved_scalers": 0.0,
+        "benchmark_scores_match_exactly": true
+      },
+      "test": {
+        "rows": 2732,
+        "sup_columns": 8,
+        "static_columns": 26,
+        "llm_columns": 10,
+        "prompt_signal_columns": 3,
+        "interaction_columns": 102,
+        "raw47_matches_sources_exactly": true,
+        "design_columns": 149,
+        "design_max_abs_error_vs_saved_scalers": 0.0,
+        "benchmark_scores_match_exactly": true
+      }
+    },
+    "reveal": {
+      "validation": {
+        "rows": 2273,
+        "sup_columns": 8,
+        "static_columns": 26,
+        "llm_columns": 10,
+        "prompt_signal_columns": 3,
+        "interaction_columns": 102,
+        "raw47_matches_sources_exactly": true,
+        "design_columns": 149,
+        "design_max_abs_error_vs_saved_scalers": 0.0,
+        "benchmark_scores_match_exactly": true
+      },
+      "test": {
+        "rows": 2274,
+        "sup_columns": 8,
+        "static_columns": 26,
+        "llm_columns": 10,
+        "prompt_signal_columns": 3,
+        "interaction_columns": 102,
+        "raw47_matches_sources_exactly": true,
+        "design_columns": 149,
+        "design_max_abs_error_vs_saved_scalers": 0.0,
+        "benchmark_scores_match_exactly": true
+      }
+    }
+  }
+}

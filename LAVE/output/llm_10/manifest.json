@@ -1,0 +1,349 @@
+{
+  "schema": "lave_llm_features_v3",
+  "source": "GRACE/benchmarking/output/benchmark_results.json predictions[].score",
+  "benchmark_schema": "grace-arm-benchmark-v3",
+  "benchmark_sha256": "7054ceb5d16c26f04386ec459263f4dfbc1d2fe9dfacc8ddf635cb49f87ebfc6",
+  "threshold_registry": {
+    "path": "GRACE/benchmarking/thresholds.json",
+    "sha256": "033d84341daddf245c6cbbdc215d85a9f9c7f9173c8cdf806a116cd93de1912e"
+  },
+  "raw_arm_roster": [
+    "B0",
+    "B1",
+    "B1-full",
+    "B2",
+    "B2-flip",
+    "B2-labelonly",
+    "B2-nolabel",
+    "B3",
+    "B1-shuf-42",
+    "B1-shuf-43",
+    "B1-shuf-44",
+    "B2-rand-42",
+    "B2-rand-43",
+    "B2-rand-44"
+  ],
+  "family_order": [
+    "B0",
+    "B1",
+    "B1-full",
+    "B2",
+    "B2-flip",
+    "B2-labelonly",
+    "B2-nolabel",
+    "B3",
+    "mean_B1-shuf_42_43_44",
+    "mean_B2-rand_42_43_44"
+  ],
+  "split_policy": "use continuous benchmark scores; do not use benchmark labels or thresholded predictions",
+  "files": {
+    "devign/validation": {
+      "path": "devign_validation_llm_10.csv",
+      "rows": 2732,
+      "feature_count": 10,
+      "columns": [
+        "id",
+        "B0",
+        "B1",
+        "B1-full",
+        "B2",
+        "B2-flip",
+        "B2-labelonly",
+        "B2-nolabel",
+        "B3",
+        "mean_B1-shuf_42_43_44",
+        "mean_B2-rand_42_43_44"
+      ],
+      "output_sha256": "0cb0fb9c113b551ba6308f9f2997fa29214ad38d60f3a545fea6b438fb147baa",
+      "benchmark_inputs": {
+        "B0/42": {
+          "path": "GRACE/history/devign/validation/B0/42/records.jsonl",
+          "sha256": "8e8c1bd00bfce9ef6a844d82d43cf8d272c1f80ad3e1221f0a3b32c3f2c112d0"
+        },
+        "B1/42": {
+          "path": "GRACE/history/devign/validation/B1/42/records.jsonl",
+          "sha256": "9542e55ea6145e12e4f8f61322e10d49f0f922221b15f79e7bf082f7912319e3"
+        },
+        "B1-full/42": {
+          "path": "GRACE/history/devign/validation/B1-full/42/records.jsonl",
+          "sha256": "762807dd8190a91eb9f1cb89ccb6e01366dbb948cf34055e9412528c8a120f5a"
+        },
+        "B2/42": {
+          "path": "GRACE/history/devign/validation/B2/42/records.jsonl",
+          "sha256": "65694b955570ccb63405948a8ce0406612022b62e5fb1011a6ab69cdbf20b4a2"
+        },
+        "B2-flip/42": {
+          "path": "GRACE/history/devign/validation/B2-flip/42/records.jsonl",
+          "sha256": "3fbe10dfdacf60427f6165a8d9ad44da315c6bec4bab4c4b844570271d724904"
+        },
+        "B2-labelonly/42": {
+          "path": "GRACE/history/devign/validation/B2-labelonly/42/records.jsonl",
+          "sha256": "e727b2e226e5a18cd3d4e7ed9090cc06907f13d8cffd1e597c58509129ee5db3"
+        },
+        "B2-nolabel/42": {
+          "path": "GRACE/history/devign/validation/B2-nolabel/42/records.jsonl",
+          "sha256": "42eabf29f44022b26254b9eb78ce868c834fae2ba82f2058ff7f7f568a429d76"
+        },
+        "B3/42": {
+          "path": "GRACE/history/devign/validation/B3/42/records.jsonl",
+          "sha256": "d9560027be1aae1db562f9842830dfea7ff5452fa0e550417a9699740bbeb282"
+        },
+        "B1-shuf/42": {
+          "path": "GRACE/history/devign/validation/B1-shuf/42/records.jsonl",
+          "sha256": "5297314dd884ecb8034c1771b1e0ec89d95fa4dd2afe3caa01bae799ace2ae47"
+        },
+        "B1-shuf/43": {
+          "path": "GRACE/history/devign/validation/B1-shuf/43/records.jsonl",
+          "sha256": "422813c701f0038d8e9b8df0abbbceee2229f5eebce73edb4417c56b51d7a6f6"
+        },
+        "B1-shuf/44": {
+          "path": "GRACE/history/devign/validation/B1-shuf/44/records.jsonl",
+          "sha256": "9021c4c3b56db551b4d8c266bb01071225e851d09d9d682ae18e08407a5c58a7"
+        },
+        "B2-rand/42": {
+          "path": "GRACE/history/devign/validation/B2-rand/42/records.jsonl",
+          "sha256": "b4734e208796f673491571ce46a1f0c26f61bc84331a1f3c9653576c4b9dca94"
+        },
+        "B2-rand/43": {
+          "path": "GRACE/history/devign/validation/B2-rand/43/records.jsonl",
+          "sha256": "da6ef749a9d4799118b2bd9d440d07dd53778220f603ad8b01e678f83cc1a886"
+        },
+        "B2-rand/44": {
+          "path": "GRACE/history/devign/validation/B2-rand/44/records.jsonl",
+          "sha256": "dfb0f597d10aeb6b9cc97c57c674f310d823076203e5298381615271e2688c30"
+        }
+      }
+    },
+    "devign/test": {
+      "path": "devign_test_llm_10.csv",
+      "rows": 2732,
+      "feature_count": 10,
+      "columns": [
+        "id",
+        "B0",
+        "B1",
+        "B1-full",
+        "B2",
+        "B2-flip",
+        "B2-labelonly",
+        "B2-nolabel",
+        "B3",
+        "mean_B1-shuf_42_43_44",
+        "mean_B2-rand_42_43_44"
+      ],
+      "output_sha256": "6ab6e8ff3c0e55870263ff27a94f54b3a69a47735438cd987cf2d94c3dfacb28",
+      "benchmark_inputs": {
+        "B0/42": {
+          "path": "GRACE/history/devign/test/B0/42/records.jsonl",
+          "sha256": "cf2d934f7adc42be703b863ef4f34e9a39600c8d605563973fcc7b6e234c8bfe"
+        },
+        "B1/42": {
+          "path": "GRACE/history/devign/test/B1/42/records.jsonl",
+          "sha256": "ce3a97abe74fa0c09a172ea8dcced091f954af75c1d0015e7bd56f0faa5dd8e3"
+        },
+        "B1-full/42": {
+          "path": "GRACE/history/devign/test/B1-full/42/records.jsonl",
+          "sha256": "44c1168da99c12a885bc3816502f3eb4f2225fadf32662c8fedaa15b6e72aba1"
+        },
+        "B2/42": {
+          "path": "GRACE/history/devign/test/B2/42/records.jsonl",
+          "sha256": "f2b6a632d8d51fff0a3efc4acc2603fee21fd4296ec7d9467f94d73c8f0fc93b"
+        },
+        "B2-flip/42": {
+          "path": "GRACE/history/devign/test/B2-flip/42/records.jsonl",
+          "sha256": "a744af9e751f8ed19ebf89067436295611fbcd1f578e0956a62c88ffd4a67f2d"
+        },
+        "B2-labelonly/42": {
+          "path": "GRACE/history/devign/test/B2-labelonly/42/records.jsonl",
+          "sha256": "b10351f2be4081234b0e5902e055051f47182f0e1b7fae97c8b331caf4763500"
+        },
+        "B2-nolabel/42": {
+          "path": "GRACE/history/devign/test/B2-nolabel/42/records.jsonl",
+          "sha256": "3d3a9627c49fedac1ea2a4212442f444cc1c2cbb55dc23eec69f1868797a3e35"
+        },
+        "B3/42": {
+          "path": "GRACE/history/devign/test/B3/42/records.jsonl",
+          "sha256": "b41d7fb0234b067f4a1308dcc352690d549c5e57626ffc38ca300dc9141c1a68"
+        },
+        "B1-shuf/42": {
+          "path": "GRACE/history/devign/test/B1-shuf/42/records.jsonl",
+          "sha256": "eb2f82b0c50a11da5be179210b9ca51c44ae7148679944889a3fc873dd5fc93f"
+        },
+        "B1-shuf/43": {
+          "path": "GRACE/history/devign/test/B1-shuf/43/records.jsonl",
+          "sha256": "f8eb934c861380ae4ce0bf6b0ef3886b4ac02d0bcf5222658e3f748157d81d1e"
+        },
+        "B1-shuf/44": {
+          "path": "GRACE/history/devign/test/B1-shuf/44/records.jsonl",
+          "sha256": "1b623e8a38d775d3fe6505f0589d3901479dad02904432c65b2ee24e63c63ecf"
+        },
+        "B2-rand/42": {
+          "path": "GRACE/history/devign/test/B2-rand/42/records.jsonl",
+          "sha256": "2a1973a66e1140219368fcd4d798b91bea350324a3d9a13481b07b2477ff0de3"
+        },
+        "B2-rand/43": {
+          "path": "GRACE/history/devign/test/B2-rand/43/records.jsonl",
+          "sha256": "47c3fbfc7559862d9a96b0a4e99c1b0116b9551256cfeb1bfa5b9dfdaf323e22"
+        },
+        "B2-rand/44": {
+          "path": "GRACE/history/devign/test/B2-rand/44/records.jsonl",
+          "sha256": "3ea41f09cb5d82f285a906d8b170330881fa5865c79dbac9c332cdeeed4d6f29"
+        }
+      }
+    },
+    "reveal/validation": {
+      "path": "reveal_validation_llm_10.csv",
+      "rows": 2273,
+      "feature_count": 10,
+      "columns": [
+        "id",
+        "B0",
+        "B1",
+        "B1-full",
+        "B2",
+        "B2-flip",
+        "B2-labelonly",
+        "B2-nolabel",
+        "B3",
+        "mean_B1-shuf_42_43_44",
+        "mean_B2-rand_42_43_44"
+      ],
+      "output_sha256": "ba9f7e905e40a17ed39cce7e6d356c01731c1e6e077e75f1d0e9a3b74ca283d5",
+      "benchmark_inputs": {
+        "B0/42": {
+          "path": "GRACE/history/reveal/validation/B0/42/records.jsonl",
+          "sha256": "f5f2118e75d20669655eda511c23c28ec76e2bcc956d9fa83375b93bf3fde0af"
+        },
+        "B1/42": {
+          "path": "GRACE/history/reveal/validation/B1/42/records.jsonl",
+          "sha256": "1e9e0e4c3c7b3551558e5a5befc4598c1a14d810c3ec263c1a2453ab9e56a1c3"
+        },
+        "B1-full/42": {
+          "path": "GRACE/history/reveal/validation/B1-full/42/records.jsonl",
+          "sha256": "3bbae6c1e336c9042e4b9205d70d88ba9043c0f605aacd64492113fcc1be1499"
+        },
+        "B2/42": {
+          "path": "GRACE/history/reveal/validation/B2/42/records.jsonl",
+          "sha256": "9b72b42337cb5797f531f419f8d54ca07ca47e025b0db46e46d334267c8f56fe"
+        },
+        "B2-flip/42": {
+          "path": "GRACE/history/reveal/validation/B2-flip/42/records.jsonl",
+          "sha256": "1b02fffd0d6977d93d7a8babf46a8886b1d59266e1281f52f925880b20d30584"
+        },
+        "B2-labelonly/42": {
+          "path": "GRACE/history/reveal/validation/B2-labelonly/42/records.jsonl",
+          "sha256": "5441623540ffe13bf76fd23f43275f02cd484aa17e6c9257e52f9f2223cea8b7"
+        },
+        "B2-nolabel/42": {
+          "path": "GRACE/history/reveal/validation/B2-nolabel/42/records.jsonl",
+          "sha256": "ac5074750a930f9760c0459f5e60a876112e0d6771a1b0a0cd60f5b57cb547a0"
+        },
+        "B3/42": {
+          "path": "GRACE/history/reveal/validation/B3/42/records.jsonl",
+          "sha256": "a058ed91d3050023b522fc31504d8daf63041e64d8c834956733327f04d55944"
+        },
+        "B1-shuf/42": {
+          "path": "GRACE/history/reveal/validation/B1-shuf/42/records.jsonl",
+          "sha256": "7453742a4bd44cde634aa10e837d78f2cdafcf3268e6dcf036c992e1382d0a97"
+        },
+        "B1-shuf/43": {
+          "path": "GRACE/history/reveal/validation/B1-shuf/43/records.jsonl",
+          "sha256": "0a57d4b5a0aa7148816982d700340599273ad7340e110c77c1c5096fa384967a"
+        },
+        "B1-shuf/44": {
+          "path": "GRACE/history/reveal/validation/B1-shuf/44/records.jsonl",
+          "sha256": "b471b1f023f0f857637d17105779852a8f0634e416b9061d91be0173793a9ea6"
+        },
+        "B2-rand/42": {
+          "path": "GRACE/history/reveal/validation/B2-rand/42/records.jsonl",
+          "sha256": "0d5e7b69735efcc631fead48656d0f8c23224da80df21c69b858e5d60d127254"
+        },
+        "B2-rand/43": {
+          "path": "GRACE/history/reveal/validation/B2-rand/43/records.jsonl",
+          "sha256": "5ba8a45d5c3d29cefc9a046f62dfa15cfea4f1d1b4af5564f28ae00fd479e7fb"
+        },
+        "B2-rand/44": {
+          "path": "GRACE/history/reveal/validation/B2-rand/44/records.jsonl",
+          "sha256": "e0b0f8695278d1e62f71376a30f9fb325968ac4a686fb60483b44f80f6d10883"
+        }
+      }
+    },
+    "reveal/test": {
+      "path": "reveal_test_llm_10.csv",
+      "rows": 2274,
+      "feature_count": 10,
+      "columns": [
+        "id",
+        "B0",
+        "B1",
+        "B1-full",
+        "B2",
+        "B2-flip",
+        "B2-labelonly",
+        "B2-nolabel",
+        "B3",
+        "mean_B1-shuf_42_43_44",
+        "mean_B2-rand_42_43_44"
+      ],
+      "output_sha256": "d27d4c50d46332a95360e9f5c2e4cf9e13082d72ddef33a725d17a200087fa80",
+      "benchmark_inputs": {
+        "B0/42": {
+          "path": "GRACE/history/reveal/test/B0/42/records.jsonl",
+          "sha256": "e91b948b75d8c5503ab189756f18e907f8095d4d2a9b5621d773879d0ba4fb3f"
+        },
+        "B1/42": {
+          "path": "GRACE/history/reveal/test/B1/42/records.jsonl",
+          "sha256": "9592c817f72a5f9cd2613e310d32077607bb831f82a793af9d79bf8b32ebddb7"
+        },
+        "B1-full/42": {
+          "path": "GRACE/history/reveal/test/B1-full/42/records.jsonl",
+          "sha256": "3b4c36dc3b8b6b4931b3b73fde6a56a3ccc7dbdd022fca0364bdf6dd3d4ad6e4"
+        },
+        "B2/42": {
+          "path": "GRACE/history/reveal/test/B2/42/records.jsonl",
+          "sha256": "f20b8340d943668e09352f31511d3ea37f3cf5e5968d55920fe79d40a8200b3a"
+        },
+        "B2-flip/42": {
+          "path": "GRACE/history/reveal/test/B2-flip/42/records.jsonl",
+          "sha256": "cdf628ff9d98d50555b570b2c9e77795ee9a4eae901989077b7f76ac37640f44"
+        },
+        "B2-labelonly/42": {
+          "path": "GRACE/history/reveal/test/B2-labelonly/42/records.jsonl",
+          "sha256": "344f7dd9800a6268a57aee1a70ca4a47db93ed992d5ab54c8a5d8fd62b668303"
+        },
+        "B2-nolabel/42": {
+          "path": "GRACE/history/reveal/test/B2-nolabel/42/records.jsonl",
+          "sha256": "6220a326d4845519b6cc2572ed5be2d303750c9cfa1ae65ef46bd3ff8926e4bc"
+        },
+        "B3/42": {
+          "path": "GRACE/history/reveal/test/B3/42/records.jsonl",
+          "sha256": "49dfccf444a8dfb3b2947be2bc82dba2e57f9f09469d194c0dc002e1785b0821"
+        },
+        "B1-shuf/42": {
+          "path": "GRACE/history/reveal/test/B1-shuf/42/records.jsonl",
+          "sha256": "8c576b245afdc70c90a59f12606af4751700ae16a747809f7ce76b5a476e3d9e"
+        },
+        "B1-shuf/43": {
+          "path": "GRACE/history/reveal/test/B1-shuf/43/records.jsonl",
+          "sha256": "89d2acbe6c88e84a5b64df58b660ae51a23f0bd8307220431e81a9a6ec737997"
+        },
+        "B1-shuf/44": {
+          "path": "GRACE/history/reveal/test/B1-shuf/44/records.jsonl",
+          "sha256": "ff33e8c33f85e77d67bae52316ac00c91daa5588b5fc1dd9728b864f2207bfd2"
+        },
+        "B2-rand/42": {
+          "path": "GRACE/history/reveal/test/B2-rand/42/records.jsonl",
+          "sha256": "010f1aae9325fb7ac55b9ba90f9b8ef80c18a82f2f250a2a510eace9c31c04a9"
+        },
+        "B2-rand/43": {
+          "path": "GRACE/history/reveal/test/B2-rand/43/records.jsonl",
+          "sha256": "8dfb92e9902b031df26553259b87dfcb0450efa5e63fbef29ce720bdd3015747"
+        },
+        "B2-rand/44": {
+          "path": "GRACE/history/reveal/test/B2-rand/44/records.jsonl",
+          "sha256": "57f6a2f28384f9438446abfd3839d2dd90bb6c02841ca314411f130da085c6a6"
+        }
+      }
+    }
+  }
+}

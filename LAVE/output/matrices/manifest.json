@@ -1,0 +1,44 @@
+{
+  "schema": "lave_design_v2",
+  "base_width": 34,
+  "llm_family_width": 10,
+  "prompt_signal_width": 3,
+  "raw_width": 47,
+  "interaction_width": 102,
+  "design_width": 149,
+  "scale_fit_split": "validation only",
+  "files": {
+    "devign/validation": {
+      "design": "devign_validation_lave_149.npz",
+      "design_sha256": "d51ae8d7ebaaf31f578983233c5f41eb50212ed0328bd381c40c2e30444b1e32",
+      "rows": 2732,
+      "raw47": "devign_validation_lave_raw47.npz",
+      "raw47_sha256": "02f964b1b07d9f713c0ee7f05e1cda0b07421b2d7215957d827baaed600f10c6",
+      "ids_sha256": "6ef33cb79c0bd1771e8c92efd9a3955faaa5daea4e52b56e15001ace01275dd1"
+    },
+    "devign/test": {
+      "design": "devign_test_lave_149.npz",
+      "design_sha256": "b25b290f93fe6cc5e52d96d8988029626234a0febc28bcbfd38eb13f2a34113f",
+      "rows": 2732,
+      "raw47": "devign_test_lave_raw47.npz",
+      "raw47_sha256": "bd90eadce02c4f89f51d838adf907e2acbbc607b13e95c4c71be34b5ef518101",
+      "ids_sha256": "af905f19da5272dcbc43f744f9656abdbc9f90abf297b38b3ac87b550fa968e7"
+    },
+    "reveal/validation": {
+      "design": "reveal_validation_lave_149.npz",
+      "design_sha256": "ca627059edd1ee74d995790aea61655a881fa963e34d5db4f220d4e3f0d1c959",
+      "rows": 2273,
+      "raw47": "reveal_validation_lave_raw47.npz",
+      "raw47_sha256": "7a70c2e29b8894d3c3ea28f5fffce1cb1a862f8434d705649614295ae2add5bd",
+      "ids_sha256": "544b83cae049f06e9c768cf1648619699f47498dca1d25368bd9c05fd7f68ad4"
+    },
+    "reveal/test": {
+      "design": "reveal_test_lave_149.npz",
+      "design_sha256": "db081cfad14ab29c8ba90bda9baa169078d1b5062e0c9089a39fff5a6c3252f2",
+      "rows": 2274,
+      "raw47": "reveal_test_lave_raw47.npz",
+      "raw47_sha256": "482f6b751237cff40e80290f661ea4a1959bad48875a57422eb2595a974985fe",
+      "ids_sha256": "4eedbce4147e107371a3d7b186e50aa028677830ee0570f48f9def08be776f05"
+    }
+  }
+}
