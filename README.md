@@ -80,27 +80,27 @@ README này ghi từng bước để tái tạo các đầu vào GRACE B2 từ d
 ## Bước 5: Chạy các arm chẩn đoán GRACE
 ### 5.0 Chuẩn bị và kiểm tra đầu vào dùng chung
 
-Chạy bước này một lần trước khi dựng bundle cho bất kỳ arm nào. Các dữ liệu lớn nằm ngoài Git; chỉ tải chúng vào các thư mục `GRACE/output/` và `GRACE/data/` đã bị loại khỏi commit. Không đưa nhãn validation/test vào Kaggle bundle.
+Chạy một lần trước khi dựng bundle cho bất kỳ arm nào. Dữ liệu nằm ngoài Git, đặt trong `GRACE/output/` và `GRACE/data/`. Không đưa nhãn validation/test vào Kaggle bundle.
 
 #### A. Khôi phục đầu ra đã đóng gói trên Google Drive (nếu không chạy lại bước 1–4)
 
-- **Dataset, donor bank đã chốt và cache CodeT5:** tải đủ ba part và manifest SHA-256 trong mục Bước 1/2/4 ở trên vào cùng một thư mục local. Đọc trường `archive_name` trong file `*.parts.json`, rồi ghép và kiểm tra từng part cùng SHA-256 archive bằng script trong repo:
+- **Dataset, donor bank đã chốt và cache CodeT5:** tải ba part và manifest SHA-256 (link ở Bước 1/2/4) vào `GRACE/output/downloads/vector_embedding`, rồi ghép và kiểm tra:
 
   ```bash
   python3 GRACE/shared/bundle_tools/join_bundle_parts.py --parts-dir GRACE/output/downloads/vector_embedding
   ```
 
-- **CPG sáu split:** làm tương tự trong `GRACE/output/downloads/cpg`, tải đủ sáu part và file `*.parts.json` từ các link ở Bước 3, rồi chạy:
+- **CPG sáu split:** tải sáu part và file `*.parts.json` (link ở Bước 3) vào `GRACE/output/downloads/cpg`, rồi chạy:
 
   ```bash
   python3 GRACE/shared/bundle_tools/join_bundle_parts.py --parts-dir GRACE/output/downloads/cpg
   ```
 
-- Mỗi lệnh chỉ thành công khi đủ part, size/hash từng part và size/hash archive khớp manifest. Giải nén archive sau khi kiểm tra; xem trước danh sách file trong ZIP để đặt đúng cây thư mục chuẩn ghi ở phần **Output sinh ra** của Bước 1–4, không giải nén mù vào một đường dẫn tùy ý. Sau đó xác nhận các manifest nội bộ và ID/code hash trước khi dùng. Nếu chọn chạy lại từ dữ liệu nguồn, bỏ qua tải bundle Drive và làm đúng thứ tự phụ thuộc đã ghi ở Bước 1–4.
+- Giải nén archive vào đúng cây thư mục ở **Output sinh ra** của Bước 1–4 (xem danh sách file trong ZIP trước), rồi xác nhận manifest nội bộ và ID/code hash.
 
 #### B. Chốt cây dữ liệu local
 
-Trước khi dựng arm, cần có đủ các đầu vào sau dưới `GRACE/`:
+Cần đủ các đầu vào sau dưới `GRACE/`; thiếu hoặc sai một đầu vào thì dừng và khôi phục đúng artefact.
 
 | Đầu vào | Vị trí chuẩn | Nguồn tạo |
 |---|---|---|
@@ -108,23 +108,32 @@ Trước khi dựng arm, cần có đủ các đầu vào sau dưới `GRACE/`:
 | Freeze gồm donor bank, manifest và raw split | `output/research_freeze_20261101/{devign,reveal}/` và `freeze_manifest.json` | Bước 2, sau khi có CPG train ở Bước 3 |
 | CPG sáu split | `output/local_full/cpg_recovered_joern_final_20261031/{devign,reveal}/cpg/` | Bước 3 |
 | CodeT5 embeddings | `output/local_full/{devign,reveal}/embedding_cache/{train,validation,test}/` | Bước 4 |
-| B2 specs/prompt cache của từng split | `output/b2_frozen_donor/{devign,reveal}/{validation,test}/` | Notebook B2 chạy retrieval một lượt từ donor bank trong freeze |
+| Bảng nhãn frozen validation/test | `output/frozen_inputs/inputs.parquet` | Lệnh dưới đây, sau Bước 2 |
+| B2 specs/prompt cache của từng split | `output/b2_frozen_donor/{devign,reveal}/{validation,test}/` | Notebook B2 (mục C) |
 
-Notebook arm sẽ kiểm tra census, ID, hash prompt và các manifest; thiếu hoặc sai một đầu vào thì phải dừng và khôi phục đúng artefact trước khi chạy tiếp. Đầu vào đặc thù của B3 (specs CPG và pool contrastive đã duyệt) được hướng dẫn riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo), không thuộc bước chuẩn bị dùng chung.
+Dựng bảng nhãn frozen từ freeze, chạy từ repo root:
+
+```bash
+python GRACE/build_frozen_inputs.py
+```
+
+- **Input:** `{split}_raw.jsonl` và `{split}_manifest.jsonl` trong `GRACE/output/research_freeze_20261101/{devign,reveal}/`.
+- **Output:** `GRACE/output/frozen_inputs/inputs.parquet` (10.011 dòng; cột `id`, `dataset`, `split`, `target_label`, `group_id`). File có nhãn test nên giữ local; nếu đã có thì script chỉ kiểm tra khớp, không ghi đè.
+- **Dùng ở:** import output validation của từng arm, mục 5.5, Phần II–IV.
+
+Đầu vào riêng của B3 (specs CPG, pool contrastive đã duyệt): [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo).
 
 #### C. Quy trình chuẩn cho B2 và các arm phụ thuộc B2
 
-Notebook B2 chạy retrieval **một lượt duy nhất**, trực tiếp từ `output/research_freeze_20261101/<dataset>/donors.jsonl`, CPG của split và embedding CodeT5 đã cache. Output của lượt chạy đó được đặt tại `output/b2_frozen_donor/<dataset>/<split>/`; manifest phải ghi SHA-256 donor trùng `freeze_manifest.json`. Không inference bằng donor bank chưa chốt, không chạy lại riêng các hàng có demo bị loại, và không dùng `b2_reconciled` làm đầu vào hay bước chuẩn trong quy trình tái tạo.
-
-Các arm cần B2 dùng lại specs/prompt vừa tạo. Trước khi dựng bundle, code kiểm tra hash donor nguồn và bảo đảm mọi demo ID thuộc donor bank đã freeze; cache cũ sai bank sẽ bị từ chối và phải tạo lại **toàn bộ split** bằng cùng một lượt retrieval với donor đã chốt.
+Chạy notebook B2 một lượt cho mỗi split, retrieval trực tiếp từ `output/research_freeze_20261101/<dataset>/donors.jsonl`. Output: `output/b2_frozen_donor/<dataset>/<split>/`, manifest phải ghi SHA-256 donor trùng `freeze_manifest.json`. Không chạy lại riêng các hàng có demo bị loại; không dùng `b2_reconciled`. Các arm phụ thuộc B2 dùng lại specs/prompt này; cache sai donor bank bị từ chối, khi đó tạo lại toàn bộ split.
 
 #### D. Kiểm tra trước khi dựng bundle
 
-1. Xác nhận `freeze_manifest.json` khớp các file freeze và donor bank của cả hai dataset.
-2. Xác nhận mỗi split có đúng census: Devign validation/test 2.732; ReVeal validation 2.273, test 2.274.
-3. Với B2, xác nhận mỗi prompt-set khớp hash tham chiếu sau khi donor bank đã chốt; kỳ vọng tổng 10.011 prompt trên bốn dataset/split.
-4. Với arm B3, làm checklist specs/pool riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo).
-5. Mở notebook `01_build_bundles.ipynb` của arm. Nếu các kiểm tra ở trên chưa đạt, dừng ở đây; đừng đẩy bundle thiếu/không khớp lên Kaggle.
+1. `freeze_manifest.json` khớp các file freeze và donor bank của cả hai dataset.
+2. Census mỗi split: Devign validation/test 2.732; ReVeal validation 2.273, test 2.274.
+3. B2: mỗi prompt-set khớp hash tham chiếu; tổng 10.011 prompt trên bốn dataset/split.
+4. B3: làm checklist specs/pool trong [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo).
+5. Mở `01_build_bundles.ipynb` của arm. Nếu kiểm tra nào chưa đạt thì dừng, không đẩy bundle lên Kaggle.
 
 ### Quy trình chung
 
@@ -160,7 +169,7 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 
 #### 5.5 Tính điểm benchmark của các arm đã chạy
 
-- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](GRACE/benchmarking/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](GRACE/output/frozen_inputs/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/).
+- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](GRACE/benchmarking/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](GRACE/output/frozen_inputs/inputs.parquet), dựng ở mục 5.0. `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/).
 - **Cách chạy:** chạy từ thư mục gốc repo. Cài dependencies nếu môi trường chưa có, mở notebook, rồi chọn **Run All** để chạy cell thiết lập, 14 cell arm và cell cuối theo đúng thứ tự:
 
   ```bash
@@ -171,7 +180,7 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 
   Mặc định `DATA_SOURCE = "history"`. Nếu dùng inference mới, đặt records theo `GRACE/benchmarking/output/{dataset}/{split}/{arm}/{seed}/records.jsonl` rồi đổi thành `DATA_SOURCE = "output"`. Notebook kiểm tra ID/nhãn và hash threshold registry; dùng đúng ngưỡng đã khóa khi có entry, bao gồm B2-flip/B2-rep kế thừa B2. B3-family không có lock trong registry thì ghi rõ ngưỡng suy ra từ validation. Không chọn ngưỡng từ test.
 - **Output sinh ra:** `GRACE/benchmarking/output/benchmark_results.json`, một JSON gồm metric theo arm/dataset/split/seed và điểm theo ID cho Ext20. Metric gồm AP, AUROC, MCC, balanced accuracy, precision, recall, F1, Brier, NLL và confusion counts. Notebook không tính CI bootstrap, McNemar hoặc Holm.
-- **Output đã có:** [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) có 14 arm/68 nhóm. Các dòng prediction test trong JSON đã bỏ nhãn theo ID; metric tổng hợp được tính bằng nhãn frozen giữ local. Nếu artifact không có trong checkout, chạy lại notebook sau khi đặt `inputs.parquet` ở đường dẫn trên. [Threshold registry](GRACE/benchmarking/thresholds.json) được đóng gói cùng notebook.
+- **Output đã có:** [benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) có 14 arm/68 nhóm. Các dòng prediction test trong JSON đã bỏ nhãn theo ID; metric tổng hợp được tính bằng nhãn frozen giữ local. Nếu artifact không có trong checkout, chạy lại notebook sau khi có `inputs.parquet` (mục 5.0). [Threshold registry](GRACE/benchmarking/thresholds.json) được đóng gói cùng notebook.
 - **Tính delta giữa các arm:** chạy từ thư mục gốc repo, sau khi có `benchmark_results.json`:
 
   ```bash
@@ -263,6 +272,7 @@ for name in vector_embedding cpg; do
 done
 python3 GRACE/shared/bundle_tools/place_bundles.py   --vector-zip GRACE/output/downloads/vector_embedding/GRACE_B2_vector_embedding_bundle.zip   --cpg-zip GRACE/output/downloads/cpg/GRACE_B2_cpg_bundle.zip
 python3 GRACE/freeze_research_data.py
+python3 GRACE/build_frozen_inputs.py
 ```
 
 Kết quả nằm dưới `GRACE/output/`:
@@ -274,6 +284,7 @@ Kết quả nằm dưới `GRACE/output/`:
 | `local_full/cpg_recovered_joern_final_20261031/{devign,reveal}/cpg/` | `{split}.jsonl` | Phần I, Bước 3 (bundle `cpg`) |
 | `local_full/donor_bank/` | `*_new_bank.jsonl`, `freeze_evidence/` (kể cả `freeze_manifest.json` tham chiếu) | bundle `vector_embedding` |
 | `research_freeze_20261101/` | `{devign,reveal}/{split}_raw.jsonl`, `{split}_manifest.jsonl`, `donors.jsonl`, `near_pairs.jsonl`, `stats.json` và `freeze_manifest.json` | Phần I, Bước 2 (`freeze_research_data.py`) |
+| `frozen_inputs/inputs.parquet` | `id`, `dataset`, `split`, `target_label`, `group_id` của validation/test | Phần I, mục 5.0 B (`build_frozen_inputs.py`) |
 
 Kiểm tra nhanh dữ liệu: `python LAVE/step1_train_sup.py --prepare-only`.
 
@@ -325,7 +336,7 @@ Kiểm tra nhanh dữ liệu: `python LAVE/step1_train_sup.py --prepare-only`.
 
 ## 4. Chấm điểm các biến thể RQ2/RQ3
 
-- **Input:** `LAVE/output/matrices`, `inputs.parquet`, `LAVE/output/test` (Mục 3); riêng RQ3 cần thêm `GRACE/B2s/B2-nocpg/`.
+- **Input:** `LAVE/output/matrices`, `inputs.parquet`, `LAVE/output/test` (Mục 3); riêng RQ3 cần thêm `GRACE/B2s/B2-nocpg/` (output Qwen validation/test của B2 không CPG, có sẵn trong repo).
 - **Câu lệnh:**
 
   ```bash

@@ -18,6 +18,7 @@ Dữ liệu cần có (không nằm trong Git; cách tải từ Drive ở [READM
 | Freeze: raw, manifest từng split, donor bank | `GRACE/output/research_freeze_20261101/` |
 | Cache CodeT5 | `GRACE/output/local_full/{devign,reveal}/embedding_cache/{train,validation,test}/` |
 | Điểm benchmark các arm | [`GRACE/benchmarking/output/benchmark_results.json`](../GRACE/benchmarking/output/benchmark_results.json) |
+| Bảng nhãn và nhóm validation/test (`inputs.parquet`) | `GRACE/output/frozen_inputs/inputs.parquet`, dựng bằng `python GRACE/build_frozen_inputs.py` ([README gốc, Phần I, mục 5.0 B](../README.md)) |
 
 ## Bước 1 — Huấn luyện các view SUP
 
