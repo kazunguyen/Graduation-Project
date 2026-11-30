@@ -1,0 +1,82 @@
+{
+  "phase": "scored_without_test_labels",
+  "variant": "RQ2_no_B2_nolabel_cue",
+  "predictions_sha256": "4f878b563293826ea39c1ba8cee463ff7dd64d101528c2e23d2873a622b5974e",
+  "step7_predictions_sha256": "f87b1bcc31eff3e797db2c5a732611dd3a385982fce27f8448b972793d180a92",
+  "datasets": {
+    "devign": {
+      "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721",
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
+        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "interaction_penalty": 1.0,
+      "full_model_check": {
+        "reproduces_step7_P_post": true,
+        "selected_C": 0.01,
+        "OOF_AP_by_C": {
+          "0.001": 0.6720548575461792,
+          "0.01": 0.6793749548158573,
+          "0.05": 0.6711165390285379,
+          "0.1": 0.6660156208415067,
+          "1.0": 0.6530196280001614
+        },
+        "iterations": 51
+      },
+      "variant": {
+        "replaced_by_validation_mean": [
+          "B2-nolabel",
+          "B2_minus_nolabel_logodds"
+        ],
+        "selected_C": 0.01,
+        "OOF_AP_by_C": {
+          "0.001": 0.6746487828353541,
+          "0.01": 0.6809290990294394,
+          "0.05": 0.6725077881771334,
+          "0.1": 0.6684107223947007,
+          "1.0": 0.6607097765498113
+        },
+        "iterations": 45
+      }
+    },
+    "reveal": {
+      "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1",
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
+        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "interaction_penalty": 1.0,
+      "full_model_check": {
+        "reproduces_step7_P_post": true,
+        "selected_C": 0.05,
+        "OOF_AP_by_C": {
+          "0.001": 0.4180751260449294,
+          "0.01": 0.44121066406437975,
+          "0.05": 0.4450970719591218,
+          "0.1": 0.4415017677734899,
+          "1.0": 0.4104104813404299
+        },
+        "iterations": 778
+      },
+      "variant": {
+        "replaced_by_validation_mean": [
+          "B2-nolabel",
+          "B2_minus_nolabel_logodds"
+        ],
+        "selected_C": 0.01,
+        "OOF_AP_by_C": {
+          "0.001": 0.42497588588035523,
+          "0.01": 0.44951698333289597,
+          "0.05": 0.4400837038884267,
+          "0.1": 0.43629631416463144,
+          "1.0": 0.41319844575735293
+        },
+        "iterations": 227
+      }
+    }
+  }
+}

@@ -42,7 +42,7 @@ evaluating/
 
 ## Đầu vào
 
-Các script không huấn luyện gì; chúng đọc dự đoán test **không nhãn** do LAVE bước 7 (`P_pre`, `P_post`, `B2`, `B0`) và bước 8 (bốn biến thể RQ2/RQ3) đã khóa. SHA-256 của các file dự đoán được kiểm tra với file khóa (`score_lock.json`) trước khi đọc nhãn test từ `inputs.parquet`.
+Các script không huấn luyện gì; chúng đọc dự đoán test **không nhãn** do LAVE bước 7 (`LAVE/output/test/`: `P_pre`, `P_post`, `B2`, `B0`) và bước 8 (`LAVE/output/rq23/<biến thể>/`: mỗi biến thể RQ2/RQ3 một thư mục) đã khóa. SHA-256 của các file dự đoán được kiểm tra với file khóa (`score_lock.json`) trước khi đọc nhãn test từ `inputs.parquet`.
 Cần chạy xong LAVE bước 1–8 ([LAVE/README.md](../LAVE/README.md)). Mặc định script đọc `LAVE/output/test` (`--step7-dir`) và `LAVE/output/rq23` (`--step8-dir`), ghi kết quả vào `results/pen1/`.
 
 ## Cách chạy (WSL, từ thư mục gốc repo)

@@ -187,7 +187,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_pqve.json",
-      "result_sha256": "b13b129f75beb94e1d3427dc01d46e4936587438738124ab2dc60017da24d3df",
+      "result_sha256": "5f34063165aa2f2fc7adb0731cf239aad805d035150d602f05b2895d2aeec544",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -497,7 +497,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_b2.json",
-      "result_sha256": "ce92cef19293824df0ded827da470ee9b0ec44670b174a5fc7cd56866b43b178",
+      "result_sha256": "b841137a17072f49de0f07e64493b5748b67e3bcc6ae5a2d658074676b1af018",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -807,7 +807,7 @@
         }
       },
       "result_file": "model_comparison/lave_vs_b0.json",
-      "result_sha256": "fee08af7d554c1d71168f934b2f503f0c5a107ba57bd8cbfcb515c0a7275a195",
+      "result_sha256": "6dbdb5e16a04427a6e30bb868fa5067f67f06444e4de1fe5f356fe9da219fb8d",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1117,7 +1117,7 @@
         }
       },
       "result_file": "model_comparison/pqve_vs_b2.json",
-      "result_sha256": "c5c684a23830c91b91edc32935016b1ab8d5ac5fb8079f998a4a60c90bbe501b",
+      "result_sha256": "47253c0697a10c20989797d911e8f517ec41262d7418f6bc5c47c1440d57ca63",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1427,7 +1427,7 @@
         }
       },
       "result_file": "model_comparison/pqve_vs_b0.json",
-      "result_sha256": "56cdd350fe6f7fc783b0e024feecd23709d6031f5b7918e6ddd399f80a361e0e",
+      "result_sha256": "e7277c8338e148d424f37e09537d7443e8580f8f92433ade54eb95c34f2cb1f8",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -1737,7 +1737,7 @@
         }
       },
       "result_file": "model_comparison/b2_vs_b0.json",
-      "result_sha256": "10cdfdc2d9b7e8ef80364d28043ae73cb4b710bf3d65b96394fab4ad2bdeb3d8",
+      "result_sha256": "ca900a58cf887136aa79a342d71186781bb7624c861a19d31fc9772aafc8a526",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,
@@ -2047,7 +2047,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_flip.json",
-      "result_sha256": "e5c76de10f25c850eee4e9705ad592579fa2c1cff3d6ac0b5cc1827d6b5c749d",
+      "result_sha256": "21dc20d38c3625c436ad86f9c17934357dda1f98d30a3ce2d554a742cff0ed84",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2315,7 +2315,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_nolabel.json",
-      "result_sha256": "ac98cdd993fbf1d3c52fc1083a221a37f004dc7902db4d23f7ec57dcf9864e39",
+      "result_sha256": "eb743bb8a4524d93897e5fda5f6e13fbbf245a4fd939ca79fdd3e178f445bbc8",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2583,7 +2583,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq2_lave_vs_no_b2_rand.json",
-      "result_sha256": "f7fc614d27b184865d442027c0c272b79180f123e2072546fafff94ddb64b7fd",
+      "result_sha256": "972f5f3ab88c40eb6f661e339add677b574100b3e70535b48cf49504680273dc",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -2851,7 +2851,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq3_lave_vs_b2_nocpg.json",
-      "result_sha256": "9aeeb3f5bc60561a52d247d3d25989c656385347ef5010a997ce6a53f07d0876",
+      "result_sha256": "9abc54192db57eb3c5a4f112901edf89a26f23173a2e2a37f863f025f1f1a62a",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 24,
@@ -3119,7 +3119,7 @@
         }
       },
       "result_file": "ablation_rq2_rq4/rq4_lave_vs_pqve.json",
-      "result_sha256": "07aca2738dcb62d81d46b59c7a8b808ec367b3a077949cb01cc8a087ed31017c",
+      "result_sha256": "8988f395e92d52ab4c800ca9573e4620130d5d5a51daaa6d0714ebde4dab2875",
       "report_comparison": {
         "docx": "Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
         "compared": 30,

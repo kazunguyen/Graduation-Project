@@ -110,22 +110,20 @@ Trước khi dựng arm, cần có đủ các đầu vào sau dưới `GRACE/`:
 | CodeT5 embeddings | `output/local_full/{devign,reveal}/embedding_cache/{train,validation,test}/` | Bước 4 |
 | B2 specs/prompt cache của từng split | `output/b2_frozen_donor/{devign,reveal}/{validation,test}/` | Notebook B2 chạy retrieval một lượt từ donor bank trong freeze |
 
-Notebook arm sẽ kiểm tra census, ID, hash prompt và các manifest; thiếu hoặc sai một đầu vào thì phải dừng và khôi phục đúng artefact trước khi chạy tiếp. Đầu vào đặc thù của B3 (specs CPG và pool contrastive đã duyệt) được hướng dẫn riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trinh-tao-pool-cac-contrastive-demo), không thuộc bước chuẩn bị dùng chung.
+Notebook arm sẽ kiểm tra census, ID, hash prompt và các manifest; thiếu hoặc sai một đầu vào thì phải dừng và khôi phục đúng artefact trước khi chạy tiếp. Đầu vào đặc thù của B3 (specs CPG và pool contrastive đã duyệt) được hướng dẫn riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo), không thuộc bước chuẩn bị dùng chung.
 
 #### C. Quy trình chuẩn cho B2 và các arm phụ thuộc B2
 
 Notebook B2 chạy retrieval **một lượt duy nhất**, trực tiếp từ `output/research_freeze_20261101/<dataset>/donors.jsonl`, CPG của split và embedding CodeT5 đã cache. Output của lượt chạy đó được đặt tại `output/b2_frozen_donor/<dataset>/<split>/`; manifest phải ghi SHA-256 donor trùng `freeze_manifest.json`. Không inference bằng donor bank chưa chốt, không chạy lại riêng các hàng có demo bị loại, và không dùng `b2_reconciled` làm đầu vào hay bước chuẩn trong quy trình tái tạo.
 
-Các arm cần B2 dùng lại specs/prompt vừa tạo. Trước khi dựng bundle, code kiểm tra hash donor nguồn và bảo đảm mọi demo ID thuộc donor bank đã freeze; cache cũ sai bank sẽ bị từ chối và phải tạo lại **toàn bộ split** bằng cùng một lượt retrieval với donor đã chốt. Bản sửa 66 prompt từng dùng để cứu kết quả chạy thực tế là thao tác khắc phục lịch sử, không phải thuật toán tái tạo.
-
-Lượt kiểm tra trước đó trên Devign validation tạo đủ 2.732 specs nhưng có một lựa chọn khác với reference lịch sử (`devign:validation:20098`: `devign:train:5316` so với `devign:train:23915`). Đây là sai khác cần ghi nhận khi đối chiếu lịch sử; không giải quyết bằng cách trộn prompt đã rerun vào cache. Cần kiểm tra nguồn retrieval/tie-breaking và so hash toàn bộ split trước khi tuyên bố tái tạo prompt lịch sử chính xác. Dù vậy, đầu vào của mọi lượt tái tạo mới phải ngay từ đầu là donor bank đã chốt.
+Các arm cần B2 dùng lại specs/prompt vừa tạo. Trước khi dựng bundle, code kiểm tra hash donor nguồn và bảo đảm mọi demo ID thuộc donor bank đã freeze; cache cũ sai bank sẽ bị từ chối và phải tạo lại **toàn bộ split** bằng cùng một lượt retrieval với donor đã chốt.
 
 #### D. Kiểm tra trước khi dựng bundle
 
 1. Xác nhận `freeze_manifest.json` khớp các file freeze và donor bank của cả hai dataset.
 2. Xác nhận mỗi split có đúng census: Devign validation/test 2.732; ReVeal validation 2.273, test 2.274.
 3. Với B2, xác nhận mỗi prompt-set khớp hash tham chiếu sau khi donor bank đã chốt; kỳ vọng tổng 10.011 prompt trên bốn dataset/split.
-4. Với arm B3, làm checklist specs/pool riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trinh-tao-pool-cac-contrastive-demo).
+4. Với arm B3, làm checklist specs/pool riêng trong [README B3](GRACE/B3s/B3/README.md#quy-trình-tạo-pool-các-contrastive-demo).
 5. Mở notebook `01_build_bundles.ipynb` của arm. Nếu các kiểm tra ở trên chưa đạt, dừng ở đây; đừng đẩy bundle thiếu/không khớp lên Kaggle.
 
 ### Quy trình chung
@@ -151,18 +149,18 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 - **File cần dùng:** notebook [02_validation.ipynb của B2](GRACE/B2s/B2/notebooks/02_validation.ipynb) làm ví dụ; dùng notebook `02_validation.ipynb` trong thư mục arm tương ứng. Dùng script [03_lock_thresholds.py của B2](GRACE/B2s/B2/notebooks/03_lock_thresholds.py) để xem mẫu thao tác; mỗi arm có script khóa ngưỡng riêng. Quy tắc được mô tả trong [protocol.yaml](GRACE/shared/diagnostic_kit/configs/protocol.yaml), ngưỡng kế thừa của các arm được khai báo trong [arms.yaml](GRACE/shared/diagnostic_kit/configs/arms.yaml).
 - **Cách chạy:** push kernel validation và input bundle theo đúng lệnh trong README arm; chạy đủ toàn bộ official validation. Tải Kaggle output về `GRACE/output/kaggle/<arm>/validation/`, sau đó chạy script khóa ngưỡng của arm từ root repo. Chọn `tau` theo MCC trên lưới 0,01–0,99, hòa thì ưu tiên ngưỡng gần 0,50; arm khai báo kế thừa phải dùng threshold của arm gốc. Không dựng/chạy test trước khi khóa thành công.
 - **Output sinh ra:** Kaggle ghi `output/seed_<seed>/<dataset>/validation/records.jsonl`, `run_manifest.json` và `status.json`; script local cập nhật [thresholds.json](GRACE/thresholds.json) và tạo receipt/metadata phục vụ dựng test. Thư mục tải output và lệnh Kaggle cụ thể được ghi trong README mỗi arm.
-- **Output đã có:** validation records và threshold phụ thuộc arm, dataset, seed và run; link output đã chạy sẵn đặt trong README của arm tương ứng. Chỉ nhận records đầy đủ census và manifest khớp identity của run.
+- **Output đã có:** records đã chạy nằm trong `GRACE/history/` (xem mục Raw response bên dưới); ngưỡng đã khóa nằm trong [thresholds.json](GRACE/thresholds.json).
 
 #### 5.4 Dựng bundle và chạy test bằng threshold đã khóa
 
 - **File cần dùng:** cùng notebook `01_build_bundles.ipynb` để dựng test bundle và `04_test.ipynb` để chạy test. Ví dụ B2: [notebook test](GRACE/B2s/B2/notebooks/04_test.ipynb); xem [README B2](GRACE/B2s/B2/README.md) và README của arm cần chạy.
 - **Cách chạy:** sau khi validation được khóa, đổi `SPLIT = 'test'` trong notebook dựng bundle, chạy lại, push kernel test và input bundle theo lệnh trong README arm. Dự đoán khóa là `pred_locked = 1` khi `s >= tau`; không chọn hoặc điều chỉnh ngưỡng theo nhãn hay metric test.
 - **Output sinh ra:** tải output Kaggle về `GRACE/output/kaggle/<arm>/test/`; cần `status.json` báo `complete`, records đầy đủ dưới `output/seed_<seed>/<dataset>/test/records.jsonl` và `run_manifest.json`. Tính metric local bằng cách ghép records theo ID với nhãn test đã freeze.
-- **Output đã có:** output test có sẵn, nếu có, và thông tin exposure lịch sử nằm trong README/protocol của arm. Protocol cảnh báo một số test đã được chạy hoặc xem metric trong giai đoạn thăm dò; cần giữ rõ run identity khi báo cáo.
+- **Output đã có:** records test đã chạy (đã bỏ nhãn) nằm trong `GRACE/history/`.
 
 #### 5.5 Tính điểm benchmark của các arm đã chạy
 
-- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/). Notebook benchmark 14 arm; B1-H2 không nằm trong vector LAVE.
+- **File cần dùng:** [notebook benchmark 14 arm](GRACE/benchmarking/benchmark_grace_arms.ipynb); [threshold registry](GRACE/benchmarking/thresholds.json); [khóa dependencies](ext20-reproduction/requirements-lock.txt); bảng nhãn frozen [`inputs.parquet`](ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet). `inputs.parquet` có nhãn test nên được giữ local, không publish. Raw records mặc định đọc từ [GRACE/history](GRACE/history/).
 - **Cách chạy:** chạy từ thư mục gốc repo. Cài dependencies nếu môi trường chưa có, mở notebook, rồi chọn **Run All** để chạy cell thiết lập, 14 cell arm và cell cuối theo đúng thứ tự:
 
   ```bash
@@ -203,28 +201,17 @@ Raw records được giữ trong [`GRACE/history/`](GRACE/history/) theo mẫu:
 GRACE/history/{dataset}/{split}/{arm}/{seed}/records.jsonl
 ```
 
-Thư mục hiện có 72 file `records.jsonl` từ các lần chạy được chọn: 11 arm chính và 4 arm B3; gồm Devign/ReVeal, validation/test, seed 42 và các seed 42/43/44 của B1-shuf, B2-rand. B3-swap và B3-flip chỉ có test. Benchmark dùng 14 arm; B1-H2 không thuộc 10 điểm LLM của LAVE. Các vector B1-shuf và B2-rand gồm ba seed 42/43/44. Ví dụ: [B2 Devign validation seed 42](GRACE/history/devign/validation/B2/42/records.jsonl).
+Thư mục hiện có 72 file `records.jsonl` từ các lần chạy được chọn: 11 arm chính và 4 arm B3; gồm Devign/ReVeal, validation/test, seed 42 và các seed 42/43/44 của B1-shuf, B2-rand. B3-swap và B3-flip chỉ có test. Ví dụ: [B2 Devign validation seed 42](GRACE/history/devign/validation/B2/42/records.jsonl).
 
 Bảng đối chiếu đủ từng file với arm/dataset/split/seed và nguồn run nằm trong [GRACE README — Raw inference records cho Ext20](GRACE/README.md#raw-inference-records-cho-ext20). Các records history giữ nguyên nội dung raw; không dùng bảng metric thay cho raw response.
 
 **Lưu ý nhãn test:** các file test trong `GRACE/history/` đã bỏ trường top-level `label` để publish; bản đầy đủ và bảng nhãn `inputs.parquet` vẫn được giữ local. Link nguồn test trong bảng provenance cũng trỏ tới bản đã bỏ nhãn.
 
-## Đối chiếu run B2 lịch sử (không phải quy trình tái tạo)
-
-`downloaded_output_20261101_run3` dùng donor bank cũ và lệch 66 prompt Devign (28 validation, 38 test). Khi chạy thực tế, 66 prompt này được inference lại bằng donor bank đã chốt rồi ghép vào các output cũ; tập ghép đạt hash **10.011/10.011** so với reference lịch sử. Đây là cách vá một run đã bắt đầu sai donor, không phải cách tái tạo chuẩn và không được dùng lại trong notebook. Quy trình tái tạo hiện tại tạo cả split từ đầu bằng donor bank đã freeze. Code SHA trong cache lịch sử khớp raw code query và donor IDs của prompt; CPG IDs không bị đánh dấu thiếu đều có trong CPG export.
-
-## Kiểm tra nguồn code
-
-- [freeze_research_data.py](GRACE/freeze_research_data.py) khớp SHA-256 trong `freeze_manifest.json`.
-- [prepare_joern_cpg.py](GRACE/shared/prepare_joern_cpg.py) khớp source hash ghi trong B2 bundle manifest.
-- B2 bundle manifest lịch sử ghi SHA `a6336b338f3e2e46e31f20c6addfc96b8993261a7773aa2c7f451cd9f9270698` cho helper CodeT5 tổng quát; file lịch sử có đúng hash đó không còn trong source hiện tìm thấy. Vì vậy cache hiện có được xác minh theo ID/code SHA và vector SHA, nhưng không khẳng định helper tổng quát hiện tại byte-identical với source lịch sử đã mất.
-
-
 # II. Mô hình logistic LAVE
 
 - **Tên tiếng Việt:** Mô hình Kết hợp theo Ngữ cảnh Mã (tên Mục 5 của báo cáo Ext20). Mô hình trong báo cáo còn được gọi là P_post.
 - **Tên tiếng Anh:** Code-Context Combination Model, dịch sát tên tiếng Việt. Báo cáo và repo chỉ dùng chữ viết tắt **LAVE** mà không ghi cụm đầy đủ; nếu có cụm tiếng Anh chính thức thì thay vào đây.
-- **Mô hình nền đối chiếu:** **PQVE** (P_pre), hồi quy logistic chỉ dùng 34 đặc trưng SRC-34. Thư mục `LAVE/` hiện chưa có code huấn luyện PQVE.
+- **Mô hình nền đối chiếu:** **PQVE** (P_pre), hồi quy logistic chỉ dùng 34 đặc trưng SRC-34; xem [PQVE/README.md](PQVE/README.md).
 
 LAVE là hồi quy logistic trên **149 đầu vào**: 34 đặc trưng SRC-34 (8 điểm SUP/gate + 26 đặc trưng mã tĩnh) + 10 điểm LLM + 3 tín hiệu prompt + 102 tích tương tác (34 × 3). Mười điểm LLM gồm tám arm đơn B0, B1, B1-full, B2, B2-flip, B2-labelonly, B2-nolabel, B3, cộng trung bình ba seed của B1-shuf và của B2-rand. **B1-H2 không thuộc vector đầu vào LAVE.** Chi tiết từng bước và tham số nằm trong [LAVE/README.md](LAVE/README.md). Mọi lệnh chạy từ thư mục gốc repo, Python 3.11 (`python -m pip install -r LAVE/requirements.txt`).
 
@@ -294,7 +281,7 @@ Bước freeze phải cho `files_sha256` trong `research_freeze_20261101/freeze_
 - **Input:**
   - Freeze `GRACE/output/research_freeze_20261101` (Phần I, Bước 2) và cache CodeT5 `GRACE/output/local_full/{devign,reveal}/embedding_cache/` (Phần I, Bước 4). Hai thư mục này không có sẵn trong repo; tải từ bundle Drive hoặc chạy lại như Phần I.
   - [GRACE/benchmarking/output/benchmark_results.json](GRACE/benchmarking/output/benchmark_results.json) do [notebook benchmark](GRACE/benchmarking/benchmark_grace_arms.ipynb) tạo (Bước 5.5 ở Phần I). Điểm LLM chỉ lấy từ `predictions[].score`; nhãn test đã được lược bỏ.
-- **Bước 1 gồm hai việc.** (A) Chuẩn bị đầu vào, không huấn luyện: kiểm tra từng split đóng băng có cache CodeT5 cùng ID và SHA-256 mã nguồn theo đúng thứ tự, đổi vector sang NPZ khớp ID và ghi file lock chứa đường dẫn tương đối (so với thư mục gốc repo) và SHA-256 của các file freeze trong `GRACE/output/`. (B) Tự huấn luyện các view SUP trên tập train và giữ 8 cột SUP/gate; trong WSL tám cột này giống hệt từng bit đầu ra H3-B đã khóa dùng trong báo cáo ([h3b_locked](ext20-reproduction/GRACE-summary/STEP6_supervised_anchors/runs/h3b_locked/step6_lock_64fb2c99d904)). Thư mục `LAVE/input/sup_inputs/` chỉ là đầu vào (NPZ + lock), không chứa điểm SUP.
+- **Bước 1 gồm hai việc.** (A) Chuẩn bị đầu vào, không huấn luyện: kiểm tra từng split đóng băng có cache CodeT5 cùng ID và SHA-256 mã nguồn theo đúng thứ tự, đổi vector sang NPZ khớp ID và ghi file lock chứa đường dẫn tương đối (so với thư mục gốc repo) và SHA-256 của các file freeze trong `GRACE/output/`. (B) Tự huấn luyện các view SUP trên tập train và giữ 8 cột SUP/gate. Thư mục `LAVE/input/sup_inputs/` chỉ là đầu vào (NPZ + lock), không chứa điểm SUP.
 - **Câu lệnh:**
 
   ```bash
@@ -313,7 +300,7 @@ Bước freeze phải cho `files_sha256` trong `research_freeze_20261101/freeze_
   - `llm_10/*_llm_10.csv`: 10 điểm LLM cho 4 cặp dataset/split.
   - `matrices/{devign,reveal}_{validation,test}_lave_raw47.npz` và `_lave_149.npz`, `*_validation_scalers.json`, `manifest.json`. Số hàng: Devign 2.732/2.732, ReVeal 2.273/2.274 (validation/test).
   - `verification.json`: xác nhận 149 cột, điểm LLM khớp benchmark, nhãn test đã bị lược bỏ.
-- **Lưu ý:** Bước 1 phải chạy trong WSL. Trên Windows, cùng mã và cùng phiên bản thư viện (scipy 1.17.1, scikit-learn 1.5.2, numpy 1.26.4, joblib 1.6.0) cho bảy cột SUP/gate khác bản đã khóa (MLP lệch tới khoảng 4 logit); trong WSL tám cột giống hệt từng bit. `--locked-xpre [thư mục]` sao chép cột từ bản đã khóa nếu không muốn fit lại.
+- **Lưu ý:** Bước 1 phải chạy trong WSL. `--locked-xpre [thư mục]` sao chép tám cột từ đầu ra H3-B đã khóa ([h3b_locked](ext20-reproduction/GRACE-summary/STEP6_supervised_anchors/runs/h3b_locked/step6_lock_64fb2c99d904)) thay vì fit lại.
 
 ## 2. Huấn luyện mô hình LAVE trên tập train và validation
 
@@ -330,8 +317,7 @@ Theo báo cáo, tập validation là tập huấn luyện của LAVE (tập trai
 
   Script chọn C trong {0,001; 0,01; 0,05; 0,1; 1,0} bằng AP OOF gộp của CV 3 fold theo nhóm (hòa thì chọn C nhỏ hơn), scaler và 102 tích chỉ fit trong fold train. Sau đó fit lại trên toàn validation bằng majorization–minimization. Chạy khoảng 30 giây; script không ghi đè file có sẵn.
 - **Output:** `LAVE/output/model/lave_weights.npz` (θ gồm hệ số chặn và 149 hệ số, C đã chọn, scaler từng khối, trung bình/độ lệch của tích tương tác, tên cột) và `lave_weights.json` (AP OOF theo từng C, chẩn đoán solver, hash đầu vào). Mỗi dataset có bộ trọng số riêng.
-- **Hệ số phạt cho 102 tích tương tác (`--interaction-penalty`).** Mặc định **1,0**: cùng một hệ số phạt cho cả 149 hệ số dốc, đúng như Mục 5.4 của báo cáo. Bản báo cáo 28/11 đã dùng 10,0 cho 102 tích (chạy bằng runner `ext20_no_b1h2_*` có `INTERACTION_PENALTY=10.0`), mâu thuẫn với văn bản; từ 30/11/2026 cấu hình chính thức là 1,0 và số liệu báo cáo được cập nhật theo đó. `--interaction-penalty 10` chỉ còn dùng để đối chiếu bản cũ.
-
+- **Hệ số phạt cho 102 tích tương tác (`--interaction-penalty`).** Mặc định **1,0**: cùng một hệ số phạt cho cả 149 hệ số dốc, đúng như Mục 5.4 của báo cáo.
 ## 3. Sinh kết quả trên tập test
 
 - **Input:**
@@ -341,26 +327,22 @@ Theo báo cáo, tập validation là tập huấn luyện của LAVE (tập trai
 - **Câu lệnh:**
 
   ```bash
-  python LAVE/step7_evaluate_test.py --weights LAVE/output/model/lave_weights.npz --matrix-dir LAVE/output/matrices --benchmark-results GRACE/benchmarking/output/benchmark_results.json --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output-dir LAVE/output/test
+  python LAVE/step7_score_test.py --weights LAVE/output/model/lave_weights.npz --matrix-dir LAVE/output/matrices --benchmark-results GRACE/benchmarking/output/benchmark_results.json --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --output-dir LAVE/output/test
   ```
 
-  Chạy khoảng 4 phút. Pha 1 không đọc nhãn test: fit PQVE (chuẩn hóa + hồi quy logistic L2 trên 34 đặc trưng SRC-34, chọn C bằng AP OOF gộp của CV 3 fold theo nhóm, ngưỡng MCC từ dự đoán OOF), tính điểm LAVE, lấy điểm B2/B0 từ benchmark, ghi `frozen_test_predictions.csv` và hash của nó. Pha 2 kiểm tra lại hash rồi mới đọc nhãn test, tính AP, AUROC, MCC (cùng ngưỡng của PQVE cho mọi mô hình) và hiệu có CI 95% (bootstrap ghép cặp theo nhóm, 5.000 lượt, seed 20261117). Tùy chọn `--report-docx <file>` so thêm 138 giá trị với bảng Mục 5–6 của một bản báo cáo.
-- **Output** (`LAVE/output/test/`): `frozen_test_predictions.csv`, `score_lock.json`, `test_metrics.json` (mọi chỉ số, hiệu và CI).
-- **Kết quả chính (penalty 1,0):** AP test P_post 0,70070 (Devign) / 0,46017 (ReVeal). Δ(P_post, P_pre): AP +0,0162 [−0,0016; +0,0341] / +0,1215 [+0,0687; +0,1716]; MCC +0,0728 [+0,0408; +0,1044] / +0,0672 [+0,0140; +0,1180].
-- **Đối chiếu với bản báo cáo 28/11** (138 giá trị ở Mục 5 và 6):
+  Fit PQVE (chuẩn hóa + hồi quy logistic L2 trên 34 đặc trưng SRC-34, chọn C bằng AP OOF gộp của CV 3 fold theo nhóm, ngưỡng MCC từ dự đoán OOF), tính điểm LAVE, lấy điểm B2/B0 từ benchmark, ghi `frozen_test_predictions.csv` và hash của nó. Script không đọc nhãn test; AP, AUROC, MCC và các hiệu Δ kèm CI 95% do các script trong [evaluating/](evaluating/README.md) tính từ các dự đoán đã khóa.
+- **Output** (`LAVE/output/test/`): `frozen_test_predictions.csv`, `score_lock.json`.
 
-| Cấu hình | SRC-34 | Phạt 102 tích | Khớp bản 28/11 | AP test P_post (Devign / ReVeal) |
-|---|---|---|---|---|
-| Chính thức (Mục 1–3 ở trên, chạy trong WSL) | fit lại = H3-B đã khóa | **1,0** | 77/138 (P_pre, B0, B2, ngưỡng, C_pre khớp; chỉ P_post và C_post ReVeal đổi) | 0,70070 / 0,46017 |
-| Bản 28/11 (`--interaction-penalty 10`) | fit lại = H3-B đã khóa | 10,0 | **138/138** | 0,71390 / 0,48433 |
-| Chạy trên Windows (không dùng được) | fit lại, lệch bản khóa | 1,0 | 22/138 | 0,70221 / 0,46356 |
+## 4. Chấm điểm các biến thể RQ2/RQ3
 
-## 4. Phân tích bỏ tín hiệu RQ2/RQ3
+  Mỗi biến thể (bỏ cue B2-flip, bỏ cue B2-nolabel, bỏ trung bình B2-rand, thay B2 bằng B2_nocpg) có một script riêng, chọn C và fit lại trên validation như Mục 2:
 
   ```bash
-  python LAVE/step8_rq23_ablations.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --step7-dir LAVE/output/test --output-dir LAVE/output/rq23
+  for v in rq2_no_b2_flip_cue:RQ2_no_B2_flip_cue rq2_no_b2_nolabel_cue:RQ2_no_B2_nolabel_cue rq2_no_b2_rand_mean:RQ2_no_B2_rand_mean rq3_b2_replaced_by_nocpg:RQ3_B2_replaced_by_B2_nocpg; do
+    python LAVE/step8_${v%%:*}.py --matrix-dir LAVE/output/matrices --labels ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet --step7-dir LAVE/output/test --output-dir LAVE/output/rq23/${v##*:}
+  done
   ```
 
-  Bốn biến thể (bỏ cue B2-flip, bỏ cue B2-nolabel, bỏ trung bình B2-rand, thay B2 bằng B2_nocpg), mỗi biến thể chọn C và fit lại trên validation như Mục 2, chấm test hai pha như Mục 3. Script fit lại cả mô hình đầy đủ và dừng nếu không ra đúng P_post của Mục 3. Output `LAVE/output/rq23/ablation_metrics.json`: Δ = M(P_post) − M(biến thể) kèm CI 95%. Với `--interaction-penalty 10` script tái tạo chính xác Mục 7 của bản 28/11. Chi tiết trong [LAVE/README.md](LAVE/README.md#bước-8--phân-tích-bỏ-tín-hiệu-rq2rq3).
+  Mỗi script fit lại cả mô hình đầy đủ và dừng nếu không ra đúng P_post của Mục 3. Output `LAVE/output/rq23/<biến thể>/`: `frozen_predictions.csv`, `score_lock.json`. Các Δ = M(P_post) − M(biến thể) kèm CI 95% do [evaluating/](evaluating/README.md) tính. Chi tiết trong [LAVE/README.md](LAVE/README.md#bước-8--chấm-điểm-các-biến-thể-rq2rq3-mỗi-biến-thể-một-script).
 
 - Test đã xuất hiện trong các phân tích thăm dò trước nên kết quả vẫn là đánh giá thăm dò.

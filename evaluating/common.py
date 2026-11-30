@@ -6,8 +6,8 @@ with a 95% CI from a paired group bootstrap (5,000 draws, seed 20261117, groups 
 exactly as in the test-split comparison and the RQ2-RQ4 analysis of the Ext20 report. MCC uses the PQVE threshold locked on validation for
 every model.
 
-Inputs are the label-free predictions frozen by LAVE step 7 (P_pre, P_post, B2, B0) and step 8 (the
-RQ2/RQ3 variants). The predictions' SHA-256 is checked against the step lock before any test label is
+Inputs are the label-free predictions frozen by LAVE step 7 (P_pre, P_post, B2, B0) and step 8 (one folder per
+RQ2/RQ3 variant). The predictions' SHA-256 is checked against the step lock before any test label is
 read. With --report-docx the numbers are compared with the report's tables at the report's precision.
 """
 from __future__ import annotations
@@ -155,14 +155,16 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None):
     if sha256(p7) != lock7["predictions_sha256"]:
         raise RuntimeError("step 7 predictions changed since they were frozen; refusing to read test labels")
     frames = {"step7": pd.read_csv(p7, dtype={"id": str})}
-    if "step8" in (spec.a[0], spec.b[0]):
+    for source, column in (spec.a, spec.b):
+        if source != "step8" or f"step8:{column}" in frames:
+            continue
         if step8 is None:
             raise ValueError("this comparison needs --step8-dir")
-        lock8 = json.loads((step8 / "score_lock.json").read_text(encoding="utf-8"))
-        p8 = step8 / "frozen_ablation_predictions.csv"
+        lock8 = json.loads((step8 / column / "score_lock.json").read_text(encoding="utf-8"))
+        p8 = step8 / column / "frozen_predictions.csv"
         if sha256(p8) != lock8["predictions_sha256"] or lock8.get("step7_predictions_sha256") != lock7["predictions_sha256"]:
-            raise RuntimeError("step 8 predictions or their link to step 7 changed; refusing to read test labels")
-        frames["step8"] = pd.read_csv(p8, dtype={"id": str})
+            raise RuntimeError(f"step 8 predictions of {column} or their link to step 7 changed; refusing to read test labels")
+        frames[f"step8:{column}"] = pd.read_csv(p8, dtype={"id": str})
     taus = {ds: float(lock7["datasets"][ds]["P_pre_tau"]) for ds in DATASETS}
     return frames, taus, lock7
 
@@ -170,7 +172,7 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None):
 def run(spec: Comparison) -> int:
     ap = argparse.ArgumentParser(description=f"{spec.title}: delta AP, AUROC, MCC with paired group-bootstrap CI")
     ap.add_argument("--step7-dir", type=Path, default=REPO / "LAVE/output/test", help="LAVE step 7 output")
-    ap.add_argument("--step8-dir", type=Path, default=REPO / "LAVE/output/rq23", help="LAVE step 8 output (RQ2/RQ3 only)")
+    ap.add_argument("--step8-dir", type=Path, default=REPO / "LAVE/output/rq23", help="LAVE step 8 output: one sub-folder per variant (RQ2/RQ3 only)")
     ap.add_argument("--labels", type=Path, default=LABELS, help="frozen inputs.parquet (test labels and groups)")
     ap.add_argument("--report-docx", type=Path, help="optional report .docx whose tables are compared")
     ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results" / "pen1" / spec.section)
@@ -185,7 +187,7 @@ def run(spec: Comparison) -> int:
         z = truth[["id", "target_label", "group_id"]]
         cols = {}
         for tag, (source, col) in (("A", spec.a), ("B", spec.b)):
-            f = frames[source]
+            f = frames[source if source == "step7" else f"step8:{col}"]
             f = f[f.dataset == ds][["id", col]].rename(columns={col: tag})
             z = z.merge(f, on="id", validate="one_to_one")
         z = z.sort_values("id")
