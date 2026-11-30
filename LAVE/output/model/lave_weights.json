@@ -17,28 +17,28 @@
         1.0
       ],
       "OOF_AP_by_C": {
-        "0.001": 0.6742407840963721,
-        "0.01": 0.6814793244227976,
-        "0.05": 0.6729235722195513,
-        "0.1": 0.6670026787426723,
-        "1.0": 0.6535898598282326
+        "0.001": 0.6720548575461792,
+        "0.01": 0.6793749548158573,
+        "0.05": 0.6711165390285379,
+        "0.1": 0.6660156208415067,
+        "1.0": 0.6530196280001614
       },
       "selected_C": 0.01,
       "cv_seed": 20364123,
       "interaction_penalty": 1.0,
       "final_solver": {
         "C": 0.01,
-        "iterations": 58,
+        "iterations": 51,
         "converged": true,
-        "final_objective": 1542.515544406131,
+        "final_objective": 1547.8969105520678,
         "initial_objective": 1893.6780972897707,
-        "gradient_l2": 8.409056190421526e-09,
-        "gradient_inf": 2.223953021740499e-09
+        "gradient_l2": 8.208567188666785e-09,
+        "gradient_inf": 1.987942699344103e-09
       },
       "sources": {
-        "matrix": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\LAVE\\output\\matrices\\devign_validation_lave_raw47.npz",
-        "matrix_sha256": "02f964b1b07d9f713c0ee7f05e1cda0b07421b2d7215957d827baaed600f10c6",
-        "labels_table": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\ext20-reproduction\\GRACE-summary\\grace-notebook-experiments\\runs\\grace-research-offline-v2\\inputs.parquet",
+        "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
+        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       }
     },
@@ -54,32 +54,32 @@
         1.0
       ],
       "OOF_AP_by_C": {
-        "0.001": 0.41952900846208396,
-        "0.01": 0.4453976188635889,
-        "0.05": 0.44699164464985847,
-        "0.1": 0.44155589710053533,
-        "1.0": 0.4133483111959326
+        "0.001": 0.4180751260449294,
+        "0.01": 0.44121066406437975,
+        "0.05": 0.4450970719591218,
+        "0.1": 0.4415017677734899,
+        "1.0": 0.4104104813404299
       },
       "selected_C": 0.05,
       "cv_seed": 20364123,
       "interaction_penalty": 1.0,
       "final_solver": {
         "C": 0.05,
-        "iterations": 781,
+        "iterations": 778,
         "converged": true,
-        "final_objective": 417.1855369308145,
+        "final_objective": 416.59683096007745,
         "initial_objective": 1575.5235414127558,
-        "gradient_l2": 9.906452212363542e-09,
-        "gradient_inf": 4.7410906311995404e-09
+        "gradient_l2": 9.851166993947732e-09,
+        "gradient_inf": 4.718123225444515e-09
       },
       "sources": {
-        "matrix": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\LAVE\\output\\matrices\\reveal_validation_lave_raw47.npz",
-        "matrix_sha256": "7a70c2e29b8894d3c3ea28f5fffce1cb1a862f8434d705649614295ae2add5bd",
-        "labels_table": "C:\\MY-FILES\\LAB-THAY-THO\\Graduation-Project\\ext20-reproduction\\GRACE-summary\\grace-notebook-experiments\\runs\\grace-research-offline-v2\\inputs.parquet",
+        "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
+        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       }
     }
   },
   "weights_file": "lave_weights.npz",
-  "weights_sha256": "2c77728cabbbbce18e40c6f9c77336be6738893b7f9699d2d7c23ca5baf61a82"
+  "weights_sha256": "22eaa49c6de21eb7d14f90d3bc23210f6bf1bd30a768475906951a98854ceba8"
 }

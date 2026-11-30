@@ -1,6 +1,6 @@
 {
   "schema": "lave_source_verification_v2",
-  "benchmark_output": "C:/MY-FILES/LAB-THAY-THO/Graduation-Project/GRACE/benchmarking/output/benchmark_results.json",
+  "benchmark_output": "GRACE/benchmarking/output/benchmark_results.json",
   "benchmark_sha256": "7054ceb5d16c26f04386ec459263f4dfbc1d2fe9dfacc8ddf635cb49f87ebfc6",
   "benchmark_schema": "grace-arm-benchmark-v3",
   "threshold_registry": {

@@ -1,0 +1,183 @@
+{
+  "phase": "scored_without_test_labels",
+  "predictions_sha256": "7cd5c8d4d8d97a5c8e6dc3a7a5746907977b9dd29b67e4d2ddd7dcdb5889b591",
+  "step7_predictions_sha256": "f87b1bcc31eff3e797db2c5a732611dd3a385982fce27f8448b972793d180a92",
+  "datasets": {
+    "devign": {
+      "P_pre_tau": 0.47000000000000003,
+      "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721",
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
+        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "interaction_penalty": 1.0,
+      "variants": {
+        "RQ2_no_B2_flip_cue": {
+          "replaced_by_validation_mean": [
+            "B2-flip",
+            "B2_minus_flip_logodds"
+          ],
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.6586390208538914,
+            "0.01": 0.6603755675609582,
+            "0.05": 0.6516537916827199,
+            "0.1": 0.6480177564301348,
+            "1.0": 0.6429263034545001
+          },
+          "iterations": 43
+        },
+        "RQ2_no_B2_nolabel_cue": {
+          "replaced_by_validation_mean": [
+            "B2-nolabel",
+            "B2_minus_nolabel_logodds"
+          ],
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.6746487828353541,
+            "0.01": 0.6809290990294394,
+            "0.05": 0.6725077881771334,
+            "0.1": 0.6684107223947007,
+            "1.0": 0.6607097765498113
+          },
+          "iterations": 45
+        },
+        "RQ2_no_B2_rand_mean": {
+          "replaced_by_validation_mean": [
+            "mean_B2-rand_42_43_44"
+          ],
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.6720387218664334,
+            "0.01": 0.6792611214574642,
+            "0.05": 0.6710883415686049,
+            "0.1": 0.665821157932908,
+            "1.0": 0.6533049332866251
+          },
+          "iterations": 50
+        },
+        "RQ3_B2_replaced_by_B2_nocpg": {
+          "B2_nocpg_validation": {
+            "path": "ext20-reproduction/GRACE-summary/B2_nocpg/validation_outputs/devign/b2_nocpg_devign_validation/devign/validation/records.jsonl",
+            "sha256": "590865a2da2af9a6ed4a7d1383915a2c93c025eee02e1e9853a63774a48bae84"
+          },
+          "B2_nocpg_test": {
+            "path": "ext20-reproduction/GRACE-summary/B2_nocpg/kaggle_test_output/devign/b2_nocpg_devign_test/devign/test/records.jsonl",
+            "sha256": "f82fcf93782cff14e82da6e5429651280e9e4d4faadf20d8fa406320d28709fc"
+          },
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.6739668269602699,
+            "0.01": 0.6773554129098074,
+            "0.05": 0.6720318725992032,
+            "0.1": 0.6679473381934617,
+            "1.0": 0.6562199279110059
+          },
+          "iterations": 129
+        }
+      },
+      "full_model_check": {
+        "reproduces_step7_P_post": true,
+        "selected_C": 0.01,
+        "OOF_AP_by_C": {
+          "0.001": 0.6720548575461792,
+          "0.01": 0.6793749548158573,
+          "0.05": 0.6711165390285379,
+          "0.1": 0.6660156208415067,
+          "1.0": 0.6530196280001614
+        },
+        "iterations": 51
+      }
+    },
+    "reveal": {
+      "P_pre_tau": 0.12,
+      "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1",
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
+        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "interaction_penalty": 1.0,
+      "variants": {
+        "RQ2_no_B2_flip_cue": {
+          "replaced_by_validation_mean": [
+            "B2-flip",
+            "B2_minus_flip_logodds"
+          ],
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.3729840966234263,
+            "0.01": 0.3904638653600415,
+            "0.05": 0.3864209127167839,
+            "0.1": 0.38282584775303924,
+            "1.0": 0.3702519773336866
+          },
+          "iterations": 217
+        },
+        "RQ2_no_B2_nolabel_cue": {
+          "replaced_by_validation_mean": [
+            "B2-nolabel",
+            "B2_minus_nolabel_logodds"
+          ],
+          "selected_C": 0.01,
+          "OOF_AP_by_C": {
+            "0.001": 0.42497588588035523,
+            "0.01": 0.44951698333289597,
+            "0.05": 0.4400837038884267,
+            "0.1": 0.43629631416463144,
+            "1.0": 0.41319844575735293
+          },
+          "iterations": 227
+        },
+        "RQ2_no_B2_rand_mean": {
+          "replaced_by_validation_mean": [
+            "mean_B2-rand_42_43_44"
+          ],
+          "selected_C": 0.05,
+          "OOF_AP_by_C": {
+            "0.001": 0.41794064407353915,
+            "0.01": 0.44096994881885987,
+            "0.05": 0.4436858500578169,
+            "0.1": 0.4385689347125517,
+            "1.0": 0.40713767615901586
+          },
+          "iterations": 777
+        },
+        "RQ3_B2_replaced_by_B2_nocpg": {
+          "B2_nocpg_validation": {
+            "path": "ext20-reproduction/GRACE-summary/B2_nocpg/validation_outputs/reveal/b2_nocpg_reveal_validation/reveal/validation/records.jsonl",
+            "sha256": "7b06b1a4469437ba35534e1c52b71f3ed763168b0151131bb351a252daf36968"
+          },
+          "B2_nocpg_test": {
+            "path": "ext20-reproduction/GRACE-summary/B2_nocpg/kaggle_test_output/reveal/b2_nocpg_reveal_test/reveal/test/records.jsonl",
+            "sha256": "2dd8f7d744a8b554596de6478043fcaf922f82e0982b83ad447cb4da97fcc05f"
+          },
+          "selected_C": 0.1,
+          "OOF_AP_by_C": {
+            "0.001": 0.37894558210784013,
+            "0.01": 0.40891249027565824,
+            "0.05": 0.42520341036682635,
+            "0.1": 0.42674559989494293,
+            "1.0": 0.3916499367997611
+          },
+          "iterations": 1454
+        }
+      },
+      "full_model_check": {
+        "reproduces_step7_P_post": true,
+        "selected_C": 0.05,
+        "OOF_AP_by_C": {
+          "0.001": 0.4180751260449294,
+          "0.01": 0.44121066406437975,
+          "0.05": 0.4450970719591218,
+          "0.1": 0.4415017677734899,
+          "1.0": 0.4104104813404299
+        },
+        "iterations": 778
+      }
+    }
+  }
+}

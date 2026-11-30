@@ -1,10 +1,12 @@
 {
   "schema": "lave_sup_outputs_v1",
   "dataset": "devign",
+  "mode": "refit",
   "sup_columns": 8,
   "static_columns_emitted": 0,
   "numeric_view_uses_static_metrics_internally": true,
-  "h3b_export_manifest_sha256": "bb84efac2deafcecbfd0f172584efb91c722ad46514adb2b4c727a52bb7b7594",
+  "h3b_export_manifest_sha256": "b9b3f290632f8ecb7da4fce7a1ad4fb9a3ac09d37a4c4203dc343a21805a752a",
+  "source_h3b_run_fingerprint": "c05ec01d5533b4545cc06e25e338ed21440932e57b174ed0268162260b207fdb",
   "splits": {
     "validation": {
       "path": "sup_validation.npz",
@@ -19,9 +21,8 @@
         "abs_p_gate_minus_half",
         "abs_semantic_mlp_minus_lexical"
       ],
-      "sha256": "ba7c4d155d84c7f80d6dfa79376af06e7e0561faf3574a992790f2859727f465",
-      "source_xpre_sha256": "36e718cab022c96f4e607f49f1026c01e845edaea22a125202e435c8fd79c404",
-      "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
+      "sha256": "ccb2f7c9943578a3d4d2792045ca19404ee910eb00d4fd27452f4b9f1a29ac46",
+      "source_xpre_sha256": "44898c6090a9705d3e84d9ec9aefa0b0ce335766335886199976695ae6c37fa1"
     },
     "test": {
       "path": "sup_test.npz",
@@ -36,9 +37,8 @@
         "abs_p_gate_minus_half",
         "abs_semantic_mlp_minus_lexical"
       ],
-      "sha256": "d411cc43d5b51a224850d2d00ea820bfcd507f6bcccc08fef051110c137eb651",
-      "source_xpre_sha256": "fa3544c138e1e1a2414447aeb1f52d8fc43ad2119b167af4aef8992e824fd712",
-      "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
+      "sha256": "04d4f364a23a03e00c381ca0e831e84ec9cacc034a54152e3385b5a169bd6c54",
+      "source_xpre_sha256": "7122bbb11dc4819418447ea7bb280628533c1ca828ce6761c3d19a34b024b5b7"
     }
   }
 }

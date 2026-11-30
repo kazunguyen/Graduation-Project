@@ -1,5 +1,6 @@
 {
   "schema": "lave_sup_outputs_v1",
+  "mode": "refit",
   "output_columns": 8,
   "static_metric_columns_in_output": 0,
   "static_metrics_are_an_internal_input_to_numeric_view": true,
@@ -18,9 +19,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "ba7c4d155d84c7f80d6dfa79376af06e7e0561faf3574a992790f2859727f465",
-        "source_xpre_sha256": "36e718cab022c96f4e607f49f1026c01e845edaea22a125202e435c8fd79c404",
-        "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
+        "sha256": "ccb2f7c9943578a3d4d2792045ca19404ee910eb00d4fd27452f4b9f1a29ac46",
+        "source_xpre_sha256": "44898c6090a9705d3e84d9ec9aefa0b0ce335766335886199976695ae6c37fa1"
       },
       "test": {
         "path": "sup_test.npz",
@@ -35,9 +35,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "d411cc43d5b51a224850d2d00ea820bfcd507f6bcccc08fef051110c137eb651",
-        "source_xpre_sha256": "fa3544c138e1e1a2414447aeb1f52d8fc43ad2119b167af4aef8992e824fd712",
-        "source_h3b_run_fingerprint": "f76969ea69dbe4d47e9d8cb18949bb523c261939b6160c410c99ea0305dde805"
+        "sha256": "04d4f364a23a03e00c381ca0e831e84ec9cacc034a54152e3385b5a169bd6c54",
+        "source_xpre_sha256": "7122bbb11dc4819418447ea7bb280628533c1ca828ce6761c3d19a34b024b5b7"
       }
     },
     "reveal": {
@@ -54,9 +53,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "2276b5ab5f63c40f6779f39ea2a491eeee528a4af269d26c637f1745b9a0fd34",
-        "source_xpre_sha256": "4c1104c17678d09a2594e5b3b96b8476fbb4428910e254c6bdb0fb66a59e797e",
-        "source_h3b_run_fingerprint": "acf26c02d03fea4cf741265031ddb7022d74a540f04f0cd79514af858231156e"
+        "sha256": "a1455977f1de2ad7d25451ebe5f3ca75ff02191d5488a7c5dd056cf278ddf4d5",
+        "source_xpre_sha256": "fd88b1426aa6d2cd2cfcfbc6eb195f1b489194bf34bdbb2a486676601b0b60a8"
       },
       "test": {
         "path": "sup_test.npz",
@@ -71,9 +69,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "afc6239cc8c32e7ffe2ceb74578e7e3944e5a9c377069f6cf5063663b54bee08",
-        "source_xpre_sha256": "880fc9e095f3c7598b5e550bc562eebc8123c390c1193734db2c2003dd7d1b72",
-        "source_h3b_run_fingerprint": "acf26c02d03fea4cf741265031ddb7022d74a540f04f0cd79514af858231156e"
+        "sha256": "98b94df1d21424ff89ad9adf69c5ef316529a919a5514ed9dbb6d3179df4c776",
+        "source_xpre_sha256": "f5113d4e81d3b02cd9017a24214f19ab15af71df0bbd1a8802d9e47ec9c290f1"
       }
     }
   }

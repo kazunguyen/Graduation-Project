@@ -1,0 +1,216 @@
+"""Shared code for the one-comparison-per-file evaluation scripts in this folder.
+
+Every script here compares two models A and B on the Devign and ReVeal test splits and reports
+    delta_M(A, B) = M(A) - M(B)   for M in AP, AUROC, MCC
+with a 95% CI from a paired group bootstrap (5,000 draws, seed 20261117, groups = commit / file),
+exactly as in Sections 6-7 of the Ext20 report. MCC uses the PQVE threshold locked on validation for
+every model.
+
+Inputs are the label-free predictions frozen by LAVE step 7 (P_pre, P_post, B2, B0) and step 8 (the
+RQ2/RQ3 variants). The predictions' SHA-256 is checked against the step lock before any test label is
+read. With --report-docx the numbers are compared with the report's tables at the report's precision.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import average_precision_score, matthews_corrcoef, roc_auc_score
+
+REPO = Path(__file__).resolve().parents[1]
+DATASETS = ("devign", "reveal")
+METRICS = ("AP", "AUROC", "MCC")
+DRAWS, SEED = 5000, 20261117
+LABELS = REPO / "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet"
+NUM = re.compile(r"[+\-−≈]?\d+,\d+")
+
+
+@dataclass(frozen=True)
+class Comparison:
+    name: str                 # file/result name, e.g. "lave_vs_pqve"
+    title: str                # human title
+    a: tuple[str, str]        # (source, column) of model A; source: "step7" or "step8"
+    b: tuple[str, str]        # (source, column) of model B
+    s6: str | None = None     # row label in the report's Section 6 delta table
+    s7: str | None = None     # row label in the report's Section 7 table (RQ2-RQ4)
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for block in iter(lambda: f.read(1 << 22), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ statistics
+def metrics(y, s, tau) -> dict:
+    return {"AP": float(average_precision_score(y, s)), "AUROC": float(roc_auc_score(y, s)),
+            "MCC": float(matthews_corrcoef(y, s >= tau))}
+
+
+def group_draws(groups, draws, seed):
+    unique, inverse = np.unique(groups, return_inverse=True)
+    rng = np.random.default_rng(seed)
+    return np.asarray([np.bincount(rng.integers(0, len(unique), len(unique)), minlength=len(unique))[inverse]
+                       for _ in range(draws)], dtype=np.int32)
+
+
+def paired_delta(y, g, sa, sb, tau) -> dict:
+    point_a, point_b = metrics(y, sa, tau), metrics(y, sb, tau)
+    boot = {k: [] for k in METRICS}
+    for w in group_draws(g, DRAWS, SEED):
+        ix = np.repeat(np.arange(len(w)), w)
+        if len(ix) == 0 or np.unique(y[ix]).size < 2:
+            continue
+        ma, mb = metrics(y[ix], sa[ix], tau), metrics(y[ix], sb[ix], tau)
+        for k in METRICS:
+            boot[k].append(ma[k] - mb[k])
+    return {"A": point_a, "B": point_b, "valid_bootstrap_draws": len(boot["AP"]),
+            "delta": {k: {"value": point_a[k] - point_b[k],
+                          "ci95": np.percentile(boot[k], [2.5, 97.5]).tolist()} for k in METRICS}}
+
+
+# ------------------------------------------------------------------ report (docx) tables
+def num(token: str) -> float:
+    token = token.replace("≈", "").replace("−", "-").replace(",", ".").replace("+", "")
+    return float(token)
+
+
+def decimals(token: str) -> int:
+    return len(token.split(",")[1])
+
+
+def docx_tables(path: Path):
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    root = ET.fromstring(zipfile.ZipFile(path).read("word/document.xml"))
+    for tbl in root.iter(f"{{{ns['w']}}}tbl"):
+        yield [["".join(t.text or "" for t in tc.iter(f"{{{ns['w']}}}t")).strip() for tc in tr.findall("w:tc", ns)]
+               for tr in tbl.findall("w:tr", ns)]
+
+
+def report_tables(path: Path) -> dict:
+    """metrics[(ds, model)] -> {AP, AUROC, MCC}; s6[(ds, 'A − B')] and s7[(ds, label)] -> {metric: (delta, lo, hi, dec)}."""
+    out = {"metrics": {}, "s6": {}, "s7": {}}
+
+    def triple(cells):
+        res = {}
+        for k, c in zip(METRICS, cells):
+            toks = NUM.findall(c)
+            res[k] = (num(toks[0]), num(toks[1]), num(toks[2]), decimals(toks[0]))
+        return res
+
+    for rows in docx_tables(path):
+        head = rows[0] if rows else []
+        if head == ["Tập", "Mô hình", "AP", "AUROC", "MCC"] and not out["metrics"]:
+            for r in rows[1:]:
+                out["metrics"][(r[0].lower(), r[1])] = {k: (num(c), decimals(c)) for k, c in zip(METRICS, r[2:5])}
+        elif head[:2] == ["Tập", "So sánh"] and not out["s6"]:
+            for r in rows[1:]:
+                out["s6"][(r[0].lower(), re.sub(r"\s+", " ", r[1]))] = triple(r[2:5])
+        elif head[:2] == ["RQ / tập", "Mô hình B trong Δ(A,B)"] and not out["s7"]:
+            for r in rows[1:]:
+                out["s7"][(r[0].split("·")[1].strip().lower(), r[1])] = triple(r[2:5])
+    return out
+
+
+def compare_with_report(spec: Comparison, results: dict, tables: dict) -> list[dict]:
+    rows = []
+
+    def add(item, exp, got, dec):
+        rows.append({"item": item, "report": exp, "computed": round(got, dec), "decimals": dec,
+                     "match": round(got, dec) == round(exp, dec)})
+
+    for ds in DATASETS:
+        r = results[ds]
+        for side, label in (("A", spec.a[1]), ("B", spec.b[1])):
+            model = {"P_post": "P_post", "P_pre": "P_pre", "B2": "B2", "B0": "B0"}.get(label)
+            if model and (ds, model) in tables["metrics"]:
+                for k in METRICS:
+                    exp, dec = tables["metrics"][(ds, model)][k]
+                    add(f"{ds} {model} {k}", exp, r[side][k], dec)
+        for section, label in (("s6", spec.s6), ("s7", spec.s7)):
+            if label and (ds, label) in tables[section]:
+                for k in METRICS:
+                    d, lo, hi, dec = tables[section][(ds, label)][k]
+                    add(f"{ds} [{section.upper()}] {k} delta", d, r["delta"][k]["value"], dec)
+                    add(f"{ds} [{section.upper()}] {k} CI low", lo, r["delta"][k]["ci95"][0], dec)
+                    add(f"{ds} [{section.upper()}] {k} CI high", hi, r["delta"][k]["ci95"][1], dec)
+    return rows
+
+
+# ------------------------------------------------------------------ run one comparison
+def load_scores(spec: Comparison, step7: Path, step8: Path | None):
+    """Predictions of A and B per dataset, plus tau, after checking the frozen-prediction hashes."""
+    lock7 = json.loads((step7 / "score_lock.json").read_text(encoding="utf-8"))
+    p7 = step7 / "frozen_test_predictions.csv"
+    if sha256(p7) != lock7["predictions_sha256"]:
+        raise RuntimeError("step 7 predictions changed since they were frozen; refusing to read test labels")
+    frames = {"step7": pd.read_csv(p7, dtype={"id": str})}
+    if "step8" in (spec.a[0], spec.b[0]):
+        if step8 is None:
+            raise ValueError("this comparison needs --step8-dir")
+        lock8 = json.loads((step8 / "score_lock.json").read_text(encoding="utf-8"))
+        p8 = step8 / "frozen_ablation_predictions.csv"
+        if sha256(p8) != lock8["predictions_sha256"] or lock8.get("step7_predictions_sha256") != lock7["predictions_sha256"]:
+            raise RuntimeError("step 8 predictions or their link to step 7 changed; refusing to read test labels")
+        frames["step8"] = pd.read_csv(p8, dtype={"id": str})
+    taus = {ds: float(lock7["datasets"][ds]["P_pre_tau"]) for ds in DATASETS}
+    return frames, taus, lock7
+
+
+def run(spec: Comparison) -> int:
+    ap = argparse.ArgumentParser(description=f"{spec.title}: delta AP, AUROC, MCC with paired group-bootstrap CI")
+    ap.add_argument("--step7-dir", type=Path, default=REPO / "LAVE/output/test", help="LAVE step 7 output")
+    ap.add_argument("--step8-dir", type=Path, default=REPO / "LAVE/output/rq23", help="LAVE step 8 output (RQ2/RQ3 only)")
+    ap.add_argument("--labels", type=Path, default=LABELS, help="frozen inputs.parquet (test labels and groups)")
+    ap.add_argument("--report-docx", type=Path, help="optional report .docx whose tables are compared")
+    ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results" / "pen1")
+    args = ap.parse_args()
+
+    frames, taus, lock7 = load_scores(spec, args.step7_dir.resolve(), args.step8_dir.resolve())
+    results = {}
+    for ds in DATASETS:
+        truth = pd.read_parquet(args.labels, columns=["id", "dataset", "split", "target_label", "group_id"],
+                                filters=[("split", "==", "test"), ("dataset", "==", ds)])
+        truth["id"] = truth["id"].astype(str)
+        z = truth[["id", "target_label", "group_id"]]
+        cols = {}
+        for tag, (source, col) in (("A", spec.a), ("B", spec.b)):
+            f = frames[source]
+            f = f[f.dataset == ds][["id", col]].rename(columns={col: tag})
+            z = z.merge(f, on="id", validate="one_to_one")
+        z = z.sort_values("id")
+        if len(z) != len(truth):
+            raise ValueError(f"{ds}: test truth/prediction ID mismatch")
+        y, g = z.target_label.to_numpy(np.int8), z.group_id.astype(str).to_numpy()
+        res = paired_delta(y, g, z.A.to_numpy(float), z.B.to_numpy(float), taus[ds])
+        res.update({"n": int(len(y)), "groups": int(len(set(g))), "tau": taus[ds]})
+        results[ds] = res
+        print(f"{ds}: n={len(y)}  " + "  ".join(
+            f"d{k} {res['delta'][k]['value']:+.4f} [{res['delta'][k]['ci95'][0]:+.4f}, {res['delta'][k]['ci95'][1]:+.4f}]"
+            for k in METRICS), flush=True)
+
+    out = {"comparison": spec.name, "title": spec.title, "A": spec.a[1], "B": spec.b[1],
+           "definition": "delta = M(A) - M(B); MCC at the PQVE threshold locked on validation",
+           "bootstrap": {"draws": DRAWS, "seed": SEED, "unit": "commit (Devign) / file (ReVeal), paired"},
+           "step7_dir": str(args.step7_dir), "predictions_sha256": lock7["predictions_sha256"], "datasets": results}
+    exit_code = 0
+    if args.report_docx:
+        rows = compare_with_report(spec, results, report_tables(args.report_docx.resolve()))
+        out["report_comparison"] = {"docx": str(args.report_docx), "compared": len(rows),
+                                    "matching": sum(r["match"] for r in rows), "rows": rows}
+        print(f"report: {out['report_comparison']['matching']}/{len(rows)} values match at the report's precision")
+        exit_code = 0 if all(r["match"] for r in rows) else 1
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    (args.output_dir / f"{spec.name}.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return exit_code

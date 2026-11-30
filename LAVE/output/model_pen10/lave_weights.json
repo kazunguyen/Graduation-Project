@@ -1,0 +1,85 @@
+{
+  "schema": "lave_model_weights_v1",
+  "model": "LAVE (P_post)",
+  "design_width": 149,
+  "theta_layout": "intercept, 34 SRC-34, 10 LLM, 3 signals, 102 products",
+  "trained_on": "validation split only",
+  "datasets": {
+    "devign": {
+      "n_validation": 2732,
+      "positives": 1187,
+      "groups": 2025,
+      "C_grid": [
+        0.001,
+        0.01,
+        0.05,
+        0.1,
+        1.0
+      ],
+      "OOF_AP_by_C": {
+        "0.001": 0.6758737070579812,
+        "0.01": 0.6854771701661498,
+        "0.05": 0.6829222125189739,
+        "0.1": 0.6779087420147742,
+        "1.0": 0.6621527024208578
+      },
+      "selected_C": 0.01,
+      "cv_seed": 20364123,
+      "interaction_penalty": 10.0,
+      "final_solver": {
+        "C": 0.01,
+        "iterations": 34,
+        "converged": true,
+        "final_objective": 1581.0805821967524,
+        "initial_objective": 1893.6780972897707,
+        "gradient_l2": 7.343491603648363e-09,
+        "gradient_inf": 2.336129512059415e-09
+      },
+      "sources": {
+        "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
+        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      }
+    },
+    "reveal": {
+      "n_validation": 2273,
+      "positives": 210,
+      "groups": 627,
+      "C_grid": [
+        0.001,
+        0.01,
+        0.05,
+        0.1,
+        1.0
+      ],
+      "OOF_AP_by_C": {
+        "0.001": 0.39397778362428454,
+        "0.01": 0.4402195502282866,
+        "0.05": 0.4449597577601135,
+        "0.1": 0.44587196416242253,
+        "1.0": 0.43962806894394296
+      },
+      "selected_C": 0.1,
+      "cv_seed": 20364123,
+      "interaction_penalty": 10.0,
+      "final_solver": {
+        "C": 0.1,
+        "iterations": 516,
+        "converged": true,
+        "final_objective": 429.41497664486735,
+        "initial_objective": 1575.5235414127558,
+        "gradient_l2": 9.776585997413472e-09,
+        "gradient_inf": 5.590275797828781e-09
+      },
+      "sources": {
+        "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
+        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      }
+    }
+  },
+  "weights_file": "lave_weights.npz",
+  "weights_sha256": "5a71a1168e18fd6bda9829f163d0c6ace286f729ed2cc4e01966fcac483a7f0a"
+}

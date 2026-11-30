@@ -1,0 +1,269 @@
+{
+  "comparison": "rq2_lave_vs_no_b2_rand",
+  "title": "LAVE - LAVE without the mean B2-rand score",
+  "A": "P_post",
+  "B": "RQ2_no_B2_rand_mean",
+  "definition": "delta = M(A) - M(B); MCC at the PQVE threshold locked on validation",
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 20261117,
+    "unit": "commit (Devign) / file (ReVeal), paired"
+  },
+  "step7_dir": "LAVE/output/test_pen10",
+  "predictions_sha256": "3714bab67258723f81bc9a617d23b2d727f973bf9183b7284024f5c52f3935c6",
+  "datasets": {
+    "devign": {
+      "A": {
+        "AP": 0.713903603121955,
+        "AUROC": 0.7446066782295327,
+        "MCC": 0.36099955462367495
+      },
+      "B": {
+        "AP": 0.7139050751514353,
+        "AUROC": 0.7445198218635275,
+        "MCC": 0.3557386824431032
+      },
+      "valid_bootstrap_draws": 5000,
+      "delta": {
+        "AP": {
+          "value": -1.4720294803094447e-06,
+          "ci95": [
+            -0.0004372772677883496,
+            0.00043277626529071854
+          ]
+        },
+        "AUROC": {
+          "value": 8.685636600525015e-05,
+          "ci95": [
+            -0.0002595305865823738,
+            0.0004181564827088253
+          ]
+        },
+        "MCC": {
+          "value": 0.005260872180571752,
+          "ci95": [
+            0.0007192500052705525,
+            0.01013302625141904
+          ]
+        }
+      },
+      "n": 2732,
+      "groups": 2068,
+      "tau": 0.47000000000000003
+    },
+    "reveal": {
+      "A": {
+        "AP": 0.4843268934870461,
+        "AUROC": 0.8449140644941717,
+        "MCC": 0.41650698484486587
+      },
+      "B": {
+        "AP": 0.47710744923071297,
+        "AUROC": 0.8452480217816728,
+        "MCC": 0.4223544305355646
+      },
+      "valid_bootstrap_draws": 5000,
+      "delta": {
+        "AP": {
+          "value": 0.007219444256333141,
+          "ci95": [
+            -0.007440498849703106,
+            0.02316496920568121
+          ]
+        },
+        "AUROC": {
+          "value": -0.00033395728750107434,
+          "ci95": [
+            -0.004374732594846586,
+            0.0034902615563610928
+          ]
+        },
+        "MCC": {
+          "value": -0.005847445690698727,
+          "ci95": [
+            -0.027831990700525538,
+            0.014415055664392796
+          ]
+        }
+      },
+      "n": 2274,
+      "groups": 646,
+      "tau": 0.12
+    }
+  },
+  "report_comparison": {
+    "docx": "/mnt/c/MY-FILES/LAB-THAY-THO/Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx",
+    "compared": 24,
+    "matching": 24,
+    "rows": [
+      {
+        "item": "devign P_post AP",
+        "report": 0.7139,
+        "computed": 0.7139,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "devign P_post AUROC",
+        "report": 0.74461,
+        "computed": 0.74461,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "devign P_post MCC",
+        "report": 0.361,
+        "computed": 0.361,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AP delta",
+        "report": 0.0,
+        "computed": -0.0,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AP CI low",
+        "report": -0.0004,
+        "computed": -0.0004,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AP CI high",
+        "report": 0.0004,
+        "computed": 0.0004,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AUROC delta",
+        "report": 0.0001,
+        "computed": 0.0001,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AUROC CI low",
+        "report": -0.0003,
+        "computed": -0.0003,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] AUROC CI high",
+        "report": 0.0004,
+        "computed": 0.0004,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] MCC delta",
+        "report": 0.0053,
+        "computed": 0.0053,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] MCC CI low",
+        "report": 0.0007,
+        "computed": 0.0007,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "devign [S7] MCC CI high",
+        "report": 0.0101,
+        "computed": 0.0101,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal P_post AP",
+        "report": 0.48433,
+        "computed": 0.48433,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "reveal P_post AUROC",
+        "report": 0.84491,
+        "computed": 0.84491,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "reveal P_post MCC",
+        "report": 0.41651,
+        "computed": 0.41651,
+        "decimals": 5,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AP delta",
+        "report": 0.0072,
+        "computed": 0.0072,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AP CI low",
+        "report": -0.0074,
+        "computed": -0.0074,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AP CI high",
+        "report": 0.0232,
+        "computed": 0.0232,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AUROC delta",
+        "report": -0.0003,
+        "computed": -0.0003,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AUROC CI low",
+        "report": -0.0044,
+        "computed": -0.0044,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] AUROC CI high",
+        "report": 0.0035,
+        "computed": 0.0035,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] MCC delta",
+        "report": -0.0058,
+        "computed": -0.0058,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] MCC CI low",
+        "report": -0.0278,
+        "computed": -0.0278,
+        "decimals": 4,
+        "match": true
+      },
+      {
+        "item": "reveal [S7] MCC CI high",
+        "report": 0.0144,
+        "computed": 0.0144,
+        "decimals": 4,
+        "match": true
+      }
+    ]
+  }
+}
