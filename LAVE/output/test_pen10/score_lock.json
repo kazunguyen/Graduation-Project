@@ -1,32 +1,14 @@
 {
   "phase": "scored_without_test_labels",
-  "predictions_sha256": "3714bab67258723f81bc9a617d23b2d727f973bf9183b7284024f5c52f3935c6",
+  "predictions_sha256": "2b3071f6bc2a72459ef8d2490606e669d4379df0cb020eb060832fde5762f628",
   "weights": "LAVE/output/model_pen10/lave_weights.npz",
   "weights_sha256": "5a71a1168e18fd6bda9829f163d0c6ace286f729ed2cc4e01966fcac483a7f0a",
   "datasets": {
     "devign": {
-      "P_pre_C": 0.01,
-      "P_pre_tau": 0.47000000000000003,
-      "P_pre_AP_by_C": {
-        "0.001": 0.6474148991437934,
-        "0.01": 0.6511470738768976,
-        "0.05": 0.6474188775009369,
-        "0.1": 0.6465087129200808,
-        "1.0": 0.644736783298647
-      },
       "P_post_C": 0.01,
       "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721"
     },
     "reveal": {
-      "P_pre_C": 0.01,
-      "P_pre_tau": 0.12,
-      "P_pre_AP_by_C": {
-        "0.001": 0.37098573629491394,
-        "0.01": 0.38443306575991343,
-        "0.05": 0.3812607432520837,
-        "0.1": 0.38188058304753025,
-        "1.0": 0.38144838929909136
-      },
       "P_post_C": 0.1,
       "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1"
     }
