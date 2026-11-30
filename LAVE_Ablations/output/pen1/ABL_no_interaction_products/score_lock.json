@@ -1,0 +1,46 @@
+{
+  "phase": "scored_without_test_labels",
+  "variant": "ABL_no_interaction_products",
+  "predictions_sha256": "f30bb06330de3973924efeea59dc3738b6f0d36caac870f7963dfc5986814d54",
+  "step7_predictions_sha256": "857b51af9ea61698d9c83f32442f58964b939cf7e02aac9adadfbcf3e79a48be",
+  "datasets": {
+    "devign": {
+      "selected_C": 0.01,
+      "OOF_AP_by_C": {
+        "0.001": 0.6540542088192322,
+        "0.01": 0.663696487191987,
+        "0.05": 0.6607814996110604,
+        "0.1": 0.6591437826144111,
+        "1.0": 0.6565637458780144
+      },
+      "iterations": 32,
+      "columns": 47,
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
+        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721"
+    },
+    "reveal": {
+      "selected_C": 0.1,
+      "OOF_AP_by_C": {
+        "0.001": 0.38011736170762345,
+        "0.01": 0.4236384258927923,
+        "0.05": 0.4319092845397986,
+        "0.1": 0.4364611628698871,
+        "1.0": 0.43645691467317926
+      },
+      "iterations": 333,
+      "columns": 47,
+      "validation_sources": {
+        "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
+        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
+        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
+      },
+      "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1"
+    }
+  }
+}

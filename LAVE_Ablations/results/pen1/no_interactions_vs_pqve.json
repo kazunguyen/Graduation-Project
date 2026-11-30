@@ -1,0 +1,95 @@
+{
+  "comparison": "no_interactions_vs_pqve",
+  "title": "LAVE without the 102 interaction products (47 columns) - PQVE (P_pre)",
+  "A": "ABL_no_interaction_products",
+  "B": "P_pre",
+  "definition": "delta = M(A) - M(B); MCC at the PQVE threshold locked on validation",
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 20261117,
+    "unit": "commit (Devign) / file (ReVeal), paired"
+  },
+  "step7_dir": "LAVE/output/test",
+  "predictions_sha256": "857b51af9ea61698d9c83f32442f58964b939cf7e02aac9adadfbcf3e79a48be",
+  "pqve_predictions_sha256": "cda7d2f9208a6a74041048136a81e6ef19e04946bacc118ba20c70bfc2c94c25",
+  "datasets": {
+    "devign": {
+      "A": {
+        "AP": 0.7013270601466087,
+        "AUROC": 0.7288462939036002,
+        "MCC": 0.3364541644700411
+      },
+      "B": {
+        "AP": 0.6844815648007204,
+        "AUROC": 0.7154291432779377,
+        "MCC": 0.2868065830857056
+      },
+      "valid_bootstrap_draws": 5000,
+      "delta": {
+        "AP": {
+          "value": 0.016845495345888306,
+          "ci95": [
+            0.007173098652367554,
+            0.026471915692980033
+          ]
+        },
+        "AUROC": {
+          "value": 0.01341715062566251,
+          "ci95": [
+            0.005106875273612327,
+            0.021683079312419886
+          ]
+        },
+        "MCC": {
+          "value": 0.049647581384335504,
+          "ci95": [
+            0.022985510208775966,
+            0.07589235816050206
+          ]
+        }
+      },
+      "n": 2732,
+      "groups": 2068,
+      "tau": 0.47000000000000003
+    },
+    "reveal": {
+      "A": {
+        "AP": 0.427692912632097,
+        "AUROC": 0.8248447204968945,
+        "MCC": 0.3787856990102556
+      },
+      "B": {
+        "AP": 0.3386465482333772,
+        "AUROC": 0.8125159533736066,
+        "MCC": 0.3533978996120614
+      },
+      "valid_bootstrap_draws": 5000,
+      "delta": {
+        "AP": {
+          "value": 0.08904636439871982,
+          "ci95": [
+            0.056295609034896874,
+            0.12176905905069801
+          ]
+        },
+        "AUROC": {
+          "value": 0.012328767123287898,
+          "ci95": [
+            -0.006053753290725927,
+            0.02943414607420143
+          ]
+        },
+        "MCC": {
+          "value": 0.02538779939819419,
+          "ci95": [
+            -0.015280354335856332,
+            0.06488693825624861
+          ]
+        }
+      },
+      "n": 2274,
+      "groups": 646,
+      "tau": 0.12
+    }
+  }
+}
