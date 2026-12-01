@@ -9,7 +9,7 @@
   },
   "step7_predictions_sha256": "57470906f12fcc2eb82d83d8cc3f5378535dbc79e154fe42064a3dcd8b35cb92",
   "pqve_predictions_sha256": "eeeb1df7bbcaf2af140061327a9148c1920e4163293d4c9ed7d563f5e00dfe7f",
-  "evaluations_count": 11,
+  "evaluations_count": 12,
   "missing": [],
   "models": {
     "devign": {
@@ -32,6 +32,11 @@
         "AP": 0.5153042802628277,
         "AUROC": 0.5404850469482935,
         "MCC": 0.09217439154641355
+      },
+      "SUP_LR": {
+        "AP": 0.6332087466174213,
+        "AUROC": 0.656295872704173,
+        "MCC": 0.20220763855900029
       },
       "RQ2_no_B2_flip_cue": {
         "AP": 0.7109732111814038,
@@ -74,6 +79,11 @@
         "AP": 0.12595094488478883,
         "AUROC": 0.5740236535352675,
         "MCC": 0.08742588479577715
+      },
+      "SUP_LR": {
+        "AP": 0.2678888517110678,
+        "AUROC": 0.7432985195269293,
+        "MCC": 0.23963649388924976
       },
       "RQ2_no_B2_flip_cue": {
         "AP": 0.38236251502845714,
@@ -685,6 +695,104 @@
       },
       "result_file": "model_comparison/b2_vs_b0.json",
       "result_sha256": "9404d2ea1ecad0d34b33df7cdccd578737293548b72ae2123a885183b3fddcda"
+    },
+    {
+      "id": "model_comparison/sup_lr_vs_b2",
+      "section": "model_comparison",
+      "report_part": "So sánh trên tập kiểm thử",
+      "script": "evaluating/model_comparison/sup_lr_vs_b2.py",
+      "title": "SUP-LR - B2",
+      "A": "SUP_LR",
+      "B": "B2",
+      "definition": "delta = M(A) - M(B); MCC of each model at its own validation-selected threshold",
+      "datasets": {
+        "devign": {
+          "n": 2732,
+          "groups": 2068,
+          "tau": {
+            "A": 0.35,
+            "B": 0.7
+          },
+          "valid_bootstrap_draws": 5000,
+          "A_metrics": {
+            "AP": 0.6332087466174213,
+            "AUROC": 0.656295872704173,
+            "MCC": 0.20220763855900029
+          },
+          "B_metrics": {
+            "AP": 0.4855719008723548,
+            "AUROC": 0.530472827714194,
+            "MCC": 0.05970792503495321
+          },
+          "delta": {
+            "AP": {
+              "value": 0.14763684574506653,
+              "ci95": [
+                0.10884224527864901,
+                0.1857158839443942
+              ]
+            },
+            "AUROC": {
+              "value": 0.12582304498997898,
+              "ci95": [
+                0.08669864703363912,
+                0.16720347565963126
+              ]
+            },
+            "MCC": {
+              "value": 0.14249971352404708,
+              "ci95": [
+                0.07869092655072851,
+                0.21024467332759916
+              ]
+            }
+          }
+        },
+        "reveal": {
+          "n": 2274,
+          "groups": 646,
+          "tau": {
+            "A": 0.1,
+            "B": 0.12
+          },
+          "valid_bootstrap_draws": 5000,
+          "A_metrics": {
+            "AP": 0.2678888517110678,
+            "AUROC": 0.7432985195269293,
+            "MCC": 0.23963649388924976
+          },
+          "B_metrics": {
+            "AP": 0.12209053039836235,
+            "AUROC": 0.566157576788905,
+            "MCC": 0.0644842051733298
+          },
+          "delta": {
+            "AP": {
+              "value": 0.14579832131270545,
+              "ci95": [
+                0.09253751512467862,
+                0.2080105071949483
+              ]
+            },
+            "AUROC": {
+              "value": 0.17714094273802428,
+              "ci95": [
+                0.12202691856457545,
+                0.2317220728321946
+              ]
+            },
+            "MCC": {
+              "value": 0.17515228871591998,
+              "ci95": [
+                0.10769542092223097,
+                0.2413587771827244
+              ]
+            }
+          }
+        }
+      },
+      "result_file": "model_comparison/sup_lr_vs_b2.json",
+      "result_sha256": "1508cf981d15fb76788e86fa179b3c3e85d0226713a8712ac4280f15115645ef"
     },
     {
       "id": "ablation_rq2_rq4/rq2_lave_vs_no_b2_flip",
