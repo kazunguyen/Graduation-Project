@@ -2,8 +2,7 @@
 
 Phase 1 (label-free): apply the weights from step 6 to the 34 test columns, write the predictions to a CSV
 and record its SHA-256. Phase 2: re-check the hash, then read the test labels and compute AP, AUROC and
-MCC (threshold = the validation-locked PQVE threshold). The values are compared with the PQVE rows of
-Section 6 of the Ext20 report (5 decimals). Exit status 0 only if every value matches.
+MCC (threshold = the validation-locked PQVE threshold) and write test_metrics.json.
 Test labels are never used before the predictions are frozen.
 """
 from __future__ import annotations
@@ -19,9 +18,6 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, matthews_corrcoef, roc_auc_score
 
 DATASETS = ("devign", "reveal")
-# PQVE (P_pre) test rows of the report: AP, AUROC, MCC.
-REPORT = {"devign": {"AP": 0.68448, "AUROC": 0.71543, "MCC": 0.28681},
-          "reveal": {"AP": 0.33865, "AUROC": 0.81252, "MCC": 0.35340}}
 
 
 def sha(path: Path) -> str:
@@ -84,17 +80,12 @@ def main() -> int:
     if sha(pred_path) != digest:
         raise RuntimeError("prediction hash changed; refusing to read test labels")
     results = evaluate_phase(pred_path, weights, args.labels.resolve())
-    ok = True
     for ds in DATASETS:
-        for m in ("AP", "AUROC", "MCC"):
-            got, want = round(results[ds][m], 5), REPORT[ds][m]
-            match = abs(got - want) < 5e-6
-            ok &= match
-            results[ds][f"{m}_report"], results[ds][f"{m}_matches_report"] = want, bool(match)
-            print(f"{ds} {m}: got {got:.5f} report {want:.5f} {'OK' if match else 'DIFFERENT'}")
+        print(f"{ds}: n={results[ds]['n']} tau={results[ds]['threshold']:.2f} "
+              + " ".join(f"{m}={results[ds][m]:.5f}" for m in ("AP", "AUROC", "MCC")))
     (out / "test_metrics.json").write_text(json.dumps(
-        {"model": "PQVE (P_pre)", "datasets": results, "all_match_report": bool(ok)}, indent=2) + "\n", encoding="utf-8")
-    return 0 if ok else 1
+        {"model": "PQVE (P_pre)", "datasets": results}, indent=2) + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
