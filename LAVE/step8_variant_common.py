@@ -83,14 +83,14 @@ def replace_b2(X: np.ndarray, names: list[str], b2_new: np.ndarray) -> np.ndarra
 
 
 def fit_and_score(Xv, yv, gv, Xt, penalty, seed):
-    C, ap = s6.select_c(Xv, yv, gv, penalty, seed)
+    C, ap, tau = s6.select_c(Xv, yv, gv, penalty, seed)
     prep = s6.prepare(Xv, penalty)
     theta, diag = s6.fit(s6.design(Xv, prep), yv, C, prep["penalty"])
     if not diag["converged"]:
         raise RuntimeError(f"final MM fit did not converge ({diag})")
     eta = np.column_stack([np.ones(len(Xt)), s6.design(Xt, prep)]) @ theta
     return 1.0 / (1.0 + np.exp(-eta)), {"selected_C": C, "OOF_AP_by_C": {str(c): v for c, v in ap.items()},
-                                        "iterations": diag["iterations"]}
+                                        "threshold_MCC_from_OOF": tau, "iterations": diag["iterations"]}
 
 
 def run(variant: str, description: str, transform: Callable, needs_nocpg: bool = False) -> int:

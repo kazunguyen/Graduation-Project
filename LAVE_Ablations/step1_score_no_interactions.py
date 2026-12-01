@@ -52,7 +52,8 @@ def select_c(X, y, groups, seed):
                 raise RuntimeError(f"fold {k} C={c}: MM fit did not converge ({diag})")
             oof[c][va] = np.column_stack([np.ones(len(Zva)), Zva]) @ theta
     ap = {c: float(average_precision_score(y, oof[c])) for c in s6.CS}
-    return max(s6.CS, key=lambda c: (ap[c], -c)), ap
+    best = max(s6.CS, key=lambda c: (ap[c], -c))
+    return best, ap, s6.threshold(y, 1.0 / (1.0 + np.exp(-oof[best])))
 
 
 def main() -> int:
@@ -77,7 +78,7 @@ def main() -> int:
     frames, locks = [], {}
     for ds in s6.DATASETS:
         ids_v, Xv, names, yv, gv, src = s6.load_validation(args.matrix_dir, args.labels, ds)
-        C, ap_by_c = select_c(Xv, yv, gv, args.cv_seed)
+        C, ap_by_c, tau = select_c(Xv, yv, gv, args.cv_seed)
         prep = s6.prepare(Xv, 1.0)
         theta, diag = s6.fit(main_design(Xv, prep), yv, C, np.ones(W))
         if not diag["converged"]:
@@ -89,7 +90,7 @@ def main() -> int:
         ids_t, Xt = ids_t[order], Xt[order]
         eta = np.column_stack([np.ones(len(Xt)), main_design(Xt, prep)]) @ theta
         frames.append(pd.DataFrame({"dataset": ds, "id": ids_t, VARIANT: 1.0 / (1.0 + np.exp(-eta))}))
-        locks[ds] = {"selected_C": C, "OOF_AP_by_C": {str(c): v for c, v in ap_by_c.items()},
+        locks[ds] = {"selected_C": C, "threshold_MCC_from_OOF": tau, "OOF_AP_by_C": {str(c): v for c, v in ap_by_c.items()},
                      "iterations": diag["iterations"], "columns": W, "validation_sources": src,
                      "test_matrix_sha256": s6.sha256(path)}
         print(f"{ds}: {VARIANT} C={C}", flush=True)

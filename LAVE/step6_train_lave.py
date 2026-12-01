@@ -8,7 +8,8 @@ Follows Section 5.3-5.4 of the Ext20 report:
     (penalty_j = 1 for the 47 main effects, --interaction-penalty for the 102 products),
     solved by majorization-minimization (quarter-Hessian majorizer);
   * C chosen from {0.001, 0.01, 0.05, 0.1, 1.0} by pooled grouped 3-fold OOF AP (ties -> smaller C),
-    then everything is refit on the whole validation split.
+    then everything is refit on the whole validation split;
+  * the model's own MCC threshold is the maximiser on the OOF probabilities of the chosen C (the same rule as PQVE).
 
 Only validation rows are used. No test labels, scores or matrices are read.
 """
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 from scipy.special import expit
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, matthews_corrcoef
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 
@@ -147,6 +148,12 @@ def load_validation(matrix_dir: Path, labels_path: Path, dataset: str):
 
 
 # ---------------------------------------------------------------- C selection + final fit
+def threshold(y, p):
+    """MCC-maximising threshold on 0.01..0.99 (ties: closest to 0.5, then the smaller), as in PQVE step 6."""
+    ts = np.arange(0.01, 1, 0.01)
+    return float(max(ts, key=lambda t: (matthews_corrcoef(y, p >= t), -abs(t - 0.5), -t)))
+
+
 def select_c(X, y, groups, interaction_penalty, seed):
     folds = list(StratifiedGroupKFold(3, shuffle=True, random_state=int(seed)).split(np.zeros(len(y)), y, groups))
     for tr, va in folds:
@@ -163,12 +170,12 @@ def select_c(X, y, groups, interaction_penalty, seed):
             oof[c][va] = np.column_stack([np.ones(len(Zva)), Zva]) @ theta
     ap = {c: float(average_precision_score(y, oof[c])) for c in CS}
     chosen = max(CS, key=lambda c: (ap[c], -c))
-    return chosen, ap
+    return chosen, ap, threshold(y, 1.0 / (1.0 + np.exp(-oof[chosen])))
 
 
 def train_dataset(dataset, matrix_dir, labels_path, interaction_penalty, seed):
     ids, X, names, y, groups, src = load_validation(matrix_dir, labels_path, dataset)
-    C, ap = select_c(X, y, groups, interaction_penalty, seed)
+    C, ap, tau = select_c(X, y, groups, interaction_penalty, seed)
     prep = prepare(X, interaction_penalty)
     theta, diag = fit(design(X, prep), y, C, prep["penalty"])
     if not diag["converged"]:
@@ -180,11 +187,11 @@ def train_dataset(dataset, matrix_dir, labels_path, interaction_penalty, seed):
         "family_mean": prep["f"].mean_, "family_scale": prep["f"].scale_,
         "signal_mean": prep["s"].mean_, "signal_scale": prep["s"].scale_,
         "interaction_mean": prep["inter_mean"], "interaction_scale": prep["inter_scale"],
-        "penalty_diagonal": prep["penalty"], "C": np.array(C),
+        "penalty_diagonal": prep["penalty"], "C": np.array(C), "threshold": np.array(tau),
     }
     meta = {"n_validation": int(len(y)), "positives": int(y.sum()), "groups": int(len(set(groups))),
             "C_grid": list(CS), "OOF_AP_by_C": {str(c): v for c, v in ap.items()}, "selected_C": C,
-            "cv_seed": int(seed), "interaction_penalty": float(interaction_penalty),
+            "threshold_MCC_from_OOF": tau, "cv_seed": int(seed), "interaction_penalty": float(interaction_penalty),
             "final_solver": diag, "sources": src}
     return arrays, meta
 
@@ -211,7 +218,7 @@ def main() -> None:
                              args.interaction_penalty, args.cv_seed)
         arrays.update({f"{ds}_{k}": v for k, v in a.items()})
         metas[ds] = m
-        print(f"{ds}: C={m['selected_C']} OOF_AP={m['OOF_AP_by_C']} "
+        print(f"{ds}: C={m['selected_C']} threshold={m['threshold_MCC_from_OOF']:.2f} OOF_AP={m['OOF_AP_by_C']} "
               f"iterations={m['final_solver']['iterations']}", flush=True)
     metadata = {"schema": "lave_model_weights_v1", "model": "LAVE (P_post)", "design_width": DESIGN_W,
                 "theta_layout": "intercept, 34 SRC-34, 10 LLM, 3 signals, 102 products",
