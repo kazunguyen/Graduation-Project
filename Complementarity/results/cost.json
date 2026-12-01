@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "locks": {
+      "anchors": "13a130d31748591bee80023ba2515352ae9198ad67af91c25b812294863aab0c",
+      "pre_post": "f743ee39b37b117256a82e5baf6a2d5628e1428b3c0cd4016d5b5748398fcd33"
+    },
+    "bootstrap": {
+      "draws": 5000,
+      "seed": 20261117,
+      "unit": "commit (Devign) / file (ReVeal), paired"
+    },
+    "definition": "delta = M(A) - M(B); every model at its own validation-selected threshold, B2 at its locked threshold"
+  },
+  "B2": {
+    "hardware": "Kaggle GPU run of the benchmark (llama.cpp, Q4_K_M); wall seconds per prompt from the records",
+    "devign/validation": {
+      "rows": 2732,
+      "mean_seconds_per_prompt": 6.690118425837852,
+      "seconds_per_1000_samples": 6690.118425837853
+    },
+    "devign/test": {
+      "rows": 2732,
+      "mean_seconds_per_prompt": 6.875460276044632,
+      "seconds_per_1000_samples": 6875.460276044632
+    },
+    "reveal/validation": {
+      "rows": 2273,
+      "mean_seconds_per_prompt": 5.857371707833239,
+      "seconds_per_1000_samples": 5857.371707833238
+    },
+    "reveal/test": {
+      "rows": 2274,
+      "mean_seconds_per_prompt": 6.102575255689518,
+      "seconds_per_1000_samples": 6102.575255689519
+    }
+  },
+  "CPU": {
+    "hardware": "this machine, CPU seconds of the process (all threads)",
+    "anchors": {
+      "devign": {
+        "static_metrics_1000_cpu_seconds": 0.4784700029999982,
+        "SUP-LR|42": {
+          "fit_cpu_seconds": 74.76136980999999,
+          "predict_1000_cpu_seconds": 0.17123128179999866
+        },
+        "SUP-LR|43": {
+          "fit_cpu_seconds": 70.17717396500001,
+          "predict_1000_cpu_seconds": 0.1886325777999957
+        },
+        "SUP-LR|44": {
+          "fit_cpu_seconds": 84.89146206999999,
+          "predict_1000_cpu_seconds": 0.13820344419999628
+        },
+        "SUP-MLP|42": {
+          "fit_cpu_seconds": 242.269483526,
+          "predict_1000_cpu_seconds": 0.14495148160000326
+        },
+        "SUP-MLP|43": {
+          "fit_cpu_seconds": 273.10423924699995,
+          "predict_1000_cpu_seconds": 0.12381068419999793
+        },
+        "SUP-MLP|44": {
+          "fit_cpu_seconds": 178.18202188199996,
+          "predict_1000_cpu_seconds": 0.12126146699999936
+        },
+        "SUP-METRIC|42": {
+          "fit_cpu_seconds": 12.468581178000022,
+          "predict_1000_cpu_seconds": 0.08523948360000304
+        },
+        "SUP-METRIC|43": {
+          "fit_cpu_seconds": 13.12843723100002,
+          "predict_1000_cpu_seconds": 0.16167510559998846
+        },
+        "SUP-METRIC|44": {
+          "fit_cpu_seconds": 11.857881419000023,
+          "predict_1000_cpu_seconds": 0.0713642105999952
+        }
+      },
+      "reveal": {
+        "static_metrics_1000_cpu_seconds": 0.3528950940000186,
+        "SUP-LR|42": {
+          "fit_cpu_seconds": 76.83048273899988,
+          "predict_1000_cpu_seconds": 0.3473850130000301
+        },
+        "SUP-LR|43": {
+          "fit_cpu_seconds": 77.29571927999996,
+          "predict_1000_cpu_seconds": 0.14924161579997416
+        },
+        "SUP-LR|44": {
+          "fit_cpu_seconds": 69.42717723099986,
+          "predict_1000_cpu_seconds": 0.18773101940000742
+        },
+        "SUP-MLP|42": {
+          "fit_cpu_seconds": 427.60530012699996,
+          "predict_1000_cpu_seconds": 0.08666302980000182
+        },
+        "SUP-MLP|43": {
+          "fit_cpu_seconds": 151.49391072699996,
+          "predict_1000_cpu_seconds": 0.0788299224000184
+        },
+        "SUP-MLP|44": {
+          "fit_cpu_seconds": 291.8077532880002,
+          "predict_1000_cpu_seconds": 0.08416597180003009
+        },
+        "SUP-METRIC|42": {
+          "fit_cpu_seconds": 7.752218174000063,
+          "predict_1000_cpu_seconds": 0.06254108459997951
+        },
+        "SUP-METRIC|43": {
+          "fit_cpu_seconds": 13.756058287000087,
+          "predict_1000_cpu_seconds": 0.11315248359996985
+        },
+        "SUP-METRIC|44": {
+          "fit_cpu_seconds": 18.39231228100016,
+          "predict_1000_cpu_seconds": 0.15406749320000018
+        }
+      }
+    },
+    "pre_post": {
+      "devign": {
+        "P_pre": {
+          "fit_cpu_seconds": 99.13355277100001,
+          "predict_1000_cpu_seconds": 0.08098393280000096
+        },
+        "P_post_B2": {
+          "fit_cpu_seconds": 131.09079504199997,
+          "predict_1000_cpu_seconds": 0.0671943381999995
+        }
+      },
+      "reveal": {
+        "P_pre": {
+          "fit_cpu_seconds": 118.13547328699997,
+          "predict_1000_cpu_seconds": 0.11439096959999233
+        },
+        "P_post_B2": {
+          "fit_cpu_seconds": 96.583797613,
+          "predict_1000_cpu_seconds": 0.07388230400000566
+        }
+      }
+    }
+  },
+  "note": "CodeT5 embeddings are cached and not recomputed; their cost is not included. SUP-METRIC and the 34 SRC-34 columns need the static code metrics (static_metrics_1000_cpu_seconds)."
+}

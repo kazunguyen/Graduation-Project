@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "locks": {
+      "anchors": "13a130d31748591bee80023ba2515352ae9198ad67af91c25b812294863aab0c",
+      "pre_post": "f743ee39b37b117256a82e5baf6a2d5628e1428b3c0cd4016d5b5748398fcd33"
+    },
+    "bootstrap": {
+      "draws": 5000,
+      "seed": 20261117,
+      "unit": "commit (Devign) / file (ReVeal), paired"
+    },
+    "definition": "delta = M(A) - M(B); every model at its own validation-selected threshold, B2 at its locked threshold"
+  },
+  "results": {
+    "devign": {
+      "H3B_GATE": {
+        "classifier": {
+          "tau": 0.5,
+          "accuracy": 0.6515373352855052,
+          "positive_rate": 0.41471449487554907
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.7,
+          "positive_rate": 0.6017569546120058,
+          "accuracy": 0.5208638360175696
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 1477,
+            "repair": 149,
+            "harm": 583,
+            "both_right": 479,
+            "both_wrong": 266
+          },
+          "y=1": {
+            "n": 1255,
+            "repair": 304,
+            "harm": 227,
+            "both_right": 491,
+            "both_wrong": 233
+          },
+          "total": {
+            "n": 2732,
+            "repair": 453,
+            "harm": 810,
+            "both_right": 970,
+            "both_wrong": 499,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.8173499267935578,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 415,
+            "harm": 718,
+            "oracle_accuracy": 0.8034407027818448
+          },
+          "ALL-1": {
+            "repair": 537,
+            "harm": 1062,
+            "oracle_accuracy": 0.8480966325036603
+          },
+          "RANDOM(rate=0.6018)": {
+            "repair": {
+              "mean": 486.3,
+              "q2.5": 462.325,
+              "q95": 508.4,
+              "q97.5": 512.2
+            },
+            "harm": {
+              "mean": 925.6,
+              "q2.5": 888.225,
+              "q95": 954.15,
+              "q97.5": 965.0749999999999
+            },
+            "oracle_accuracy_mean": 0.8295387994143484,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 453,
+          "random_q95": 508.4,
+          "holds": true
+        }
+      },
+      "SUP-LR": {
+        "classifier": {
+          "tau": 0.36000000000000004,
+          "accuracy": 0.58601756954612,
+          "positive_rate": 0.6742313323572474
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.7,
+          "positive_rate": 0.6017569546120058,
+          "accuracy": 0.5208638360175696
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 1477,
+            "repair": 337,
+            "harm": 327,
+            "both_right": 291,
+            "both_wrong": 522
+          },
+          "y=1": {
+            "n": 1255,
+            "repair": 144,
+            "harm": 332,
+            "both_right": 651,
+            "both_wrong": 128
+          },
+          "total": {
+            "n": 2732,
+            "repair": 481,
+            "harm": 659,
+            "both_right": 942,
+            "both_wrong": 650,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.7620790629575402,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 859,
+            "harm": 983,
+            "oracle_accuracy": 0.9004392386530015
+          },
+          "ALL-1": {
+            "repair": 272,
+            "harm": 618,
+            "oracle_accuracy": 0.6855783308931186
+          },
+          "RANDOM(rate=0.6018)": {
+            "repair": {
+              "mean": 504.6,
+              "q2.5": 475.6,
+              "q95": 526.0,
+              "q97.5": 526.0
+            },
+            "harm": {
+              "mean": 764.9,
+              "q2.5": 742.425,
+              "q95": 797.35,
+              "q97.5": 800.675
+            },
+            "oracle_accuracy_mean": 0.7707174231332357,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 481,
+          "random_q95": 526.0,
+          "holds": true
+        }
+      },
+      "P_pre": {
+        "classifier": {
+          "tau": 0.46,
+          "accuracy": 0.6438506588579795,
+          "positive_rate": 0.44363103953147875
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.7,
+          "positive_rate": 0.6017569546120058,
+          "accuracy": 0.5208638360175696
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 1477,
+            "repair": 180,
+            "harm": 564,
+            "both_right": 448,
+            "both_wrong": 285
+          },
+          "y=1": {
+            "n": 1255,
+            "repair": 297,
+            "harm": 249,
+            "both_right": 498,
+            "both_wrong": 211
+          },
+          "total": {
+            "n": 2732,
+            "repair": 477,
+            "harm": 813,
+            "both_right": 946,
+            "both_wrong": 496,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.8184480234260615,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 465,
+            "harm": 747,
+            "oracle_accuracy": 0.8140556368960469
+          },
+          "ALL-1": {
+            "repair": 508,
+            "harm": 1012,
+            "oracle_accuracy": 0.8297950219619327
+          },
+          "RANDOM(rate=0.6018)": {
+            "repair": {
+              "mean": 488.8,
+              "q2.5": 467.7,
+              "q95": 511.35,
+              "q97.5": 514.675
+            },
+            "harm": {
+              "mean": 907.1,
+              "q2.5": 870.325,
+              "q95": 931.5500000000001,
+              "q97.5": 946.275
+            },
+            "oracle_accuracy_mean": 0.8227672035139092,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 477,
+          "random_q95": 511.35,
+          "holds": true
+        }
+      }
+    },
+    "reveal": {
+      "H3B_GATE": {
+        "classifier": {
+          "tau": 0.16,
+          "accuracy": 0.8619173262972736,
+          "positive_rate": 0.13544415127528583
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.12,
+          "positive_rate": 0.5611257695690414,
+          "accuracy": 0.47053649956024624
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 2044,
+            "repair": 48,
+            "harm": 977,
+            "both_right": 871,
+            "both_wrong": 148
+          },
+          "y=1": {
+            "n": 230,
+            "repair": 73,
+            "harm": 34,
+            "both_right": 78,
+            "both_wrong": 45
+          },
+          "total": {
+            "n": 2274,
+            "repair": 121,
+            "harm": 1011,
+            "both_right": 949,
+            "both_wrong": 193,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.9151275285839929,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 196,
+            "harm": 112,
+            "oracle_accuracy": 0.9481090589270009
+          },
+          "ALL-1": {
+            "repair": 118,
+            "harm": 1848,
+            "oracle_accuracy": 0.9138082673702727
+          },
+          "RANDOM(rate=0.5611)": {
+            "repair": {
+              "mean": 150.95,
+              "q2.5": 134.95,
+              "q95": 162.5,
+              "q97.5": 167.25
+            },
+            "harm": {
+              "mean": 1080.05,
+              "q2.5": 1037.275,
+              "q95": 1117.75,
+              "q97.5": 1124.875
+            },
+            "oracle_accuracy_mean": 0.9282981530343009,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 121,
+          "random_q95": 162.5,
+          "holds": true
+        }
+      },
+      "SUP-LR": {
+        "classifier": {
+          "tau": 0.09999999999999999,
+          "accuracy": 0.7607739665787159,
+          "positive_rate": 0.25241864555848725
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.12,
+          "positive_rate": 0.5611257695690414,
+          "accuracy": 0.47053649956024624
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 2044,
+            "repair": 138,
+            "harm": 819,
+            "both_right": 781,
+            "both_wrong": 306
+          },
+          "y=1": {
+            "n": 230,
+            "repair": 60,
+            "harm": 39,
+            "both_right": 91,
+            "both_wrong": 40
+          },
+          "total": {
+            "n": 2274,
+            "repair": 198,
+            "harm": 858,
+            "both_right": 872,
+            "both_wrong": 346,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.8478452066842568,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 444,
+            "harm": 130,
+            "oracle_accuracy": 0.9560246262093228
+          },
+          "ALL-1": {
+            "repair": 100,
+            "harm": 1600,
+            "oracle_accuracy": 0.8047493403693932
+          },
+          "RANDOM(rate=0.5611)": {
+            "repair": {
+              "mean": 248.8,
+              "q2.5": 229.8,
+              "q95": 260.8,
+              "q97.5": 268.4
+            },
+            "harm": {
+              "mean": 947.9,
+              "q2.5": 904.9,
+              "q95": 989.65,
+              "q97.5": 995.8249999999999
+            },
+            "oracle_accuracy_mean": 0.8701846965699209,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 198,
+          "random_q95": 260.8,
+          "holds": true
+        }
+      },
+      "P_pre": {
+        "classifier": {
+          "tau": 0.16,
+          "accuracy": 0.8592788038698329,
+          "positive_rate": 0.13720316622691292
+        },
+        "expert": {
+          "model": "B2",
+          "tau": 0.12,
+          "positive_rate": 0.5611257695690414,
+          "accuracy": 0.47053649956024624
+        },
+        "repair_harm": {
+          "y=0": {
+            "n": 2044,
+            "repair": 44,
+            "harm": 968,
+            "both_right": 875,
+            "both_wrong": 157
+          },
+          "y=1": {
+            "n": 230,
+            "repair": 73,
+            "harm": 33,
+            "both_right": 78,
+            "both_wrong": 46
+          },
+          "total": {
+            "n": 2274,
+            "repair": 117,
+            "harm": 1001,
+            "both_right": 953,
+            "both_wrong": 203,
+            "invalid_expert": 0
+          }
+        },
+        "oracle_ceiling": 0.9107299912049253,
+        "reference_experts": {
+          "ALL-0": {
+            "repair": 201,
+            "harm": 111,
+            "oracle_accuracy": 0.9476693051890941
+          },
+          "ALL-1": {
+            "repair": 119,
+            "harm": 1843,
+            "oracle_accuracy": 0.9116094986807388
+          },
+          "RANDOM(rate=0.5611)": {
+            "repair": {
+              "mean": 152.8,
+              "q2.5": 136.95,
+              "q95": 162.8,
+              "q97.5": 170.39999999999998
+            },
+            "harm": {
+              "mean": 1075.9,
+              "q2.5": 1032.75,
+              "q95": 1118.45,
+              "q97.5": 1122.725
+            },
+            "oracle_accuracy_mean": 0.9264731750219877,
+            "n_random": 20,
+            "seed": 42
+          }
+        },
+        "criterion_repair_le_random_q95": {
+          "repairs": 117,
+          "random_q95": 162.8,
+          "holds": true
+        }
+      }
+    }
+  }
+}

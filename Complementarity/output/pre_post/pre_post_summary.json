@@ -1,0 +1,84 @@
+{
+  "devign": {
+    "n_validation": 2732,
+    "invalid_B2_test_rows": 0,
+    "P_pre": {
+      "columns": 34,
+      "C": 0.01,
+      "tau": 0.46,
+      "OOF_AP_by_C": {
+        "0.001": 0.6527087188768901,
+        "0.01": 0.6569910273590295,
+        "0.05": 0.6538367149161471,
+        "0.1": 0.6525562207581226,
+        "1.0": 0.6511201392397817
+      },
+      "fit_cpu_seconds": 99.13355277100001,
+      "fit_wall_seconds": 7.202513360999999,
+      "predict_1000_cpu_seconds": 0.08098393280000096,
+      "predict_1000_wall_seconds": 0.005522969000000444
+    },
+    "P_post_B2": {
+      "columns": 38,
+      "C": 0.01,
+      "tau": 0.45,
+      "OOF_AP_by_C": {
+        "0.001": 0.6526472348595362,
+        "0.01": 0.6560471896286599,
+        "0.05": 0.65343748935815,
+        "0.1": 0.6525780429126743,
+        "1.0": 0.6513098600592182
+      },
+      "fit_cpu_seconds": 131.09079504199997,
+      "fit_wall_seconds": 9.385588798,
+      "predict_1000_cpu_seconds": 0.0671943381999995,
+      "predict_1000_wall_seconds": 0.0045783618000001525
+    },
+    "P_pre_reproduces_PQVE": {
+      "max_abs_diff_vs_PQVE_frozen_predictions": 2.220446049250313e-16,
+      "C_equals_PQVE": true,
+      "tau_equals_PQVE": true
+    }
+  },
+  "reveal": {
+    "n_validation": 2273,
+    "invalid_B2_test_rows": 0,
+    "P_pre": {
+      "columns": 34,
+      "C": 0.01,
+      "tau": 0.16,
+      "OOF_AP_by_C": {
+        "0.001": 0.34904732725710946,
+        "0.01": 0.35521716176758333,
+        "0.05": 0.3466546802595945,
+        "0.1": 0.3426777273808111,
+        "1.0": 0.34008735765991
+      },
+      "fit_cpu_seconds": 118.13547328699997,
+      "fit_wall_seconds": 8.504505001999998,
+      "predict_1000_cpu_seconds": 0.11439096959999233,
+      "predict_1000_wall_seconds": 0.007140236000000755
+    },
+    "P_post_B2": {
+      "columns": 38,
+      "C": 0.01,
+      "tau": 0.17,
+      "OOF_AP_by_C": {
+        "0.001": 0.36018376856503787,
+        "0.01": 0.3688373516026244,
+        "0.05": 0.35715540154062214,
+        "0.1": 0.35327633595399854,
+        "1.0": 0.34862030108908487
+      },
+      "fit_cpu_seconds": 96.583797613,
+      "fit_wall_seconds": 7.595998535,
+      "predict_1000_cpu_seconds": 0.07388230400000566,
+      "predict_1000_wall_seconds": 0.004681057800000587
+    },
+    "P_pre_reproduces_PQVE": {
+      "max_abs_diff_vs_PQVE_frozen_predictions": 1.6653345369377348e-16,
+      "C_equals_PQVE": true,
+      "tau_equals_PQVE": true
+    }
+  }
+}

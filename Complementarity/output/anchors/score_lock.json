@@ -1,0 +1,30 @@
+{
+  "phase": "scored_without_test_labels",
+  "predictions_sha256": "13a130d31748591bee80023ba2515352ae9198ad67af91c25b812294863aab0c",
+  "summary_sha256": "26118d7c5923be4a54fa1097c1a566bc905d9e5401dc737e59cf4629b690b181",
+  "arms": [
+    "SUP-LR",
+    "SUP-MLP",
+    "SUP-METRIC"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "training_set": "frozen donor bank (train rows with keep_in_bank=true)",
+  "inputs": {
+    "devign": {
+      "train_manifest_sha256": "794ca637911bc3c67f7f9b869f7b9af48781c8e5511b102ffcadafa9bd243cc4",
+      "codet5_train_npz_sha256": "599a11adf411a08f0188f0f45a14b5e79c6e80debc71b8f479d58883555d0e99",
+      "codet5_validation_npz_sha256": "c96e98c6ed4e1ba0510dcff06c4fe850b98e596dc6c1bab92415d384ee42550d",
+      "codet5_test_npz_sha256": "a7dc1a7e10cedc10cd542c21e353a5611d3e1550c97e5f9985cf8429c59b4ec6"
+    },
+    "reveal": {
+      "train_manifest_sha256": "166a1b418ec2c5ad50d53ede4b8eac590a1f274294818c0eb7aa5fa44ee18d0b",
+      "codet5_train_npz_sha256": "b7fc1b9548e95f7eecf7c6789b5c99a73bb630c91daec565205b3fdf4367894f",
+      "codet5_validation_npz_sha256": "23a7623fbc4a83c3d23ecaafd5f5210b501994a849d6827a53e0558ec05e45ad",
+      "codet5_test_npz_sha256": "160bcec014676db0f4803a3872778f8339b261fa6f65adc0257185c99cb11940"
+    }
+  }
+}
