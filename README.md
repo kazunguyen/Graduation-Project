@@ -567,6 +567,6 @@ Danh sách tệp (SHA-256, kích thước) mà các bảng ở Phần V, VI, VII
 
 - **Output:** [manifest/manifest.json](manifest/manifest.json): `git`, `environment`, `tracked_files` (mọi tệp git theo dõi), `inputs`, `benchmark`, `lave`, `pqve`, `evaluation`.
 
-# VIII. Mốc có giám sát, cặp P_pre/P_post và routing
+# VIII. Mốc có giám sát, PQVE-B2 và routing
 
 Hướng dẫn chạy và kết quả: [Complementarity/README.md](Complementarity/README.md).

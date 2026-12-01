@@ -1,11 +1,11 @@
 # Complementarity
 
-Mốc có giám sát và giá trị bổ sung của LLM: SUP-LR, SUP-MLP, SUP-METRIC (3 seed) so với B2; cặp P_pre / P_post(B2); bảng sửa–hỏng và routing theo ngân sách gọi LLM; chi phí. Chạy trong WSL (Ubuntu 24.04) từ thư mục gốc repo, môi trường như [LAVE](../LAVE/README.md). Mỗi thư mục output phải mới hoặc rỗng.
+Mốc có giám sát và giá trị bổ sung của LLM: SUP-LR, SUP-MLP, SUP-METRIC (3 seed) so với B2; PQVE và PQVE-B2; bảng sửa–hỏng và routing theo ngân sách gọi LLM; chi phí. Chạy trong WSL (Ubuntu 24.04) từ thư mục gốc repo, môi trường như [LAVE](../LAVE/README.md). Mỗi thư mục output phải mới hoặc rỗng.
 
 | File | Việc |
 |---|---|
 | `step1_train_anchors.py` | Huấn luyện SUP-LR, SUP-MLP, SUP-METRIC trên donor bank, chọn ngưỡng trên validation, chấm điểm test (không đọc nhãn test) |
-| `step2_fit_pre_post.py` | Fit P_pre (34 cột SRC-34) và P_post(B2) (34 cột + 4 cột từ điểm B2) bằng công thức của PQVE, chấm điểm test |
+| `step2_fit_pqve_b2.py` | Fit PQVE (34 cột SRC-34) và PQVE-B2 (34 cột + 4 cột từ điểm B2) bằng công thức của PQVE, chấm điểm test |
 | `step3_evaluate.py` | H5.1, H5.2, bảng sửa–hỏng (expert hằng và ngẫu nhiên), routing 5/10/25% (H5.3), chi phí; đọc nhãn test sau khi kiểm SHA-256 của hai lock |
 | `summarize.py` | Gộp kết quả thành `results/summary.md` |
 | `run_all.sh` | Chạy cả bốn bước |
@@ -26,8 +26,8 @@ Chạy đủ mất khoảng 50 phút (SUP-MLP khoảng 25 phút, `step3_evaluate
 
 - **Output:**
   - `Complementarity/output/anchors/`: `anchor_scores.csv`, `anchor_summary.json`, `score_lock.json`.
-  - `Complementarity/output/pre_post/`: `pre_post_scores.csv`, `pre_post_summary.json`, `score_lock.json`.
-  - `Complementarity/results/`: `anchors_vs_b2.json`, `pre_post.json`, `repair_harm.json`, `routing.json`, `cost.json`, `summary.md`.
+  - `Complementarity/output/pqve_b2/`: `pqve_b2_scores.csv`, `pqve_b2_summary.json`, `score_lock.json`.
+  - `Complementarity/results/`: `anchors_vs_b2.json`, `pqve_b2.json`, `repair_harm.json`, `routing.json`, `cost.json`, `summary.md`.
 
 ### Tính lại các bảng từ điểm đã lưu
 
@@ -61,18 +61,18 @@ H5.1:
 | devign | +0,1425 | 0,6563 | không đạt | không đạt |
 | reveal | +0,1752 | 0,7433 | đạt | đạt |
 
-P_post(B2) − P_pre:
+PQVE-B2 − PQVE:
 
-| Dataset | MCC(P_pre) | MCC(P_post) | ΔAUROC [CI 95%] | ΔMCC [CI 95%] | Kết luận (δ = 0,02) | H5.2 |
+| Dataset | MCC(PQVE) | MCC(PQVE-B2) | ΔAUROC [CI 95%] | ΔMCC [CI 95%] | Kết luận (δ = 0,02) | H5.2 |
 |---|---|---|---|---|---|---|
 | devign | 0,2813 | 0,2837 | +0,0011 [−0,0003; +0,0025] | +0,0025 [−0,0110; +0,0168] | loại trừ lợi ích ≥ δ | đạt |
 | reveal | 0,3368 | 0,3371 | −0,0008 [−0,0049; +0,0032] | +0,0003 [−0,0164; +0,0151] | loại trừ lợi ích ≥ δ | đạt |
 
-Sửa–hỏng (bộ phân loại H3B_GATE, expert B2) và routing:
+Sửa–hỏng và routing (bộ phân loại nền SUP-GATE là cột `p_gate`, cột 6 của SRC-34; expert là B2):
 
 | Dataset | B2 sửa | B2 làm hỏng | Expert ngẫu nhiên sửa | ΔBA(benefit − random), q = 10% | Cận trên CI < 0,01 | Sửa ≤ q95 ngẫu nhiên |
 |---|---|---|---|---|---|---|
 | devign | 453 | 810 | 486,3 (q95 508,4) | +0,0187 [+0,0102; +0,0270] | không đạt | đạt |
 | reveal | 121 | 1011 | 150,9 (q95 162,5) | −0,0292 [−0,0522; −0,0085] | đạt | đạt |
 
-Chi phí cho 1.000 mẫu test: B2 6.875 giây GPU (Devign) và 6.103 giây GPU (ReVeal); SUP-LR, SUP-MLP, SUP-METRIC dự đoán trong tối đa 0,47 CPU-giây (chưa tính tạo embedding CodeT5 và 26 chỉ số mã tĩnh); huấn luyện 10–568 CPU-giây. Chi tiết trong `results/summary.md`.
+Chi phí cho 1.000 mẫu test: B2 6.875 giây GPU (Devign) và 6.103 giây GPU (ReVeal); SUP-LR, SUP-MLP, SUP-METRIC dự đoán trong tối đa 0,30 CPU-giây (chưa tính tạo embedding CodeT5 và 26 chỉ số mã tĩnh); huấn luyện 9–329 CPU-giây. Chi tiết trong `results/summary.md`.
