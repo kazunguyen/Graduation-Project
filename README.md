@@ -466,7 +466,7 @@ Tỷ lệ dự đoán đổi so với B2 tại ngưỡng B2 đã khóa:
 
 ## 3. Benchmark của LAVE và PQVE
 
-- **File:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json) (LAVE, PQVE, B2, B0; Phần IV) và [PQVE/output/test/test_metrics.json](PQVE/output/test/test_metrics.json) (PQVE; Phần III, Mục 3).
+- **File:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json) (LAVE, PQVE, B2, B0, SUP-LR; Phần IV) và [PQVE/output/test/test_metrics.json](PQVE/output/test/test_metrics.json) (PQVE; Phần III, Mục 3).
 - **Test split;** MCC của mỗi mô hình ở ngưỡng riêng của nó: LAVE và PQVE theo ngưỡng cực đại MCC trên OOF validation của chính mô hình; B2 và B0 theo [thresholds.json](GRACE/benchmarking/thresholds.json).
 
 | Mô hình | Devign AP | Devign AUROC | Devign MCC | ReVeal AP | ReVeal AUROC | ReVeal MCC |
@@ -475,13 +475,16 @@ Tỷ lệ dự đoán đổi so với B2 tại ngưỡng B2 đã khóa:
 | PQVE (P_pre) | 0,6849 | 0,7123 | 0,2813 | 0,3369 | 0,7839 | 0,3368 |
 | B2 | 0,4856 | 0,5305 | 0,0597 | 0,1221 | 0,5662 | 0,0645 |
 | B0 | 0,5153 | 0,5405 | 0,0922 | 0,1260 | 0,5740 | 0,0874 |
+| SUP-LR | 0,6332 | 0,6563 | 0,2022 | 0,2679 | 0,7433 | 0,2396 |
 
 ## 4. So sánh theo cặp và đóng góp của từng thành phần LAVE
 
 - **File:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json) (tất cả phép so sánh), kết quả từng phép so sánh trong [model_comparison/](evaluating/results/pen1/model_comparison) và [ablation_rq2_rq4/](evaluating/results/pen1/ablation_rq2_rq4), bảng tổng hợp ở `summary.md` cùng thư mục.
 - **Δ = M(A) − M(B)** trên test split, CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117), MCC của mỗi mô hình ở ngưỡng riêng của nó.
 
-### 4.1. So sánh theo cặp giữa LAVE, PQVE, B2 và B0
+### 4.1. So sánh theo cặp giữa LAVE, PQVE, B2, B0 và SUP-LR
+
+SUP-LR: hồi quy logistic trên embedding CodeT5 đóng băng (cột đầu trong 8 cột SUP của LAVE, fit trên donor bank), ngưỡng chọn trên validation.
 
 | So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|
@@ -497,6 +500,8 @@ Tỷ lệ dự đoán đổi so với B2 tại ngưỡng B2 đã khóa:
 | PQVE − B0 | reveal | +0,2110 [+0,1535; +0,2707] | +0,2099 [+0,1551; +0,2636] | +0,2493 [+0,1760; +0,3228] |
 | B2 − B0 | devign | −0,0297 [−0,0489; −0,0101] | −0,0100 [−0,0280; +0,0078] | −0,0325 [−0,0750; +0,0106] |
 | B2 − B0 | reveal | −0,0039 [−0,0188; +0,0089] | −0,0079 [−0,0357; +0,0183] | −0,0229 [−0,0630; +0,0153] |
+| SUP-LR − B2 | devign | +0,1476 [+0,1088; +0,1857] | +0,1258 [+0,0867; +0,1672] | +0,1425 [+0,0787; +0,2102] |
+| SUP-LR − B2 | reveal | +0,1458 [+0,0925; +0,2080] | +0,1771 [+0,1220; +0,2317] | +0,1752 [+0,1077; +0,2414] |
 
 ### 4.2. Đóng góp của từng thành phần LAVE (bỏ từng thành phần, và so với PQVE)
 
