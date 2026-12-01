@@ -61,14 +61,14 @@ def embeddings(ds: str, split: str, ids: np.ndarray) -> np.ndarray:
 
 
 def donor_rows(ds: str):
+    """Donor-bank rows in the frozen train file order, as H3-B fits them (the row order changes where L-BFGS stops)."""
     ids, y = [], []
     with (U.FREEZE / ds / "train_manifest.jsonl").open(encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
             if r["keep_in_bank"]:
                 ids.append(str(r["id"])); y.append(int(r["label"]))
-    order = np.argsort(ids, kind="stable")
-    return np.array(ids)[order], np.array(y)[order]
+    return np.array(ids), np.array(y)
 
 
 def main() -> int:
@@ -119,9 +119,9 @@ def main() -> int:
                         "fit_cpu_seconds": fit.cpu, "fit_wall_seconds": fit.wall,
                         "predict_1000_cpu_seconds": pred.cpu / 5, "predict_1000_wall_seconds": pred.wall / 5,
                         "iterations": int(np.max(getattr(est, "n_iter_", 0)))}
-                if arm == "SUP-LR":
-                    lg = np.log(np.clip(p_t, 1e-12, 1 - 1e-12) / np.clip(1 - p_t, 1e-12, 1))
-                    info["corr_test_logit_with_H3B_semantic_LR_column"] = float(np.corrcoef(lg, h3b)[0, 1])
+                if arm == "SUP-LR":                         # must equal column 1 of SRC-34 (H3-B semantic LR)
+                    q = np.clip(p_t, 1e-6, 1 - 1e-6)
+                    info["max_abs_test_logit_diff_vs_H3B_semantic_LR_column"] = float(np.max(np.abs(np.log(q / (1 - q)) - h3b)))
                 summary[ds]["arms"][f"{arm}|{seed}"] = info
                 for split, ids, p in (("validation", ids_v, p_v), ("test", ids_t, p_t)):
                     rows.append(pd.DataFrame({"dataset": ds, "split": split, "id": ids, "arm": arm, "seed": seed, "score": p}))
