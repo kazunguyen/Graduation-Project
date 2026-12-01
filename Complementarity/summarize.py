@@ -42,7 +42,7 @@ def main() -> None:
     ap.add_argument("--results-dir", type=Path, default=Path(__file__).resolve().parent / "results")
     r = ap.parse_args().results_dir
     load = lambda n: json.loads((r / f"{n}.json").read_text(encoding="utf-8"))
-    anchors, prepost, rh, routing, cost = (load(n) for n in ("anchors_vs_b2", "pre_post", "repair_harm", "routing", "cost"))
+    anchors, pqve_b2, rh, routing, cost = (load(n) for n in ("anchors_vs_b2", "pqve_b2", "repair_harm", "routing", "cost"))
     out = ["# Kết quả (test split, mỗi mô hình ở ngưỡng riêng; Δ = M(A) − M(B), CI 95% bootstrap ghép cặp theo nhóm)", ""]
 
     # 1. anchors
@@ -68,15 +68,15 @@ def main() -> None:
     out += ["H5.1 (ΔMCC(SUP-LR − B2) ≥ 0,15 với CI trên 0; AUROC(SUP-LR) ≥ 0,68):", "",
             table(["Dataset", "ΔMCC", "AUROC(SUP-LR)", "ΔMCC ≥ 0,15 và CI trên 0", "AUROC ≥ 0,68"], rows), ""]
 
-    # 2. P_pre / P_post
+    # 2. PQVE / PQVE-B2
     rows = []
     for ds in DS:
-        p = prepost["results"][ds]
+        p = pqve_b2["results"][ds]
         rows.append([ds, num(p["B"]["AP"]), num(p["B"]["AUROC"]), num(p["B"]["MCC"]), num(p["A"]["AP"]), num(p["A"]["AUROC"]), num(p["A"]["MCC"]),
                      delta(p["delta"]["AP"]), delta(p["delta"]["AUROC"]), delta(p["delta"]["MCC"]), VERDICT[p["verdict_MCC"]]])
-    out += ["## 2. P_post(B2) − P_pre", "",
-            table(["Dataset", "P_pre AP", "AUROC", "MCC", "P_post AP", "AUROC", "MCC", "ΔAP", "ΔAUROC", "ΔMCC", "Kết luận ΔMCC (δ = 0,02)"], rows), ""]
-    h52 = [[ds, "đạt" if list(prepost["results"][ds].values())[-1] else "không đạt"] for ds in DS]
+    out += ["## 2. PQVE-B2 − PQVE", "",
+            table(["Dataset", "PQVE AP", "AUROC", "MCC", "PQVE-B2 AP", "AUROC", "MCC", "ΔAP", "ΔAUROC", "ΔMCC", "Kết luận ΔMCC (δ = 0,02)"], rows), ""]
+    h52 = [[ds, "đạt" if list(pqve_b2["results"][ds].values())[-1] else "không đạt"] for ds in DS]
     out += ["H5.2 (cận trên CI của ΔMCC < 0,02):", "", table(["Dataset", "H5.2"], h52), ""]
 
     # 3. repair / harm
@@ -98,7 +98,7 @@ def main() -> None:
     # 4. routing
     out += ["## 4. Routing theo ngân sách gọi LLM", ""]
     for ds in DS:
-        for name in ("H3B_GATE", "SUP-LR", "P_pre"):
+        for name in ("SUP-GATE", "SUP-LR", "PQVE"):
             rt = routing["results"][ds][name]
             rows = []
             for row in rt["rows"]:
@@ -112,7 +112,7 @@ def main() -> None:
     for ds in DS:
         h = routing["results"][ds]["H5.3"]
         rows.append([ds, delta({"value": h["delta_BA_benefit_minus_random_at_10pct"], "ci95": h["ci95"]})] + ["đạt" if v else "không đạt" for v in h["criteria"].values()])
-    out += ["H5.3 (bộ phân loại H3B_GATE, q = 10%):", "",
+    out += ["H5.3 (bộ phân loại SUP-GATE, q = 10%):", "",
             table(["Dataset", "ΔBA(benefit − random) [CI 95%]", "Cận trên CI < 0,01", "Số ca sửa ≤ q95 expert ngẫu nhiên"], rows), ""]
 
     # 5. cost
@@ -124,7 +124,7 @@ def main() -> None:
         for arm, v in cost["CPU"]["anchors"][ds].items():
             if isinstance(v, dict):
                 rows.append([ds, arm.replace("|", " seed "), num(v["fit_cpu_seconds"], 1), num(v["predict_1000_cpu_seconds"], 4)])
-        for m, v in cost["CPU"]["pre_post"][ds].items():
+        for m, v in cost["CPU"]["pqve_b2"][ds].items():
             rows.append([ds, m, num(v["fit_cpu_seconds"], 2), num(v["predict_1000_cpu_seconds"], 4)])
         rows.append([ds, "26 chỉ số mã tĩnh (1.000 hàm)", "—", num(cost["CPU"]["anchors"][ds]["static_metrics_1000_cpu_seconds"], 2)])
     out += [table(["Dataset", "Mô hình", "Huấn luyện (CPU-giây)", "Dự đoán 1.000 mẫu (giây; B2 là GPU-giây)"], rows), ""]

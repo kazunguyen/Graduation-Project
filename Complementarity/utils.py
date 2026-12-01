@@ -2,7 +2,7 @@
 
 Statistics and the label table come from evaluating/common.py (paired group bootstrap, 5,000 draws, seed 20261117,
 groups = commit / file); the meta-model recipe (StandardScaler + L2 logistic regression, C grid, grouped 3-fold OOF,
-MCC threshold rule) is PQVE's (PQVE/step6_train_pqve.py), so P_pre and P_post(B2) use exactly the same folds,
+MCC threshold rule) is PQVE's (PQVE/step6_train_pqve.py), so PQVE and PQVE-B2 use exactly the same folds,
 scaler, C grid and threshold rule.
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def b2_tau(ds: str) -> float:
 
 # ------------------------------------------------------------------ meta-model (PQVE recipe)
 def expert_features(s, valid, p_gate):
-    """The four expert columns of H3-B: value, valid flag, value x p_gate, value - p_gate (invalid expert: 0.5, flag 0)."""
+    """The four columns made from the B2 score: value, valid flag, value x p_gate, value - p_gate (invalid expert: 0.5, flag 0)."""
     v = np.where(valid, s, 0.5)
     return np.column_stack([v, valid.astype(float), v * p_gate, v - p_gate])
 

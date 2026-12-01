@@ -1,4 +1,4 @@
-"""Evaluation on the test split: supervised anchors vs B2 (H5.1), P_post(B2) vs P_pre (H5.2), repair/harm table with
+"""Evaluation on the test split: supervised anchors vs B2 (H5.1), PQVE-B2 vs PQVE (H5.2), repair/harm table with
 constant and random experts, routing by LLM-call budget (H5.3) and cost.
 
 Reads the frozen scores of step1/step2 (their SHA-256 is checked against the locks before any test label is read) and the
@@ -8,7 +8,7 @@ seed 20261117, groups = commit / file).
 
 Run (WSL, from the repository root):
 
-    python Complementarity/step3_evaluate.py [--anchors-dir DIR] [--pre-post-dir DIR] [--output-dir DIR]
+    python Complementarity/step3_evaluate.py [--anchors-dir DIR] [--pqve-b2-dir DIR] [--output-dir DIR]
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ import utils as U  # noqa: E402
 ARMS = ("SUP-LR", "SUP-MLP", "SUP-METRIC")
 SEEDS = (42, 43, 44)
 H51_MCC, H51_AUROC = 0.15, 0.68          # H5.1: delta MCC(SUP-LR - B2) >= 0.15 with CI above 0; AUROC(SUP-LR) >= 0.68
-H52_MARGIN = 0.02                        # H5.2: upper CI of delta MCC(P_post - P_pre) < 0.02
+H52_MARGIN = 0.02                        # H5.2: upper CI of delta MCC(PQVE-B2 - PQVE) < 0.02
 H53_BA = 0.01                            # H5.3: upper CI of delta BA(benefit - random) at q = 10% < 0.01
 HISTORY = U.REPO / "GRACE/history"
 
@@ -177,17 +177,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     here = Path(__file__).resolve().parent
     ap.add_argument("--anchors-dir", type=Path, default=here / "output/anchors")
-    ap.add_argument("--pre-post-dir", type=Path, default=here / "output/pre_post")
+    ap.add_argument("--pqve-b2-dir", type=Path, default=here / "output/pqve_b2")
     ap.add_argument("--output-dir", type=Path, default=here / "results")
     args = ap.parse_args()
     lock_a = check_lock(args.anchors_dir, {"predictions_sha256": "anchor_scores.csv", "summary_sha256": "anchor_summary.json"})
-    lock_p = check_lock(args.pre_post_dir, {"predictions_sha256": "pre_post_scores.csv", "summary_sha256": "pre_post_summary.json"})
+    lock_p = check_lock(args.pqve_b2_dir, {"predictions_sha256": "pqve_b2_scores.csv", "summary_sha256": "pqve_b2_summary.json"})
     anchors = pd.read_csv(args.anchors_dir / "anchor_scores.csv", dtype={"id": str})
-    prepost = pd.read_csv(args.pre_post_dir / "pre_post_scores.csv", dtype={"id": str})
+    pqve_scores = pd.read_csv(args.pqve_b2_dir / "pqve_b2_scores.csv", dtype={"id": str})
     a_sum = json.loads((args.anchors_dir / "anchor_summary.json").read_text(encoding="utf-8"))
-    p_sum = json.loads((args.pre_post_dir / "pre_post_summary.json").read_text(encoding="utf-8"))
+    p_sum = json.loads((args.pqve_b2_dir / "pqve_b2_summary.json").read_text(encoding="utf-8"))
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    names = ("anchors_vs_b2", "pre_post", "repair_harm", "routing", "cost")
+    names = ("anchors_vs_b2", "pqve_b2", "repair_harm", "routing", "cost")
     if any((args.output_dir / f"{n}.json").exists() for n in names):
         raise FileExistsError(f"results already exist in {args.output_dir}; use a new folder")
 
@@ -228,24 +228,24 @@ def main() -> int:
                                      f"AUROC(SUP-LR) >= {H51_AUROC}": bool(lr["A"]["AUROC"] >= H51_AUROC)}}
         res["anchors_vs_b2"][ds] = {"B2_tau": tau_b2, "arms": arms}
 
-        # --- P_post(B2) vs P_pre (H5.2)
-        pre, post = score(prepost, "P_pre", "test", ids), score(prepost, "P_post_B2", "test", ids)
-        t_pre, t_post = p_sum[ds]["P_pre"]["tau"], p_sum[ds]["P_post_B2"]["tau"]
+        # --- PQVE-B2 vs PQVE (H5.2)
+        pre, post = score(pqve_scores, "PQVE", "test", ids), score(pqve_scores, "PQVE-B2", "test", ids)
+        t_pre, t_post = p_sum[ds]["PQVE"]["tau"], p_sum[ds]["PQVE-B2"]["tau"]
         r = U.ev.paired_delta(y, grp, post, pre, t_post, t_pre)
         lo, hi = r["delta"]["MCC"]["ci95"]
-        res["pre_post"][ds] = {"A": "P_post_B2", "B": "P_pre", "tau_A": t_post, "tau_B": t_pre, **r,
+        res["pqve_b2"][ds] = {"A": "PQVE-B2", "B": "PQVE", "tau_A": t_post, "tau_B": t_pre, **r,
                                "verdict_MCC": verdict(r["delta"]["MCC"]["value"], lo, hi, H52_MARGIN),
                                f"H5.2 (upper CI of delta MCC < {H52_MARGIN})": bool(hi < H52_MARGIN)}
 
-        # --- baselines: H3-B gate, SUP-LR (seed 42), P_pre
+        # --- baselines: SUP-GATE (p_gate column), SUP-LR (seed 42), PQVE
         (ids_xv, X_v), (ids_xt, X_t) = U.x34(ds, "validation"), U.x34(ds, "test")
         if not (np.array_equal(ids_xv, ids_v) and np.array_equal(ids_xt, ids)):
             raise ValueError(f"{ds}: SRC-34 IDs differ from the frozen label table")
         p_gate_v, p_gate_t = X_v[:, U.P_GATE_COLUMN], X_t[:, U.P_GATE_COLUMN]
-        base = {"H3B_GATE": (p_gate_v, p_gate_t, U.pq.threshold(y_v, p_gate_v)),
+        base = {"SUP-GATE": (p_gate_v, p_gate_t, U.pq.threshold(y_v, p_gate_v)),
                 "SUP-LR": (score(anchors, "score", "validation", ids_v, arm="SUP-LR", seed=42),
                            score(anchors, "score", "test", ids, arm="SUP-LR", seed=42), a_sum[ds]["arms"]["SUP-LR|42"]["tau"]),
-                "P_pre": (score(prepost, "P_pre", "validation", ids_v), pre, t_pre)}
+                "PQVE": (score(pqve_scores, "PQVE", "validation", ids_v), pre, t_pre)}
         g_hat = np.where(valid, (b2 >= tau_b2).astype(int), 0)
         g_val = np.where(valid_v, (b2_v >= tau_b2).astype(int), 0)
         tie = np.array([int(hashlib.sha256(i.encode()).hexdigest()[:8], 16) for i in ids])
@@ -264,12 +264,12 @@ def main() -> int:
                 "criterion_repair_le_random_q95": {"repairs": table["total"]["repair"], "random_q95": rand["q95"],
                                                    "holds": bool(table["total"]["repair"] <= rand["q95"])}}
             res["routing"][ds][name] = routing((p_v, p_t, tau), data, W)
-        r = res["routing"][ds]["H3B_GATE"]
+        r = res["routing"][ds]["SUP-GATE"]
         c10 = [c for c in r["contrasts"] if c["q"] == 0.10 and c["metric"] == "balanced_accuracy"][0]["benefit_minus_random"]
         res["routing"][ds]["H5.3"] = {
-            "baseline": "H3B_GATE", "delta_BA_benefit_minus_random_at_10pct": c10["value"], "ci95": c10["ci95"],
+            "baseline": "SUP-GATE", "delta_BA_benefit_minus_random_at_10pct": c10["value"], "ci95": c10["ci95"],
             "criteria": {f"upper CI of delta BA(benefit - random) at q=10% < {H53_BA}": bool(c10["ci95"][1] < H53_BA),
-                         "LLM repairs <= q95 of the random expert": res["repair_harm"][ds]["H3B_GATE"]["criterion_repair_le_random_q95"]["holds"]}}
+                         "LLM repairs <= q95 of the random expert": res["repair_harm"][ds]["SUP-GATE"]["criterion_repair_le_random_q95"]["holds"]}}
         print(f"{ds}: done", flush=True)
 
     cost = {"B2": {"hardware": "Kaggle GPU run of the benchmark (llama.cpp, Q4_K_M); wall seconds per prompt from the records",
@@ -278,12 +278,12 @@ def main() -> int:
                     "anchors": {ds: {"static_metrics_1000_cpu_seconds": a_sum[ds]["static_metrics_1000_cpu_seconds"],
                                      **{k: {x: v[x] for x in ("fit_cpu_seconds", "predict_1000_cpu_seconds")} for k, v in a_sum[ds]["arms"].items()}}
                                 for ds in U.DATASETS},
-                    "pre_post": {ds: {m: {x: p_sum[ds][m][x] for x in ("fit_cpu_seconds", "predict_1000_cpu_seconds")} for m in ("P_pre", "P_post_B2")}
+                    "pqve_b2": {ds: {m: {x: p_sum[ds][m][x] for x in ("fit_cpu_seconds", "predict_1000_cpu_seconds")} for m in ("PQVE", "PQVE-B2")}
                                  for ds in U.DATASETS}},
             "note": "CodeT5 embeddings are cached and not recomputed; their cost is not included. SUP-METRIC and the 34 SRC-34 columns "
                     "need the static code metrics (static_metrics_1000_cpu_seconds)."}
     res["cost"] = cost
-    meta = {"locks": {"anchors": lock_a["predictions_sha256"], "pre_post": lock_p["predictions_sha256"]},
+    meta = {"locks": {"anchors": lock_a["predictions_sha256"], "pqve_b2": lock_p["predictions_sha256"]},
             "bootstrap": {"draws": U.ev.DRAWS, "seed": U.ev.SEED, "unit": "commit (Devign) / file (ReVeal), paired"},
             "definition": "delta = M(A) - M(B); every model at its own validation-selected threshold, B2 at its locked threshold"}
     for name, body in res.items():

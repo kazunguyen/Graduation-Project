@@ -4,7 +4,7 @@ Training set: the frozen donor bank (train rows with keep_in_bank=true; Devign 2
 of every arm/seed is the MCC maximiser on the validation split (0.01..0.99, ties: closest to 0.5, then smaller).
   SUP-LR      StandardScaler + L2 logistic regression (C = 1) on the 768-d frozen CodeT5 embedding
   SUP-MLP     StandardScaler + MLP (128 hidden units, early stopping) on the same embedding
-  SUP-METRIC  StandardScaler + L2 logistic regression (C = 1) on the 26 static code metrics of H3-B
+  SUP-METRIC  StandardScaler + L2 logistic regression (C = 1) on the 26 static code metrics (LAVE step 2)
 CodeT5 is never run: the cached vectors prepared by LAVE step 1 are used. No test label is read. Also records CPU and
 wall seconds of every fit and of predicting 1,000 rows.
 
@@ -61,7 +61,7 @@ def embeddings(ds: str, split: str, ids: np.ndarray) -> np.ndarray:
 
 
 def donor_rows(ds: str):
-    """Donor-bank rows in the frozen train file order, as H3-B fits them (the row order changes where L-BFGS stops)."""
+    """Donor-bank rows in the frozen train file order, as LAVE step 1 fits the SUP columns (the row order changes where L-BFGS stops)."""
     ids, y = [], []
     with (U.FREEZE / ds / "train_manifest.jsonl").open(encoding="utf-8") as f:
         for line in f:
@@ -96,7 +96,7 @@ def main() -> int:
         N = {"train": numeric([raw["train"][i] for i in ids_tr]), "validation": numeric([raw["validation"][i] for i in ids_v]),
              "test": numeric([raw["test"][i] for i in ids_t])}
         print(f"{ds}: train donors {len(ids_tr)} (positives {int(y_tr.sum())}), validation {len(ids_v)}, test {len(ids_t)}", flush=True)
-        h3b = U.x34(ds, "test")[1][:, 0]                   # H3-B semantic LR logit (column 1 of SRC-34), label-free
+        h3b = U.x34(ds, "test")[1][:, 0]                   # SUP-LR logit column of SRC-34 (column 1), label-free
         with U.Timer() as metrics_time:                    # cost of the 26 static metrics for 1,000 test functions
             numeric([raw["test"][i] for i in ids_t[:1000]])
         summary[ds] = {"n_train_donors": int(len(ids_tr)), "train_positives": int(y_tr.sum()),
@@ -119,9 +119,9 @@ def main() -> int:
                         "fit_cpu_seconds": fit.cpu, "fit_wall_seconds": fit.wall,
                         "predict_1000_cpu_seconds": pred.cpu / 5, "predict_1000_wall_seconds": pred.wall / 5,
                         "iterations": int(np.max(getattr(est, "n_iter_", 0)))}
-                if arm == "SUP-LR":                         # must equal column 1 of SRC-34 (H3-B semantic LR)
+                if arm == "SUP-LR":                         # must equal column 1 of SRC-34 (the SUP-LR column of LAVE step 1)
                     q = np.clip(p_t, 1e-6, 1 - 1e-6)
-                    info["max_abs_test_logit_diff_vs_H3B_semantic_LR_column"] = float(np.max(np.abs(np.log(q / (1 - q)) - h3b)))
+                    info["max_abs_test_logit_diff_vs_SRC34_column_1"] = float(np.max(np.abs(np.log(q / (1 - q)) - h3b)))
                 summary[ds]["arms"][f"{arm}|{seed}"] = info
                 for split, ids, p in (("validation", ids_v, p_v), ("test", ids_t, p_t)):
                     rows.append(pd.DataFrame({"dataset": ds, "split": split, "id": ids, "arm": arm, "seed": seed, "score": p}))
