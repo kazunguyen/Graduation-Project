@@ -63,16 +63,16 @@ H5.1:
 
 PQVE-B2 − PQVE:
 
-| Dataset | MCC(PQVE) | MCC(PQVE-B2) | ΔAUROC [CI 95%] | ΔMCC [CI 95%] | Kết luận (δ = 0,02) | H5.2 |
-|---|---|---|---|---|---|---|
-| devign | 0,2813 | 0,2837 | +0,0011 [−0,0003; +0,0025] | +0,0025 [−0,0110; +0,0168] | loại trừ lợi ích ≥ δ | đạt |
-| reveal | 0,3368 | 0,3371 | −0,0008 [−0,0049; +0,0032] | +0,0003 [−0,0164; +0,0151] | loại trừ lợi ích ≥ δ | đạt |
+| Dataset | MCC(PQVE) | MCC(PQVE-B2) | ΔAUROC [CI 95%] | ΔMCC [CI 95%] | Kết luận (δ = 0,02) | H5.2 | ΔMCC ở ngưỡng chung của PQVE |
+|---|---|---|---|---|---|---|---|
+| devign | 0,2813 | 0,2837 | +0,0011 [−0,0003; +0,0025] | +0,0025 [−0,0110; +0,0168] | loại trừ lợi ích ≥ δ | đạt | +0,0135 [+0,0013; +0,0255] |
+| reveal | 0,3368 | 0,3371 | −0,0008 [−0,0049; +0,0032] | +0,0003 [−0,0164; +0,0151] | loại trừ lợi ích ≥ δ | đạt | +0,0013 [−0,0105; +0,0112] |
 
-Sửa–hỏng và routing (bộ phân loại nền SUP-GATE là cột `p_gate`, cột 6 của SRC-34; expert là B2):
+Sửa–hỏng và routing ở ngân sách 10% (bộ phân loại nền SUP-GATE là cột `p_gate`, cột 6 của SRC-34; expert là B2 ở ngưỡng khóa):
 
-| Dataset | B2 sửa | B2 làm hỏng | Expert ngẫu nhiên sửa | ΔBA(benefit − random), q = 10% | Cận trên CI < 0,01 | Sửa ≤ q95 ngẫu nhiên |
+| Dataset | B2 sửa / hỏng | Expert ngẫu nhiên sửa | ΔBA(benefit − random) | ΔBA(benefit − confidence) | ΔMCC(benefit − confidence) | Tiêu chí H5.3 đạt |
 |---|---|---|---|---|---|---|
-| devign | 453 | 810 | 486,3 (q95 508,4) | +0,0187 [+0,0102; +0,0270] | không đạt | đạt |
-| reveal | 121 | 1011 | 150,9 (q95 162,5) | −0,0292 [−0,0522; −0,0085] | đạt | đạt |
+| devign | 453 / 810 | 486,3 (q95 508,4) | +0,0187 [+0,0102; +0,0270] | +0,0080 [−0,0022; +0,0184] | +0,0163 [−0,0043; +0,0370] | 2/4 |
+| reveal | 121 / 1011 | 150,9 (q95 162,5) | −0,0292 [−0,0522; −0,0085] | −0,0471 [−0,0792; −0,0178] | −0,0410 [−0,0911; +0,0075] | 4/4 |
 
 Chi phí cho 1.000 mẫu test: B2 6.875 giây GPU (Devign) và 6.103 giây GPU (ReVeal); SUP-LR, SUP-MLP, SUP-METRIC dự đoán trong tối đa 0,30 CPU-giây (chưa tính tạo embedding CodeT5 và 26 chỉ số mã tĩnh); huấn luyện 9–329 CPU-giây. Chi tiết trong `results/summary.md`.
