@@ -33,6 +33,7 @@ SEEDS = (42, 43, 44)
 H51_MCC, H51_AUROC = 0.15, 0.68          # H5.1: delta MCC(SUP-LR - B2) >= 0.15 with CI above 0; AUROC(SUP-LR) >= 0.68
 H52_MARGIN = 0.02                        # H5.2: upper CI of delta MCC(PQVE-B2 - PQVE) < 0.02
 H53_BA = 0.01                            # H5.3: upper CI of delta BA(benefit - random) at q = 10% < 0.01
+H53_CONF = 0.02                          # H5.3: upper CI of delta BA and delta MCC (benefit - confidence) at q = 10% < 0.02
 HISTORY = U.REPO / "GRACE/history"
 
 
@@ -233,7 +234,10 @@ def main() -> int:
         t_pre, t_post = p_sum[ds]["PQVE"]["tau"], p_sum[ds]["PQVE-B2"]["tau"]
         r = U.ev.paired_delta(y, grp, post, pre, t_post, t_pre)
         lo, hi = r["delta"]["MCC"]["ci95"]
+        shared = U.ev.paired_delta(y, grp, post, pre, t_pre, t_pre)      # sensitivity: both models at PQVE's threshold (registered H5.2 says "same threshold")
         res["pqve_b2"][ds] = {"A": "PQVE-B2", "B": "PQVE", "tau_A": t_post, "tau_B": t_pre, **r,
+                               "sensitivity_shared_threshold": {"tau": t_pre, "delta_MCC": shared["delta"]["MCC"],
+                                                                "MCC_PQVE_B2": shared["A"]["MCC"], "MCC_PQVE": shared["B"]["MCC"]},
                                "verdict_MCC": verdict(r["delta"]["MCC"]["value"], lo, hi, H52_MARGIN),
                                f"H5.2 (upper CI of delta MCC < {H52_MARGIN})": bool(hi < H52_MARGIN)}
 
@@ -251,6 +255,8 @@ def main() -> int:
         tie = np.array([int(hashlib.sha256(i.encode()).hexdigest()[:8], 16) for i in ids])
         data = {"y": y, "g": g_hat, "valid": valid, "tie": tie, "X_val": X_v, "X_test": X_t, "y_val": y_v, "g_val": g_val, "valid_val": valid_v}
         rate = float(g_hat[valid].mean())
+        g_05 = np.where(valid, (b2 >= 0.5).astype(int), 0)     # sensitivity: B2 read at 0.5 as in the earlier Step 6 run
+        rate_05 = float(g_05[valid].mean())
         res["repair_harm"][ds], res["routing"][ds] = {}, {}
         for name, (p_v, p_t, tau) in base.items():
             h = (p_t >= tau).astype(int)
@@ -262,13 +268,22 @@ def main() -> int:
                 "expert": {"model": "B2", "tau": tau_b2, "positive_rate": rate, "accuracy": float((g_hat[valid] == y[valid]).mean())},
                 "repair_harm": table, "oracle_ceiling": oracle_accuracy(y, h, g_hat, valid), "reference_experts": ref,
                 "criterion_repair_le_random_q95": {"repairs": table["total"]["repair"], "random_q95": rand["q95"],
-                                                   "holds": bool(table["total"]["repair"] <= rand["q95"])}}
+                                                   "holds": bool(table["total"]["repair"] <= rand["q95"])},
+                "sensitivity_expert_at_0_5": {
+                    "expert_positive_rate": rate_05, "repair_harm": repair_harm(y, h, g_05, valid)["total"],
+                    "random_expert_repair": reference_experts(y, h, rate_05, valid)[f"RANDOM(rate={rate_05:.4f})"]["repair"]}}
             res["routing"][ds][name] = routing((p_v, p_t, tau), data, W)
         r = res["routing"][ds]["SUP-GATE"]
-        c10 = [c for c in r["contrasts"] if c["q"] == 0.10 and c["metric"] == "balanced_accuracy"][0]["benefit_minus_random"]
+        c10 = [c for c in r["contrasts"] if c["q"] == 0.10 and c["metric"] == "balanced_accuracy"][0]
+        m10 = [c for c in r["contrasts"] if c["q"] == 0.10 and c["metric"] == "mcc"][0]
+        rand_ba, conf_ba, conf_mcc = c10["benefit_minus_random"], c10["benefit_minus_confidence"], m10["benefit_minus_confidence"]
         res["routing"][ds]["H5.3"] = {
-            "baseline": "SUP-GATE", "delta_BA_benefit_minus_random_at_10pct": c10["value"], "ci95": c10["ci95"],
-            "criteria": {f"upper CI of delta BA(benefit - random) at q=10% < {H53_BA}": bool(c10["ci95"][1] < H53_BA),
+            "baseline": "SUP-GATE", "budget": 0.10,
+            "delta_BA_benefit_minus_random_at_10pct": rand_ba["value"], "ci95": rand_ba["ci95"],
+            "delta_BA_benefit_minus_confidence": conf_ba, "delta_MCC_benefit_minus_confidence": conf_mcc,
+            "criteria": {f"upper CI of delta BA(benefit - confidence) < {H53_CONF}": bool(conf_ba["ci95"][1] < H53_CONF),
+                         f"upper CI of delta MCC(benefit - confidence) < {H53_CONF}": bool(conf_mcc["ci95"][1] < H53_CONF),
+                         f"upper CI of delta BA(benefit - random) < {H53_BA}": bool(rand_ba["ci95"][1] < H53_BA),
                          "LLM repairs <= q95 of the random expert": res["repair_harm"][ds]["SUP-GATE"]["criterion_repair_le_random_q95"]["holds"]}}
         print(f"{ds}: done", flush=True)
 

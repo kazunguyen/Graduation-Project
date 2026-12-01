@@ -76,8 +76,10 @@ def main() -> None:
                      delta(p["delta"]["AP"]), delta(p["delta"]["AUROC"]), delta(p["delta"]["MCC"]), VERDICT[p["verdict_MCC"]]])
     out += ["## 2. PQVE-B2 − PQVE", "",
             table(["Dataset", "PQVE AP", "AUROC", "MCC", "PQVE-B2 AP", "AUROC", "MCC", "ΔAP", "ΔAUROC", "ΔMCC", "Kết luận ΔMCC (δ = 0,02)"], rows), ""]
-    h52 = [[ds, "đạt" if list(pqve_b2["results"][ds].values())[-1] else "không đạt"] for ds in DS]
-    out += ["H5.2 (cận trên CI của ΔMCC < 0,02):", "", table(["Dataset", "H5.2"], h52), ""]
+    h52 = [[ds, "đạt" if list(pqve_b2["results"][ds].values())[-1] else "không đạt",
+            f"{num(pqve_b2['results'][ds]['sensitivity_shared_threshold']['tau'], 2)}", delta(pqve_b2["results"][ds]["sensitivity_shared_threshold"]["delta_MCC"])] for ds in DS]
+    out += ["H5.2 (cận trên CI của ΔMCC < 0,02) và độ nhạy khi cả hai mô hình dùng chung ngưỡng của PQVE:", "",
+            table(["Dataset", "H5.2", "Ngưỡng chung (của PQVE)", "ΔMCC ở ngưỡng chung [CI 95%]"], h52), ""]
 
     # 3. repair / harm
     out += ["## 3. Bảng sửa–hỏng (bộ phân loại → expert B2 ở ngưỡng khóa)", ""]
@@ -111,9 +113,21 @@ def main() -> None:
     rows = []
     for ds in DS:
         h = routing["results"][ds]["H5.3"]
-        rows.append([ds, delta({"value": h["delta_BA_benefit_minus_random_at_10pct"], "ci95": h["ci95"]})] + ["đạt" if v else "không đạt" for v in h["criteria"].values()])
-    out += ["H5.3 (bộ phân loại SUP-GATE, q = 10%):", "",
-            table(["Dataset", "ΔBA(benefit − random) [CI 95%]", "Cận trên CI < 0,01", "Số ca sửa ≤ q95 expert ngẫu nhiên"], rows), ""]
+        ok = ["đạt" if v else "không đạt" for v in h["criteria"].values()]
+        rows.append([ds, delta({"value": h["delta_BA_benefit_minus_random_at_10pct"], "ci95": h["ci95"]}), delta(h["delta_BA_benefit_minus_confidence"]),
+                     delta(h["delta_MCC_benefit_minus_confidence"])] + ok + [f"{sum(v for v in h['criteria'].values())}/4"])
+    out += ["H5.3 (bộ phân loại SUP-GATE, q = 10%; bốn tiêu chí đã đăng ký):", "",
+            table(["Dataset", "ΔBA(benefit − random)", "ΔBA(benefit − confidence)", "ΔMCC(benefit − confidence)", "(1) BA vs confidence, cận trên < 0,02",
+                   "(2) MCC vs confidence, cận trên < 0,02", "(3) BA vs random, cận trên < 0,01", "(4) sửa ≤ q95 ngẫu nhiên", "Đạt"], rows), ""]
+    rows = []
+    for ds in DS:
+        for name, b in rh["results"][ds].items():
+            s = b["sensitivity_expert_at_0_5"]
+            rnd = s["random_expert_repair"]
+            rows.append([ds, name, f"{num(100 * s['expert_positive_rate'], 1)}%", f"{s['repair_harm']['repair']} / {s['repair_harm']['harm']}",
+                         f"{num(rnd['mean'], 1)} (q95 {num(rnd['q95'], 1)})", "đạt" if s["repair_harm"]["repair"] <= rnd["q95"] else "không đạt"])
+    out += ["Độ nhạy: sửa–hỏng khi B2 được đọc ở ngưỡng 0,5 (như lần chạy Step 6 cũ) thay cho ngưỡng khóa:", "",
+            table(["Dataset", "Bộ phân loại", "Tỷ lệ đoán 1 của B2", "Sửa / hỏng", "Expert ngẫu nhiên sửa", "Sửa ≤ q95"], rows), ""]
 
     # 5. cost
     out += ["## 5. Chi phí", "", COST_NOTE, ""]
