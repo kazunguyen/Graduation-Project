@@ -320,7 +320,7 @@ Kiểm tra nhanh dữ liệu: `python LAVE/step1_train_sup.py --prepare-only`.
   python LAVE/step6_train_lave.py --matrix-dir LAVE/output/matrices --labels GRACE/output/frozen_inputs/inputs.parquet --output LAVE/output/model/lave_weights.npz
   ```
 
-- **Output:** `LAVE/output/model/lave_weights.npz`, `lave_weights.json`.
+- **Output:** `LAVE/output/model/lave_weights.npz` (kèm ngưỡng MCC theo OOF của mô hình), `lave_weights.json`.
 - **Tùy chọn:** `--interaction-penalty` (mặc định 1,0).
 
 ## 3. Sinh kết quả trên tập test
@@ -391,7 +391,7 @@ Tính AP/AUROC/MCC và Δ kèm CI 95% cho từng cặp mô hình. Chạy sau khi
 
 - **Input:**
   - `LAVE/output/test` (Phần II, Mục 3) và `LAVE/output/rq23` (Phần II, Mục 4).
-  - `PQVE/output/test` và `PQVE/output/model/pqve_weights.npz` (Phần III).
+  - `LAVE/output/model/lave_weights.npz` (Phần II, Mục 2), `PQVE/output/test` và `PQVE/output/model/pqve_weights.npz` (Phần III), [thresholds.json](GRACE/benchmarking/thresholds.json).
   - `inputs.parquet`.
 - **Câu lệnh:**
 
@@ -467,51 +467,51 @@ Tỷ lệ dự đoán đổi so với B2 tại ngưỡng B2 đã khóa:
 ## 3. Benchmark của LAVE và PQVE
 
 - **File:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json) (LAVE, PQVE, B2, B0; Phần IV) và [PQVE/output/test/test_metrics.json](PQVE/output/test/test_metrics.json) (PQVE; Phần III, Mục 3).
-- **Test split;** MCC ở ngưỡng PQVE đã khóa trên validation cho cả bốn mô hình.
+- **Test split;** MCC của mỗi mô hình ở ngưỡng riêng của nó: LAVE và PQVE theo ngưỡng cực đại MCC trên OOF validation của chính mô hình; B2 và B0 theo [thresholds.json](GRACE/benchmarking/thresholds.json).
 
 | Mô hình | Devign AP | Devign AUROC | Devign MCC | ReVeal AP | ReVeal AUROC | ReVeal MCC |
 |---|---|---|---|---|---|---|
-| LAVE (P_post) | 0,7007 | 0,7385 | 0,3596 | 0,4602 | 0,8369 | 0,4206 |
-| PQVE (P_pre) | 0,6845 | 0,7154 | 0,2868 | 0,3386 | 0,8125 | 0,3534 |
-| B2 | 0,4856 | 0,5305 | 0,0424 | 0,1221 | 0,5662 | 0,0645 |
-| B0 | 0,5153 | 0,5405 | 0,0386 | 0,1260 | 0,5740 | 0,0792 |
+| LAVE (P_post) | 0,6998 | 0,7353 | 0,3425 | 0,4664 | 0,8107 | 0,4068 |
+| PQVE (P_pre) | 0,6849 | 0,7123 | 0,2813 | 0,3369 | 0,7839 | 0,3368 |
+| B2 | 0,4856 | 0,5305 | 0,0597 | 0,1221 | 0,5662 | 0,0645 |
+| B0 | 0,5153 | 0,5405 | 0,0922 | 0,1260 | 0,5740 | 0,0874 |
 
 ## 4. So sánh theo cặp và đóng góp của từng thành phần LAVE
 
 - **File:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json) (tất cả phép so sánh), kết quả từng phép so sánh trong [model_comparison/](evaluating/results/pen1/model_comparison) và [ablation_rq2_rq4/](evaluating/results/pen1/ablation_rq2_rq4), bảng tổng hợp ở `summary.md` cùng thư mục.
-- **Δ = M(A) − M(B)** trên test split, CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117), MCC ở ngưỡng PQVE.
+- **Δ = M(A) − M(B)** trên test split, CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117), MCC của mỗi mô hình ở ngưỡng riêng của nó.
 
 ### 4.1. So sánh theo cặp giữa LAVE, PQVE, B2 và B0
 
 | So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|
-| LAVE − PQVE | devign | +0,0162 [−0,0016; +0,0341] | +0,0230 [+0,0101; +0,0366] | +0,0728 [+0,0408; +0,1044] |
-| LAVE − PQVE | reveal | +0,1215 [+0,0687; +0,1716] | +0,0244 [+0,0020; +0,0475] | +0,0672 [+0,0140; +0,1180] |
-| LAVE − B2 | devign | +0,2151 [+0,1755; +0,2531] | +0,2080 [+0,1707; +0,2464] | +0,3172 [+0,2558; +0,3797] |
-| LAVE − B2 | reveal | +0,3381 [+0,2729; +0,4094] | +0,2707 [+0,2145; +0,3256] | +0,3561 [+0,2855; +0,4275] |
-| LAVE − B0 | devign | +0,1854 [+0,1458; +0,2235] | +0,1980 [+0,1620; +0,2342] | +0,3210 [+0,2571; +0,3829] |
-| LAVE − B0 | reveal | +0,3342 [+0,2646; +0,4057] | +0,2629 [+0,2025; +0,3213] | +0,3414 [+0,2616; +0,4194] |
-| PQVE − B2 | devign | +0,1989 [+0,1585; +0,2387] | +0,1850 [+0,1456; +0,2263] | +0,2444 [+0,1834; +0,3079] |
-| PQVE − B2 | reveal | +0,2166 [+0,1596; +0,2790] | +0,2464 [+0,1897; +0,2986] | +0,2889 [+0,2162; +0,3602] |
-| PQVE − B0 | devign | +0,1692 [+0,1310; +0,2068] | +0,1749 [+0,1387; +0,2124] | +0,2482 [+0,1866; +0,3071] |
-| PQVE − B0 | reveal | +0,2127 [+0,1551; +0,2733] | +0,2385 [+0,1812; +0,2933] | +0,2742 [+0,2032; +0,3457] |
-| B2 − B0 | devign | −0,0297 [−0,0489; −0,0101] | −0,0100 [−0,0280; +0,0078] | +0,0038 [−0,0329; +0,0402] |
-| B2 − B0 | reveal | −0,0039 [−0,0188; +0,0089] | −0,0079 [−0,0357; +0,0183] | −0,0147 [−0,0530; +0,0233] |
+| LAVE − PQVE | devign | +0,0149 [−0,0027; +0,0327] | +0,0230 [+0,0099; +0,0367] | +0,0613 [+0,0275; +0,0941] |
+| LAVE − PQVE | reveal | +0,1295 [+0,0833; +0,1713] | +0,0267 [+0,0066; +0,0467] | +0,0701 [+0,0227; +0,1174] |
+| LAVE − B2 | devign | +0,2142 [+0,1747; +0,2530] | +0,2048 [+0,1678; +0,2437] | +0,2828 [+0,2190; +0,3484] |
+| LAVE − B2 | reveal | +0,3443 [+0,2726; +0,4119] | +0,2445 [+0,1903; +0,2989] | +0,3423 [+0,2640; +0,4214] |
+| LAVE − B0 | devign | +0,1845 [+0,1446; +0,2237] | +0,1948 [+0,1585; +0,2317] | +0,2504 [+0,1889; +0,3114] |
+| LAVE − B0 | reveal | +0,3405 [+0,2672; +0,4089] | +0,2366 [+0,1798; +0,2914] | +0,3194 [+0,2339; +0,4024] |
+| PQVE − B2 | devign | +0,1994 [+0,1588; +0,2391] | +0,1818 [+0,1423; +0,2232] | +0,2215 [+0,1580; +0,2878] |
+| PQVE − B2 | reveal | +0,2148 [+0,1580; +0,2764] | +0,2178 [+0,1645; +0,2700] | +0,2723 [+0,2034; +0,3433] |
+| PQVE − B0 | devign | +0,1696 [+0,1313; +0,2076] | +0,1718 [+0,1347; +0,2096] | +0,1891 [+0,1305; +0,2493] |
+| PQVE − B0 | reveal | +0,2110 [+0,1535; +0,2707] | +0,2099 [+0,1551; +0,2636] | +0,2493 [+0,1760; +0,3228] |
+| B2 − B0 | devign | −0,0297 [−0,0489; −0,0101] | −0,0100 [−0,0280; +0,0078] | −0,0325 [−0,0750; +0,0106] |
+| B2 − B0 | reveal | −0,0039 [−0,0188; +0,0089] | −0,0079 [−0,0357; +0,0183] | −0,0229 [−0,0630; +0,0153] |
 
 ### 4.2. Đóng góp của từng thành phần LAVE (bỏ từng thành phần, và so với PQVE)
 
 | So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|
-| LAVE − LAVE bỏ B2-flip và tín hiệu B2 − B2-flip | devign | +0,0001 [−0,0094; +0,0096] | +0,0033 [−0,0035; +0,0103] | +0,0219 [+0,0000; +0,0433] |
-| LAVE − LAVE bỏ B2-flip và tín hiệu B2 − B2-flip | reveal | +0,0544 [+0,0157; +0,0906] | +0,0117 [−0,0054; +0,0283] | +0,0584 [+0,0181; +0,1004] |
-| LAVE − LAVE bỏ B2-nolabel và tín hiệu B2 − B2-nolabel | devign | −0,0030 [−0,0083; +0,0017] | −0,0019 [−0,0050; +0,0010] | +0,0023 [−0,0103; +0,0150] |
-| LAVE − LAVE bỏ B2-nolabel và tín hiệu B2 − B2-nolabel | reveal | −0,0178 [−0,0530; +0,0200] | −0,0016 [−0,0164; +0,0119] | +0,0198 [−0,0104; +0,0500] |
-| LAVE − LAVE bỏ trung bình B2-rand | devign | +0,0000 [−0,0005; +0,0004] | +0,0001 [−0,0002; +0,0005] | +0,0052 [+0,0014; +0,0098] |
-| LAVE − LAVE bỏ trung bình B2-rand | reveal | +0,0014 [−0,0025; +0,0071] | +0,0001 [−0,0014; +0,0018] | −0,0041 [−0,0126; +0,0020] |
-| LAVE − LAVE thay B2 bằng B2_nocpg | devign | +0,0052 [−0,0058; +0,0160] | +0,0072 [+0,0000; +0,0143] | +0,0210 [−0,0008; +0,0421] |
-| LAVE − LAVE thay B2 bằng B2_nocpg | reveal | +0,0455 [+0,0117; +0,0809] | +0,0159 [−0,0004; +0,0323] | +0,0468 [+0,0100; +0,0846] |
-| LAVE − PQVE | devign | +0,0162 [−0,0016; +0,0341] | +0,0230 [+0,0101; +0,0366] | +0,0728 [+0,0408; +0,1044] |
-| LAVE − PQVE | reveal | +0,1215 [+0,0687; +0,1716] | +0,0244 [+0,0020; +0,0475] | +0,0672 [+0,0140; +0,1180] |
+| LAVE − LAVE bỏ B2-flip và tín hiệu B2 − B2-flip | devign | +0,0001 [−0,0090; +0,0092] | +0,0039 [−0,0030; +0,0107] | +0,0308 [−0,0056; +0,0652] |
+| LAVE − LAVE bỏ B2-flip và tín hiệu B2 − B2-flip | reveal | +0,0680 [+0,0390; +0,0959] | +0,0156 [+0,0040; +0,0271] | +0,0434 [+0,0032; +0,0829] |
+| LAVE − LAVE bỏ B2-nolabel và tín hiệu B2 − B2-nolabel | devign | −0,0037 [−0,0093; +0,0010] | −0,0022 [−0,0051; +0,0008] | +0,0040 [−0,0110; +0,0187] |
+| LAVE − LAVE bỏ B2-nolabel và tín hiệu B2 − B2-nolabel | reveal | +0,0078 [−0,0106; +0,0226] | −0,0008 [−0,0094; +0,0071] | +0,0035 [−0,0291; +0,0333] |
+| LAVE − LAVE bỏ trung bình B2-rand | devign | −0,0001 [−0,0006; +0,0004] | +0,0000 [−0,0004; +0,0004] | −0,0060 [−0,0165; +0,0043] |
+| LAVE − LAVE bỏ trung bình B2-rand | reveal | +0,0000 [−0,0007; +0,0007] | +0,0000 [−0,0006; +0,0006] | +0,0123 [+0,0003; +0,0234] |
+| LAVE − LAVE thay B2 bằng B2_nocpg | devign | +0,0028 [−0,0083; +0,0139] | +0,0059 [−0,0014; +0,0131] | +0,0071 [−0,0185; +0,0321] |
+| LAVE − LAVE thay B2 bằng B2_nocpg | reveal | +0,0445 [+0,0049; +0,0801] | +0,0142 [+0,0013; +0,0276] | +0,0366 [+0,0040; +0,0710] |
+| LAVE − PQVE | devign | +0,0149 [−0,0027; +0,0327] | +0,0230 [+0,0099; +0,0367] | +0,0613 [+0,0275; +0,0941] |
+| LAVE − PQVE | reveal | +0,1295 [+0,0833; +0,1713] | +0,0267 [+0,0066; +0,0467] | +0,0701 [+0,0227; +0,1174] |
 
 # VI. Đối chứng LAVE bỏ ma trận tích tương tác
 
@@ -534,17 +534,30 @@ LAVE 47 cột (34 SRC-34 + 10 điểm LLM + 3 tín hiệu prompt, không có 102
 ## Kết quả
 
 - **File:** [LAVE_Ablations/results/pen1/benchmark.json](LAVE_Ablations/results/pen1/benchmark.json).
-- **Test split;** MCC ở ngưỡng PQVE đã khóa trên validation. Δ = M(A) − M(B), CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117).
+- **Test split;** MCC của mỗi mô hình ở ngưỡng riêng của nó (cực đại MCC trên OOF validation). Δ = M(A) − M(B), CI 95% bootstrap ghép cặp theo nhóm (5.000 lượt, seed 20261117).
 
 | Mô hình | Devign AP | Devign AUROC | Devign MCC | ReVeal AP | ReVeal AUROC | ReVeal MCC |
 |---|---|---|---|---|---|---|
-| LAVE (149 cột) | 0,7007 | 0,7385 | 0,3596 | 0,4602 | 0,8369 | 0,4206 |
-| LAVE bỏ 102 tích (47 cột) | 0,7013 | 0,7288 | 0,3365 | 0,4277 | 0,8248 | 0,3788 |
-| PQVE (34 cột) | 0,6845 | 0,7154 | 0,2868 | 0,3386 | 0,8125 | 0,3534 |
+| LAVE (149 cột) | 0,6998 | 0,7353 | 0,3425 | 0,4664 | 0,8107 | 0,4068 |
+| LAVE bỏ 102 tích (47 cột) | 0,7036 | 0,7270 | 0,3289 | 0,3870 | 0,7936 | 0,3642 |
+| PQVE (34 cột) | 0,6849 | 0,7123 | 0,2813 | 0,3369 | 0,7839 | 0,3368 |
 
 | So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|
-| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | devign | −0,0006 [−0,0161; +0,0148] | +0,0096 [−0,0009; +0,0201] | +0,0232 [−0,0030; +0,0488] |
-| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | reveal | +0,0325 [−0,0164; +0,0775] | +0,0120 [−0,0090; +0,0335] | +0,0418 [−0,0017; +0,0858] |
-| LAVE bỏ 102 tích (47 cột) − PQVE | devign | +0,0168 [+0,0072; +0,0265] | +0,0134 [+0,0051; +0,0217] | +0,0496 [+0,0230; +0,0759] |
-| LAVE bỏ 102 tích (47 cột) − PQVE | reveal | +0,0890 [+0,0563; +0,1218] | +0,0123 [−0,0061; +0,0294] | +0,0254 [−0,0153; +0,0649] |
+| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | devign | −0,0038 [−0,0192; +0,0117] | +0,0083 [−0,0022; +0,0186] | +0,0136 [−0,0163; +0,0428] |
+| LAVE (149 cột) − LAVE bỏ 102 tích (47 cột) | reveal | +0,0794 [+0,0390; +0,1142] | +0,0171 [−0,0034; +0,0375] | +0,0426 [−0,0008; +0,0867] |
+| LAVE bỏ 102 tích (47 cột) − PQVE | devign | +0,0187 [+0,0086; +0,0287] | +0,0147 [+0,0062; +0,0230] | +0,0477 [+0,0203; +0,0741] |
+| LAVE bỏ 102 tích (47 cột) − PQVE | reveal | +0,0501 [+0,0324; +0,0692] | +0,0097 [−0,0018; +0,0214] | +0,0274 [−0,0061; +0,0603] |
+
+# VII. Manifest của lượt chạy
+
+Danh sách tệp (SHA-256, kích thước) mà các bảng ở Phần V, VI dựa vào, kèm commit git, phiên bản Python và thư viện.
+
+- **Câu lệnh:**
+
+  ```bash
+  python manifest/build_manifest.py            # ghi manifest/manifest.json
+  python manifest/build_manifest.py --verify   # băm lại và báo tệp thiếu hoặc đổi
+  ```
+
+- **Output:** [manifest/manifest.json](manifest/manifest.json): `git`, `environment`, `tracked_files` (mọi tệp git theo dõi), `inputs`, `benchmark`, `lave`, `pqve`, `evaluation`.
