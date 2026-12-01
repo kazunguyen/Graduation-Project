@@ -1,0 +1,138 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Biên dịch bằng XeLaTeX trong Texeno.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=3cm,left=3cm,right=2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{4pt}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array,longtable}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\begin{document}
+
+\newgeometry{top=2.5cm,bottom=3cm,left=2.5cm,right=2.5cm}
+\input{cover}
+\restoregeometry
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Lời cam đoan}
+\addcontentsline{toc}{chapter}{Lời cam đoan}
+Em xin cam đoan khóa luận này là kết quả nghiên cứu do em thực hiện dưới sự hướng dẫn của TS. Nguyễn Đại Thọ. Những nội dung, số liệu và kết quả trong khóa luận được trình bày trung thực. Các ý tưởng, phương pháp, dữ liệu và kết quả tham khảo từ công trình khác đều được trích dẫn và ghi rõ trong danh mục tài liệu tham khảo. Em xin chịu trách nhiệm về lời cam đoan này.
+
+\vspace{1cm}
+\begin{flushright}
+Hà Nội, ngày \hspace{1cm} tháng \hspace{1cm} năm 2026\\
+Sinh viên\\[1.3cm]
+Nguyễn Quang Dũng
+\end{flushright}
+
+\chapter*{Lời cảm ơn}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Em xin chân thành cảm ơn TS. Nguyễn Đại Thọ đã tận tình định hướng, góp ý và hỗ trợ em trong quá trình thực hiện khóa luận. Những trao đổi chuyên môn và nhận xét của thầy/cô giúp em hiểu rõ hơn bài toán, phương pháp nghiên cứu và cách đánh giá kết quả.
+
+Em xin cảm ơn các thầy cô của Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội đã trang bị cho em kiến thức và nền tảng cần thiết. Em cũng xin cảm ơn các anh chị, bạn bè và các thành viên trong nhóm nghiên cứu đã hỗ trợ, trao đổi tài liệu và góp ý trong quá trình thực hiện đề tài.
+
+Cuối cùng, em xin gửi lời cảm ơn tới gia đình và những người thân đã luôn động viên, tạo điều kiện để em hoàn thành khóa luận.
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+% Hoàn thiện sau khi chốt câu hỏi nghiên cứu, kết quả và kết luận.
+[Tóm tắt tiếng Việt sẽ được viết sau khi hoàn tất phần thực nghiệm.]
+
+\noindent\textbf{Từ khóa:} GRACE; phát hiện lỗ hổng phần mềm; LLM; ngữ cảnh mã.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+% Complete after the research questions, results, and conclusions are finalized.
+[The English abstract will be written after the experiments are complete.]
+
+\noindent\textbf{Keywords:} GRACE; software vulnerability detection; LLM; code context.
+
+\tableofcontents
+\clearpage
+
+\addcontentsline{toc}{chapter}{Danh mục hình}
+\listoffigures
+\clearpage
+
+\addcontentsline{toc}{chapter}{Danh mục bảng}
+\listoftables
+\clearpage
+
+\chapter*{Danh mục từ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{4.7cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+\textbf{Viết tắt / ký hiệu} & \textbf{Tên đầy đủ (English)} & \textbf{Nghĩa / cách dùng trong báo cáo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Viết tắt / ký hiệu} & \textbf{Tên đầy đủ (English)} & \textbf{Nghĩa / cách dùng trong báo cáo} \\
+\midrule
+\endhead
+AP & Average Precision & Độ chính xác trung bình. \\
+AST & Abstract Syntax Tree & Cây cú pháp trừu tượng. \\
+AUROC & Area Under the Receiver Operating Characteristic Curve & Diện tích dưới đường ROC. \\
+B & Branch & Trong mã arm B0--B3, B là viết tắt của Branch (nhánh); số đi kèm phân biệt các nhánh cấu hình khi tái lập và chẩn đoán GRACE. Trong công thức \(\Delta(A,B)\), B vẫn là tên biến cho arm thứ hai. \\
+CFG & Control Flow Graph & Đồ thị luồng điều khiển. \\
+CI & Confidence Interval & Khoảng tin cậy. \\
+CPG & Code Property Graph & Đồ thị thuộc tính mã. \\
+F1 & F1-score & Điểm F1, là trung bình điều hòa của precision và recall. \\
+FAISS & Facebook AI Similarity Search & Thư viện tìm kiếm tương đồng vector. \\
+GRACE & large languaGe model with gRAph struCture and in-context learning & Tên phương pháp; cụm tiếng Anh được tác giả thể hiện bằng cách viết hoa các phần tạo nên GRACE. \\
+JSON & JavaScript Object Notation & Định dạng trao đổi dữ liệu dạng văn bản. \\
+JSONL & JSON Lines & Định dạng trong đó mỗi dòng là một đối tượng JSON. \\
+L-BFGS & Limited-memory Broyden-Fletcher-Goldfarb-Shanno & Thuật toán tối ưu quasi-Newton dùng bộ nhớ giới hạn. \\
+LLM & Large Language Model & Mô hình ngôn ngữ lớn. \\
+MCC & Matthews Correlation Coefficient & Hệ số tương quan Matthews. \\
+MLP & Multilayer Perceptron & Mạng perceptron nhiều lớp. \\
+OOF & Out-of-Fold & Dự đoán cho một fold không được dùng để huấn luyện mô hình tạo ra các dự đoán đó. \\
+PDG & Program Dependence Graph & Đồ thị phụ thuộc chương trình. \\
+ReLU & Rectified Linear Unit & Hàm kích hoạt ReLU. \\
+ROC & Receiver Operating Characteristic & Đặc trưng hoạt động của bộ phân loại. \\
+RQ & Research Question & Câu hỏi nghiên cứu; báo cáo này dùng các mã từ RQ1 đến RQ4. \\
+SGD & Stochastic Gradient Descent & Phương pháp giảm gradient ngẫu nhiên. \\
+SHA-256 & Secure Hash Algorithm 256-bit & Hàm băm thuộc họ SHA, tạo giá trị băm 256 bit. \\
+TF-IDF & Term Frequency--Inverse Document Frequency & Trọng số tần suất từ kết hợp với nghịch đảo tần suất tài liệu. \\
+t-SNE & t-distributed Stochastic Neighbor Embedding & Phương pháp giảm chiều và trực quan hóa dữ liệu. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\clearpage
+\pagenumbering{arabic}
+
+\include{chapters/01_mo_dau}
+\include{chapters/02_co_so_va_lien_quan}
+\include{chapters/03_thiet_ke_va_ext20}
+\include{chapters/04_thuc_nghiem_ket_qua}
+\include{chapters/05_ket_luan}
+
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
