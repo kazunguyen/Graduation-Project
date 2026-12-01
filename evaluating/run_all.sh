@@ -8,7 +8,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python}"
-DOCX="${REPORT_DOCX:-/mnt/c/MY-FILES/LAB-THAY-THO/Bao_cao_GRACE_Ext20_Tuong_tac_ngu_canh_ma.docx}"
 MODEL_COMPARISON="lave_vs_pqve lave_vs_b2 lave_vs_b0 pqve_vs_b2 pqve_vs_b0 b2_vs_b0"
 ABLATION="rq2_lave_vs_no_b2_flip rq2_lave_vs_no_b2_nolabel rq2_lave_vs_no_b2_rand rq3_lave_vs_b2_nocpg rq4_lave_vs_pqve"
 
@@ -24,7 +23,6 @@ SECTIONS="${SECTIONS:-model_comparison ablation_rq2_rq4}"; CONFIGS="${CONFIGS:-p
 
 run_config() {  # tag step7_dir step8_dir
   local tag="$1" s7="$2" s8="$3" extra=()
-  [ -f "$DOCX" ] && extra=(--report-docx "$DOCX")
   for sec in $SECTIONS; do
     local out="evaluating/results/$tag/$sec" names
     [ "$sec" = model_comparison ] && names="$MODEL_COMPARISON" || names="$ABLATION"

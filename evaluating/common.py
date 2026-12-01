@@ -3,8 +3,10 @@
 Every script here compares two models A and B on the Devign and ReVeal test splits and reports
     delta_M(A, B) = M(A) - M(B)   for M in AP, AUROC, MCC
 with a 95% CI from a paired group bootstrap (5,000 draws, seed 20261117, groups = commit / file),
-exactly as in the test-split comparison and the RQ2-RQ4 analysis of the Ext20 report. MCC uses the PQVE threshold locked on validation for
-every model.
+as in the test-split comparison and the RQ2-RQ4 analysis of the Ext20 report. MCC of each model is taken at its own
+validation-selected threshold: LAVE (P_post), its variants and PQVE (P_pre) use the MCC maximiser on their own
+validation OOF probabilities (stored with the model / in the step 8 lock); B2 and B0 use the thresholds locked in
+GRACE/benchmarking/thresholds.json. No model borrows another model's threshold.
 
 Inputs are the label-free predictions frozen by LAVE step 7 (P_post, B2, B0), step 8 (one folder per RQ2/RQ3
 variant) and PQVE step 7 (P_pre, with the MCC threshold from the PQVE weights). The predictions' SHA-256 is checked against the step lock before any test label is
@@ -31,6 +33,7 @@ DATASETS = ("devign", "reveal")
 METRICS = ("AP", "AUROC", "MCC")
 DRAWS, SEED = 5000, 20261117
 LABELS = REPO / "GRACE/output/frozen_inputs/inputs.parquet"
+REGISTRY = REPO / "GRACE/benchmarking/thresholds.json"
 NUM = re.compile(r"[+\-−≈]?\d+,\d+")
 
 
@@ -67,14 +70,14 @@ def group_draws(groups, draws, seed):
                        for _ in range(draws)], dtype=np.int32)
 
 
-def paired_delta(y, g, sa, sb, tau) -> dict:
-    point_a, point_b = metrics(y, sa, tau), metrics(y, sb, tau)
+def paired_delta(y, g, sa, sb, tau_a, tau_b) -> dict:
+    point_a, point_b = metrics(y, sa, tau_a), metrics(y, sb, tau_b)
     boot = {k: [] for k in METRICS}
     for w in group_draws(g, DRAWS, SEED):
         ix = np.repeat(np.arange(len(w)), w)
         if len(ix) == 0 or np.unique(y[ix]).size < 2:
             continue
-        ma, mb = metrics(y[ix], sa[ix], tau), metrics(y[ix], sb[ix], tau)
+        ma, mb = metrics(y[ix], sa[ix], tau_a), metrics(y[ix], sb[ix], tau_b)
         for k in METRICS:
             boot[k].append(ma[k] - mb[k])
     return {"A": point_a, "B": point_b, "valid_bootstrap_draws": len(boot["AP"]),
@@ -163,8 +166,17 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, p
     if sha256(p_pqve) != lock_pqve["predictions_sha256"] or sha256(pqve_weights) != lock_pqve["weights_sha256"]:
         raise RuntimeError("PQVE predictions or weights changed since they were frozen; refusing to read test labels")
     frames["pqve"] = pd.read_csv(p_pqve, dtype={"id": str})
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))["thresholds"]
+    lave_weights = REPO / lock7["weights"]
+    if sha256(lave_weights) != lock7["weights_sha256"]:
+        raise RuntimeError("LAVE weights changed since step 7; refusing to read test labels")
+    taus = {}   # (source, column) -> {dataset: own threshold}
     with np.load(pqve_weights, allow_pickle=False) as w:
-        taus = {ds: float(w[f"{ds}_threshold"]) for ds in DATASETS}
+        taus[("pqve", "P_pre")] = {ds: float(w[f"{ds}_threshold"]) for ds in DATASETS}
+    with np.load(lave_weights, allow_pickle=False) as w:
+        taus[("step7", "P_post")] = {ds: float(w[f"{ds}_threshold"]) for ds in DATASETS}
+    for column in ("B2", "B0"):
+        taus[("step7", column)] = {ds: float(registry[f"{ds}|{column}|42"]["tau"]) for ds in DATASETS}
 
     for source, column in (spec.a, spec.b):
         if source != "step8" or f"step8:{column}" in frames:
@@ -176,6 +188,8 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, p
         if sha256(p8) != lock8["predictions_sha256"] or lock8.get("step7_predictions_sha256") != lock7["predictions_sha256"]:
             raise RuntimeError(f"step 8 predictions of {column} or their link to step 7 changed; refusing to read test labels")
         frames[f"step8:{column}"] = pd.read_csv(p8, dtype={"id": str})
+        taus[("step8", column)] = {ds: float(lock8["datasets"][ds].get("variant", lock8["datasets"][ds])["threshold_MCC_from_OOF"])
+                                   for ds in DATASETS}
     return frames, taus, lock7, lock_pqve
 
 
@@ -207,15 +221,16 @@ def run(spec: Comparison) -> int:
         if len(z) != len(truth):
             raise ValueError(f"{ds}: test truth/prediction ID mismatch")
         y, g = z.target_label.to_numpy(np.int8), z.group_id.astype(str).to_numpy()
-        res = paired_delta(y, g, z.A.to_numpy(float), z.B.to_numpy(float), taus[ds])
-        res.update({"n": int(len(y)), "groups": int(len(set(g))), "tau": taus[ds]})
+        tau_a, tau_b = taus[spec.a][ds], taus[spec.b][ds]
+        res = paired_delta(y, g, z.A.to_numpy(float), z.B.to_numpy(float), tau_a, tau_b)
+        res.update({"n": int(len(y)), "groups": int(len(set(g))), "tau": {"A": tau_a, "B": tau_b}})
         results[ds] = res
         print(f"{ds}: n={len(y)}  " + "  ".join(
             f"d{k} {res['delta'][k]['value']:+.4f} [{res['delta'][k]['ci95'][0]:+.4f}, {res['delta'][k]['ci95'][1]:+.4f}]"
             for k in METRICS), flush=True)
 
     out = {"comparison": spec.name, "title": spec.title, "A": spec.a[1], "B": spec.b[1],
-           "definition": "delta = M(A) - M(B); MCC at the PQVE threshold locked on validation",
+           "definition": "delta = M(A) - M(B); MCC of each model at its own validation-selected threshold",
            "bootstrap": {"draws": DRAWS, "seed": SEED, "unit": "commit (Devign) / file (ReVeal), paired"},
            "step7_dir": str(args.step7_dir), "predictions_sha256": lock7["predictions_sha256"],
            "pqve_predictions_sha256": lock_pqve["predictions_sha256"], "datasets": results}

@@ -6,7 +6,7 @@ Run it after the comparison scripts (run_all.sh does so at the end):
     python evaluating/export_benchmark.py --results-dir DIR --output FILE
 
 For each evaluation (one comparison script = one entry) the file keeps the full record: the two models,
-the Devign / ReVeal sample sizes, groups, PQVE threshold, the AP / AUROC / MCC of both models, the deltas
+the Devign / ReVeal sample sizes, groups, each model's own threshold, the AP / AUROC / MCC of both models, the deltas
 with their 95% paired group-bootstrap CI, the bootstrap settings, the SHA-256 of the frozen predictions,
 and, when the comparison was run with --report-docx, every value compared with the report's tables.
 Default output: <results-dir>/benchmark.json.
@@ -64,7 +64,7 @@ def export(config_dir: Path) -> dict:
         raise RuntimeError(f"{config_dir.name}: evaluations were run on different frozen predictions: {sorted(shas)}")
     compared = [e for e in evaluations if "report_comparison" in e]
     return {"schema": "lave_evaluation_benchmark_v1", "configuration": config_dir.name,
-            "delta_definition": "delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC; MCC at the PQVE threshold locked on validation",
+            "delta_definition": "delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC; MCC of each model at its own validation-selected threshold",
             "bootstrap": bootstrap, "step7_predictions_sha256": next(iter(shas), None),
             "pqve_predictions_sha256": next(iter(pqve_shas), None),
             "evaluations_count": len(evaluations), "missing": missing,

@@ -3,7 +3,7 @@
     python LAVE_Ablations/export_benchmark.py                # every configuration under LAVE_Ablations/results/
     python LAVE_Ablations/export_benchmark.py --config pen1
 
-Each entry keeps the two models, the Devign / ReVeal sample sizes, groups, PQVE threshold, the AP / AUROC / MCC
+Each entry keeps the two models, the Devign / ReVeal sample sizes, groups, each model's own threshold, the AP / AUROC / MCC
 of both models and the deltas with their 95% paired group-bootstrap CI. Default output:
 LAVE_Ablations/results/<config>/benchmark.json.
 """
@@ -41,7 +41,7 @@ def export(config_dir: Path) -> dict:
     if len(shas) > 1 or len(pqve_shas) > 1:
         raise RuntimeError(f"{config_dir.name}: evaluations were run on different frozen predictions")
     return {"schema": "lave_ablations_benchmark_v1", "configuration": config_dir.name,
-            "delta_definition": "delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC; MCC at the PQVE threshold locked on validation",
+            "delta_definition": "delta_M(A, B) = M(A) - M(B) for M in AP, AUROC, MCC; MCC of each model at its own validation-selected threshold",
             "bootstrap": bootstrap, "step7_predictions_sha256": next(iter(shas), None),
             "pqve_predictions_sha256": next(iter(pqve_shas), None),
             "evaluations_count": len(evaluations), "models": models, "evaluations": evaluations}

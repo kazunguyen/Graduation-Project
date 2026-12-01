@@ -50,4 +50,4 @@ python evaluating/export_benchmark.py --config pen1    # gộp thành benchmark.
 ```
 
 - **Output:** `evaluating/results/pen1/<thư mục>/<tên>.json` (từng phép so sánh), `summary.md`; `evaluating/results/pen1/benchmark.json` (tất cả).
-- **Tùy chọn:** `--report-docx FILE.docx` đối chiếu từng giá trị với bảng của file báo cáo; `run_all.sh` đọc đường dẫn từ biến `REPORT_DOCX`.
+- **Tùy chọn:** `--report-docx FILE.docx` đối chiếu từng giá trị với bảng của file báo cáo.

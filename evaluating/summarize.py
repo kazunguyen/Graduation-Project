@@ -28,7 +28,7 @@ def summarize(d: Path, section: str, config: str):
     if not data:
         return 0
     lines = [f"# Evaluation summary: report {TITLE[section]} ({config})", "",
-             "delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 20261117); MCC at the PQVE threshold.", "",
+             "delta = M(A) - M(B); 95% CI from a paired group bootstrap (5,000 draws, seed 20261117); MCC of each model at its own threshold.", "",
              "## Model metrics on the test split (AP / AUROC / MCC)", "", "| Dataset | Model | AP | AUROC | MCC |", "|---|---|---|---|---|"]
     models = {}
     for o in data.values():
