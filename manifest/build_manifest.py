@@ -7,7 +7,7 @@ and the inputs, intermediate files and outputs of the run:
                    benchmark scores and threshold registry
     lave           LAVE/input and LAVE/output (SUP columns, matrices, weights, frozen test predictions, step 8 variants)
     pqve           PQVE/output
-    evaluation     evaluating/results, LAVE_Ablations/{output,results}
+    evaluation     evaluating/results, LAVE_Ablations/{output,results}, Complementarity/{output,results}
     benchmark      GRACE/benchmarking/output and GRACE/history (score records of the arms)
 
 Run (WSL, from the repository root, with the venv of LAVE/README.md active):
@@ -41,8 +41,10 @@ GROUPS = {
     "benchmark": ["GRACE/benchmarking/output", "GRACE/history"],
     "lave": ["LAVE/input", "LAVE/output", "LAVE/locked_h3b"],
     "pqve": ["PQVE/output"],
-    "evaluation": ["evaluating/results", "LAVE_Ablations/output", "LAVE_Ablations/results", "manifest/build_manifest.py"],
+    "evaluation": ["evaluating/results", "LAVE_Ablations/output", "LAVE_Ablations/results",
+                   "Complementarity/output", "Complementarity/results", "manifest/build_manifest.py"],
 }
+EXCLUDE = ("manifest/", "REPORT-LATEX/")   # not part of the run: this manifest and the thesis sources
 
 
 def sha256(path: Path) -> str:
@@ -73,9 +75,8 @@ def entry(p: Path) -> dict:
 
 
 def build() -> dict:
-    tracked = [REPO / f for f in git("ls-files").splitlines() if (REPO / f).is_file()]
-    tracked = [p for p in tracked if p != OUT]
-    status = [l for l in git("status", "--short").splitlines() if not l[3:].startswith("manifest/")]
+    tracked = [REPO / f for f in git("ls-files").splitlines() if (REPO / f).is_file() and not f.startswith(EXCLUDE)]
+    status = [l for l in git("status", "--short").splitlines() if not any(x in l[3:] for x in EXCLUDE)]
     libs = {}
     for lib in LIBS:
         try:
