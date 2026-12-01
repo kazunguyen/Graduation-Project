@@ -556,7 +556,7 @@ LAVE 47 cột (34 SRC-34 + 10 điểm LLM + 3 tín hiệu prompt, không có 102
 
 # VII. Manifest của lượt chạy
 
-Danh sách tệp (SHA-256, kích thước) mà các bảng ở Phần V, VI dựa vào, kèm commit git, phiên bản Python và thư viện.
+Danh sách tệp (SHA-256, kích thước) mà các bảng ở Phần V, VI, VIII dựa vào, kèm commit git, phiên bản Python và thư viện.
 
 - **Câu lệnh:**
 
