@@ -49,6 +49,18 @@
           ]
         }
       },
+      "sensitivity_shared_threshold": {
+        "tau": 0.46,
+        "delta_MCC": {
+          "value": 0.013531801243832187,
+          "ci95": [
+            0.0013210657412136423,
+            0.025541324969753833
+          ]
+        },
+        "MCC_PQVE_B2": 0.29478940348405974,
+        "MCC_PQVE": 0.28125760224022756
+      },
       "verdict_MCC": "no_meaningful_benefit",
       "H5.2 (upper CI of delta MCC < 0.02)": true
     },
@@ -88,6 +100,18 @@
             0.015136284960672455
           ]
         }
+      },
+      "sensitivity_shared_threshold": {
+        "tau": 0.16,
+        "delta_MCC": {
+          "value": 0.0013218813218716652,
+          "ci95": [
+            -0.010478715763433687,
+            0.011199801583556204
+          ]
+        },
+        "MCC_PQVE_B2": 0.3380787168086035,
+        "MCC_PQVE": 0.33675683548673185
       },
       "verdict_MCC": "no_meaningful_benefit",
       "H5.2 (upper CI of delta MCC < 0.02)": true

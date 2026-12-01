@@ -888,13 +888,30 @@
       },
       "H5.3": {
         "baseline": "SUP-GATE",
+        "budget": 0.1,
         "delta_BA_benefit_minus_random_at_10pct": 0.018650152268380737,
         "ci95": [
           0.010199398187434669,
           0.027011073516356662
         ],
+        "delta_BA_benefit_minus_confidence": {
+          "value": 0.008046352167497939,
+          "ci95": [
+            -0.0022145569282454535,
+            0.018433345695536084
+          ]
+        },
+        "delta_MCC_benefit_minus_confidence": {
+          "value": 0.01627552607923316,
+          "ci95": [
+            -0.004340460648040287,
+            0.03699901943738454
+          ]
+        },
         "criteria": {
-          "upper CI of delta BA(benefit - random) at q=10% < 0.01": false,
+          "upper CI of delta BA(benefit - confidence) < 0.02": true,
+          "upper CI of delta MCC(benefit - confidence) < 0.02": false,
+          "upper CI of delta BA(benefit - random) < 0.01": false,
           "LLM repairs <= q95 of the random expert": true
         }
       }
@@ -1775,13 +1792,30 @@
       },
       "H5.3": {
         "baseline": "SUP-GATE",
+        "budget": 0.1,
         "delta_BA_benefit_minus_random_at_10pct": -0.029150536033353158,
         "ci95": [
           -0.052169322473117015,
           -0.008479271323154068
         ],
+        "delta_BA_benefit_minus_confidence": {
+          "value": -0.04711563005190167,
+          "ci95": [
+            -0.07922700903619942,
+            -0.017822663243748448
+          ]
+        },
+        "delta_MCC_benefit_minus_confidence": {
+          "value": -0.04096076468427129,
+          "ci95": [
+            -0.09113959215720842,
+            0.0075382923199868454
+          ]
+        },
         "criteria": {
-          "upper CI of delta BA(benefit - random) at q=10% < 0.01": true,
+          "upper CI of delta BA(benefit - confidence) < 0.02": true,
+          "upper CI of delta MCC(benefit - confidence) < 0.02": true,
+          "upper CI of delta BA(benefit - random) < 0.01": true,
           "LLM repairs <= q95 of the random expert": true
         }
       }

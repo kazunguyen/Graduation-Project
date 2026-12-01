@@ -83,6 +83,23 @@
           "repairs": 453,
           "random_q95": 508.4,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.650805270863836,
+          "repair_harm": {
+            "n": 2732,
+            "repair": 447,
+            "harm": 832,
+            "both_right": 948,
+            "both_wrong": 505,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 491.25,
+            "q2.5": 469.8,
+            "q95": 521.0,
+            "q97.5": 521.0
+          }
         }
       },
       "SUP-LR": {
@@ -155,6 +172,23 @@
           "repairs": 487,
           "random_q95": 532.05,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.650805270863836,
+          "repair_harm": {
+            "n": 2732,
+            "repair": 448,
+            "harm": 630,
+            "both_right": 947,
+            "both_wrong": 707,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 477.75,
+            "q2.5": 446.65,
+            "q95": 498.35,
+            "q97.5": 501.675
+          }
         }
       },
       "PQVE": {
@@ -227,6 +261,23 @@
           "repairs": 477,
           "random_q95": 511.35,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.650805270863836,
+          "repair_harm": {
+            "n": 2732,
+            "repair": 465,
+            "harm": 829,
+            "both_right": 930,
+            "both_wrong": 508,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 488.95,
+            "q2.5": 466.375,
+            "q95": 519.15,
+            "q97.5": 520.575
+          }
         }
       }
     },
@@ -301,6 +352,23 @@
           "repairs": 121,
           "random_q95": 162.5,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.4599824098504837,
+          "repair_harm": {
+            "n": 2274,
+            "repair": 150,
+            "harm": 862,
+            "both_right": 1098,
+            "both_wrong": 164,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 158.5,
+            "q2.5": 146.95,
+            "q95": 169.4,
+            "q97.5": 173.2
+          }
         }
       },
       "SUP-LR": {
@@ -373,6 +441,23 @@
           "repairs": 200,
           "random_q95": 263.7,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.4599824098504837,
+          "repair_harm": {
+            "n": 2274,
+            "repair": 265,
+            "harm": 743,
+            "both_right": 983,
+            "both_wrong": 283,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 284.85,
+            "q2.5": 264.9,
+            "q95": 307.5,
+            "q97.5": 312.25
+          }
         }
       },
       "PQVE": {
@@ -445,6 +530,23 @@
           "repairs": 117,
           "random_q95": 162.8,
           "holds": true
+        },
+        "sensitivity_expert_at_0_5": {
+          "expert_positive_rate": 0.4599824098504837,
+          "repair_harm": {
+            "n": 2274,
+            "repair": 145,
+            "harm": 851,
+            "both_right": 1103,
+            "both_wrong": 175,
+            "invalid_expert": 0
+          },
+          "random_expert_repair": {
+            "mean": 160.55,
+            "q2.5": 147.375,
+            "q95": 173.4,
+            "q97.5": 177.2
+          }
         }
       }
     }

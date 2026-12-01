@@ -32,12 +32,12 @@ H5.1 (ΔMCC(SUP-LR − B2) ≥ 0,15 với CI trên 0; AUROC(SUP-LR) ≥ 0,68):
 | devign | 0,6849 | 0,7123 | 0,2813 | 0,6867 | 0,7134 | 0,2837 | +0,0017 [−0,0002; +0,0036] | +0,0011 [−0,0003; +0,0025] | +0,0025 [−0,0110; +0,0168] | loại trừ lợi ích ≥ δ |
 | reveal | 0,3369 | 0,7839 | 0,3368 | 0,3492 | 0,7831 | 0,3371 | +0,0122 [+0,0022; +0,0246] | −0,0008 [−0,0049; +0,0032] | +0,0003 [−0,0164; +0,0151] | loại trừ lợi ích ≥ δ |
 
-H5.2 (cận trên CI của ΔMCC < 0,02):
+H5.2 (cận trên CI của ΔMCC < 0,02) và độ nhạy khi cả hai mô hình dùng chung ngưỡng của PQVE:
 
-| Dataset | H5.2 |
-|---|---|
-| devign | đạt |
-| reveal | đạt |
+| Dataset | H5.2 | Ngưỡng chung (của PQVE) | ΔMCC ở ngưỡng chung [CI 95%] |
+|---|---|---|---|
+| devign | đạt | 0,46 | +0,0135 [+0,0013; +0,0255] |
+| reveal | đạt | 0,16 | +0,0013 [−0,0105; +0,0112] |
 
 ## 3. Bảng sửa–hỏng (bộ phân loại → expert B2 ở ngưỡng khóa)
 
@@ -220,12 +220,23 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 | 0,25 | balanced_accuracy | −0,0198 [−0,0433; +0,0030] | −0,0424 [−0,0755; −0,0117] |
 | 0,25 | mcc | +0,0163 [−0,0220; +0,0542] | −0,0139 [−0,0626; +0,0337] |
 
-H5.3 (bộ phân loại SUP-GATE, q = 10%):
+H5.3 (bộ phân loại SUP-GATE, q = 10%; bốn tiêu chí đã đăng ký):
 
-| Dataset | ΔBA(benefit − random) [CI 95%] | Cận trên CI < 0,01 | Số ca sửa ≤ q95 expert ngẫu nhiên |
-|---|---|---|---|
-| devign | +0,0187 [+0,0102; +0,0270] | không đạt | đạt |
-| reveal | −0,0292 [−0,0522; −0,0085] | đạt | đạt |
+| Dataset | ΔBA(benefit − random) | ΔBA(benefit − confidence) | ΔMCC(benefit − confidence) | (1) BA vs confidence, cận trên < 0,02 | (2) MCC vs confidence, cận trên < 0,02 | (3) BA vs random, cận trên < 0,01 | (4) sửa ≤ q95 ngẫu nhiên | Đạt |
+|---|---|---|---|---|---|---|---|---|
+| devign | +0,0187 [+0,0102; +0,0270] | +0,0080 [−0,0022; +0,0184] | +0,0163 [−0,0043; +0,0370] | đạt | không đạt | không đạt | đạt | 2/4 |
+| reveal | −0,0292 [−0,0522; −0,0085] | −0,0471 [−0,0792; −0,0178] | −0,0410 [−0,0911; +0,0075] | đạt | đạt | đạt | đạt | 4/4 |
+
+Độ nhạy: sửa–hỏng khi B2 được đọc ở ngưỡng 0,5 (như lần chạy Step 6 cũ) thay cho ngưỡng khóa:
+
+| Dataset | Bộ phân loại | Tỷ lệ đoán 1 của B2 | Sửa / hỏng | Expert ngẫu nhiên sửa | Sửa ≤ q95 |
+|---|---|---|---|---|---|
+| devign | SUP-GATE | 65,1% | 447 / 832 | 491,2 (q95 521,0) | đạt |
+| devign | SUP-LR | 65,1% | 448 / 630 | 477,8 (q95 498,4) | đạt |
+| devign | PQVE | 65,1% | 465 / 829 | 488,9 (q95 519,1) | đạt |
+| reveal | SUP-GATE | 46,0% | 150 / 862 | 158,5 (q95 169,4) | đạt |
+| reveal | SUP-LR | 46,0% | 265 / 743 | 284,9 (q95 307,5) | đạt |
+| reveal | PQVE | 46,0% | 145 / 851 | 160,6 (q95 173,4) | đạt |
 
 ## 5. Chi phí
 
