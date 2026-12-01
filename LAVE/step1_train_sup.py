@@ -9,7 +9,8 @@ SHA-256(stripped code), converts the vectors to ID-aligned NPZ files, and writes
 Everything is written to --prepared-root (default LAVE/input/sup_inputs); step 2 reads the same folder.
 
 Part B (SUP columns). By default the locked H3-B export fits the SUP views (semantic LR, balanced LR,
-MLP, lexical, numeric), fusion and gate on the official train split with grouped OOF, and only the 8
+MLP, lexical, numeric), fusion and gate on the frozen donor bank (the train rows with keep_in_bank=true,
+the cleaned train set the GRACE arms retrieve from) with grouped OOF, and only the 8
 SUP/gate columns are kept. Run it in WSL/Linux: there the fit reproduces the locked H3-B columns behind
 the report bit for bit, while the same code and library versions on Windows give different columns
 (the MLP differs by up to ~4 logits). With --locked-xpre <dir> the 8 columns are instead copied from
@@ -35,7 +36,7 @@ DATASETS = ("devign", "reveal")
 SPLITS = ("train", "validation", "test")
 MODEL = "Salesforce/codet5-base@02cd2d31bb7c6d0e4d91156167b2de044989c733"
 POOLING, MAX_LENGTH, DIM = "masked_mean", 512, 768
-LOCKED_XPRE = REPO / "LAVE" / "locked_h3b" / "step6_lock_64fb2c99d904"
+LOCKED_XPRE = REPO / "LAVE" / "locked_h3b" / "donor_bank_fit"
 
 
 def file_sha(path: Path) -> str:
@@ -164,6 +165,8 @@ def main() -> None:
     ap.add_argument("--locked-xpre", type=Path, nargs="?", const=LOCKED_XPRE, default=None,
                     help="copy the 8 SUP/gate columns from locked H3-B outputs ({ds}/xpre_{split}.npz) instead "
                          "of fitting; without a value LAVE/locked_h3b/ is used")
+    ap.add_argument("--export-xpre", type=Path, help="after the refit, copy the H3-B outputs ({ds}/xpre_{split}.npz) "
+                    "to this folder so that --locked-xpre can reuse them")
     ap.add_argument("--refit", action="store_true", help=argparse.SUPPRESS)  # default behaviour, kept for old commands
     ap.add_argument("--prepare-only", action="store_true",
                     help="only verify the data and write the prepared inputs; do not train")
@@ -245,6 +248,12 @@ def main() -> None:
                     "static_metrics_are_an_internal_input_to_numeric_view": True,
                     "datasets": outputs}, indent=2) + "\n", encoding="utf-8")
     if mode == "refit":
+        if args.export_xpre:
+            for dataset in DATASETS:
+                target = args.export_xpre.resolve() / dataset
+                target.mkdir(parents=True, exist_ok=True)
+                for split in ("validation", "test"):
+                    shutil.copy2(work / dataset / f"xpre_{split}.npz", target / f"xpre_{split}.npz")
         shutil.rmtree(work)
     print(f"Step 1 complete ({mode}): wrote only 8 SUP/gate columns per split; static metrics are left to Step 2.")
 

@@ -29,7 +29,7 @@ python LAVE/step1_train_sup.py \
 
 - **Input:** freeze và cache CodeT5 ở bảng trên.
 - **Output:** `LAVE/input/sup_inputs/` (lock, NPZ CodeT5) và `LAVE/output/sup_predictions/{devign,reveal}/sup_{validation,test}.npz` (8 cột SUP/gate).
-- **Tùy chọn:** `--prepare-only` chỉ tạo `LAVE/input/sup_inputs/`; `--locked-xpre [thư mục]` sao chép 8 cột từ đầu ra H3-B đã khóa thay vì fit.
+- **Tùy chọn:** `--prepare-only` chỉ tạo `LAVE/input/sup_inputs/`; `--export-xpre <thư mục>` lưu đầu ra H3-B sau khi fit; `--locked-xpre [thư mục]` sao chép 8 cột từ đầu ra H3-B đã lưu (mặc định `LAVE/locked_h3b/donor_bank_fit`) thay vì fit.
 
 ## Bước 2 — Tính 26 đặc trưng mã tĩnh
 
@@ -90,7 +90,7 @@ python LAVE/step6_train_lave.py \
 ```
 
 - **Input:** `LAVE/output/matrices/*_validation_lave_raw47.npz` và `inputs.parquet`.
-- **Output:** `LAVE/output/model/lave_weights.npz`, `lave_weights.json`.
+- **Output:** `LAVE/output/model/lave_weights.npz` (kèm ngưỡng MCC theo OOF của mô hình), `lave_weights.json`.
 - **Tùy chọn:** `--interaction-penalty` (mặc định 1,0).
 
 ## Bước 7 — Chấm điểm test

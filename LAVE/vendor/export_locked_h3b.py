@@ -143,6 +143,7 @@ def _load_locked_rows(summary_root: Path, lock: dict[str, Any],
             raise ValueError(f"Locked raw/manifest ID or code hash differs: {dataset}/{split}/{row['record_id']}")
         if row["label"] != int(frozen["label"]):
             raise ValueError(f"Locked raw/manifest label differs: {dataset}/{split}/{row['record_id']}")
+        row["keep_in_bank"] = frozen.get("keep_in_bank")  # set only on train rows by the freeze
 
     return rows, {"path": raw_spec["path"], "sha256": raw_spec["sha256"],
                   "count": len(rows), "row_identity": row_identity(rows),
@@ -183,7 +184,7 @@ def _verify_donor_banks(summary_root: Path, lock: dict[str, Any]) -> dict[str, A
             raise ValueError(f"Frozen donor bank missing or hash mismatch: {path}")
         result[dataset] = {"path": donor["path"], "sha256": donor["sha256"],
                            "count": donor["count"],
-                           "role": "LLM demonstration retrieval only; not used to fit H3-B gate"}
+                           "role": "cleaned train set: LLM demonstration retrieval and the fit data of the SUP views"}
     return result
 
 
@@ -317,9 +318,12 @@ def _export_dataset(step6_root: Path, output_root: Path, lock_sha: str,
 
     train_all = split_rows["train"]
     train_x_all = split_embeddings["train"]
-    train_idx = eligible(train_all)
-    if not len(train_idx):
-        raise ValueError(f"H3-B eligibility filtering removed all train rows for {dataset}")
+    # SUP views are fitted on the frozen donor bank (train rows with keep_in_bank=true), the same
+    # cleaned train set the GRACE arms retrieve from; no other filter is applied.
+    train_idx = np.asarray([i for i, row in enumerate(train_all) if row["keep_in_bank"] is True], dtype=np.int64)
+    if len(train_idx) != int(donor_banks[dataset]["count"]):
+        raise ValueError(f"{dataset}: {len(train_idx)} keep_in_bank train rows differ from the frozen donor bank "
+                         f"count {donor_banks[dataset]['count']}")
     train_rows = [train_all[i] for i in train_idx]
     train_x = np.asarray(train_x_all[train_idx], dtype=np.float32)
     train_y = np.asarray([row["label"] for row in train_rows], dtype=np.int64)
@@ -364,7 +368,7 @@ def _export_dataset(step6_root: Path, output_root: Path, lock_sha: str,
                            "metrics": selected["metrics"], "cost_rank": column})
     winner = choose(candidates, cfg)
 
-    # Match the H3-B source recipe: refit the five base views on eligible official train,
+    # Match the H3-B source recipe: refit the five base views on the frozen donor bank,
     # and fit fusion views only on the outer-fold OOF train scores.
     final_val_scores = _score_views(
         cache_dir, run_key, dataset, SEED, train_rows, train_x, y,
@@ -464,8 +468,8 @@ def _export_dataset(step6_root: Path, output_root: Path, lock_sha: str,
         },
         "input_splits": split_data,
         "donor_banks": donor_banks,
-        "donor_use": "The frozen donor banks are recorded and verified but are not H3-B classifier fit data; H3-B uses the locked official train split. Donor banks remain for LLM demonstration retrieval.",
-        "label_use": {"train": "used for fitting and train-OOF gate selection",
+        "donor_use": "The SUP views are fitted on the frozen donor bank (train rows with keep_in_bank=true), the same cleaned train set the GRACE arms retrieve from.",
+        "label_use": {"train": "frozen donor bank rows: used for fitting and train-OOF gate selection",
                        "validation": "written to gate CSV for evaluation only; not used for fitting or threshold selection",
                        "test": "written to gate CSV for evaluation only; not used for fitting or threshold selection"},
         "outputs": exports,
