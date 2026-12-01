@@ -8,7 +8,7 @@ evaluating/
 ├── summarize.py         # gộp kết quả thành summary.md cho từng thư mục
 ├── export_benchmark.py  # gộp mọi phép đánh giá của một cấu hình thành benchmark.json
 ├── run_all.sh           # chạy tất cả (hoặc chọn thư mục / cấu hình)
-├── model_comparison/    # so sánh theo cặp P_post, P_pre, B2, B0 (6 script)
+├── model_comparison/    # so sánh theo cặp P_post, P_pre, B2, B0 và SUP-LR (7 script)
 ├── ablation_rq2_rq4/    # LAVE so với các biến thể bỏ thành phần và với PQVE (5 script)
 └── results/pen1/{model_comparison,ablation_rq2_rq4}/   # JSON từng phép so sánh, logs/, summary.md
 ```

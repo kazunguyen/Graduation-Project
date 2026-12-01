@@ -34,6 +34,7 @@ METRICS = ("AP", "AUROC", "MCC")
 DRAWS, SEED = 5000, 20261117
 LABELS = REPO / "GRACE/output/frozen_inputs/inputs.parquet"
 REGISTRY = REPO / "GRACE/benchmarking/thresholds.json"
+SUP_DIR = REPO / "LAVE/output/sup_predictions"   # LAVE step 1: the 8 SUP columns; column 1 is SUP-LR
 NUM = re.compile(r"[+\-−≈]?\d+,\d+")
 
 
@@ -152,8 +153,38 @@ def compare_with_report(spec: Comparison, results: dict, tables: dict) -> list[d
     return rows
 
 
+# ------------------------------------------------------------------ SUP-LR (column 1 of the LAVE SUP columns)
+def _threshold(y, p) -> float:
+    """MCC-maximising threshold on 0.01..0.99 (ties: closest to 0.5, then the smaller), as in PQVE and LAVE."""
+    ts = np.round(np.arange(0.01, 1, 0.01), 2)
+    return float(max(ts, key=lambda t: (matthews_corrcoef(y, p >= t), -abs(t - 0.5), -t)))
+
+
+def load_sup_lr(labels: Path):
+    """SUP-LR test scores and its own threshold. SUP-LR is the logistic regression on frozen CodeT5 embeddings,
+    fitted on the donor bank: column 1 (logit_semantic_lr) of LAVE step 1. The threshold is chosen on validation."""
+    frames, taus = [], {}
+    for ds in DATASETS:
+        d = SUP_DIR / ds
+        manifest = json.loads((d / "step1_manifest.json").read_text(encoding="utf-8"))["splits"]
+        for split in ("validation", "test"):
+            if sha256(d / f"sup_{split}.npz") != manifest[split]["sha256"]:
+                raise RuntimeError(f"{ds}: sup_{split}.npz changed since LAVE step 1; refusing to read test labels")
+        with np.load(d / "sup_validation.npz", allow_pickle=False) as z:
+            ids_v, x_v, names = z["ids"].astype(str), z["X"][:, 0].astype(np.float64), z["feature_names"].astype(str)
+        if names[0] != "logit_semantic_lr":
+            raise ValueError(f"{ds}: first SUP column is {names[0]}, expected logit_semantic_lr")
+        truth = pd.read_parquet(labels, columns=["id", "dataset", "split", "target_label"],
+                                filters=[("split", "==", "validation"), ("dataset", "==", ds)]).set_index("id")
+        taus[ds] = _threshold(truth.loc[ids_v, "target_label"].to_numpy(int), 1.0 / (1.0 + np.exp(-x_v)))
+        with np.load(d / "sup_test.npz", allow_pickle=False) as z:
+            ids_t, x_t = z["ids"].astype(str), z["X"][:, 0].astype(np.float64)
+        frames.append(pd.DataFrame({"dataset": ds, "id": ids_t, "SUP_LR": 1.0 / (1.0 + np.exp(-x_t))}))
+    return pd.concat(frames, ignore_index=True), taus
+
+
 # ------------------------------------------------------------------ run one comparison
-def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, pqve_weights: Path):
+def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, pqve_weights: Path, labels: Path = LABELS):
     """Predictions of A and B per dataset, plus tau, after checking the frozen-prediction hashes."""
     lock7 = json.loads((step7 / "score_lock.json").read_text(encoding="utf-8"))
     p7 = step7 / "frozen_test_predictions.csv"
@@ -190,6 +221,8 @@ def load_scores(spec: Comparison, step7: Path, step8: Path | None, pqve: Path, p
         frames[f"step8:{column}"] = pd.read_csv(p8, dtype={"id": str})
         taus[("step8", column)] = {ds: float(lock8["datasets"][ds].get("variant", lock8["datasets"][ds])["threshold_MCC_from_OOF"])
                                    for ds in DATASETS}
+    if "sup" in (spec.a[0], spec.b[0]):
+        frames["sup"], taus[("sup", "SUP_LR")] = load_sup_lr(labels)
     return frames, taus, lock7, lock_pqve
 
 
@@ -205,7 +238,7 @@ def run(spec: Comparison) -> int:
     args = ap.parse_args()
 
     frames, taus, lock7, lock_pqve = load_scores(spec, args.step7_dir.resolve(), args.step8_dir.resolve(),
-                                                 args.pqve_dir.resolve(), args.pqve_weights.resolve())
+                                                 args.pqve_dir.resolve(), args.pqve_weights.resolve(), args.labels.resolve())
     results = {}
     for ds in DATASETS:
         truth = pd.read_parquet(args.labels, columns=["id", "dataset", "split", "target_label", "group_id"],
@@ -214,7 +247,7 @@ def run(spec: Comparison) -> int:
         z = truth[["id", "target_label", "group_id"]]
         cols = {}
         for tag, (source, col) in (("A", spec.a), ("B", spec.b)):
-            f = frames[source if source in ("step7", "pqve") else f"step8:{col}"]
+            f = frames[source if source in ("step7", "pqve", "sup") else f"step8:{col}"]
             f = f[f.dataset == ds][["id", col]].rename(columns={col: tag})
             z = z.merge(f, on="id", validate="one_to_one")
         z = z.sort_values("id")
