@@ -2,7 +2,7 @@
   "devign": {
     "n_validation": 2732,
     "invalid_B2_test_rows": 0,
-    "P_pre": {
+    "PQVE": {
       "columns": 34,
       "C": 0.01,
       "tau": 0.46,
@@ -13,12 +13,12 @@
         "0.1": 0.6525562207581226,
         "1.0": 0.6511201392397817
       },
-      "fit_cpu_seconds": 99.13355277100001,
-      "fit_wall_seconds": 7.202513360999999,
-      "predict_1000_cpu_seconds": 0.08098393280000096,
-      "predict_1000_wall_seconds": 0.005522969000000444
+      "fit_cpu_seconds": 109.269353365,
+      "fit_wall_seconds": 7.377759151000021,
+      "predict_1000_cpu_seconds": 0.15083431580000023,
+      "predict_1000_wall_seconds": 0.009185506000000032
     },
-    "P_post_B2": {
+    "PQVE-B2": {
       "columns": 38,
       "C": 0.01,
       "tau": 0.45,
@@ -29,12 +29,12 @@
         "0.1": 0.6525780429126743,
         "1.0": 0.6513098600592182
       },
-      "fit_cpu_seconds": 131.09079504199997,
-      "fit_wall_seconds": 9.385588798,
-      "predict_1000_cpu_seconds": 0.0671943381999995,
-      "predict_1000_wall_seconds": 0.0045783618000001525
+      "fit_cpu_seconds": 131.701532736,
+      "fit_wall_seconds": 8.824377056000003,
+      "predict_1000_cpu_seconds": 0.02408096339999588,
+      "predict_1000_wall_seconds": 0.0014163900000028207
     },
-    "P_pre_reproduces_PQVE": {
+    "PQVE_reproduces_frozen_predictions": {
       "max_abs_diff_vs_PQVE_frozen_predictions": 2.220446049250313e-16,
       "C_equals_PQVE": true,
       "tau_equals_PQVE": true
@@ -43,7 +43,7 @@
   "reveal": {
     "n_validation": 2273,
     "invalid_B2_test_rows": 0,
-    "P_pre": {
+    "PQVE": {
       "columns": 34,
       "C": 0.01,
       "tau": 0.16,
@@ -54,12 +54,12 @@
         "0.1": 0.3426777273808111,
         "1.0": 0.34008735765991
       },
-      "fit_cpu_seconds": 118.13547328699997,
-      "fit_wall_seconds": 8.504505001999998,
-      "predict_1000_cpu_seconds": 0.11439096959999233,
-      "predict_1000_wall_seconds": 0.007140236000000755
+      "fit_cpu_seconds": 80.38858298600002,
+      "fit_wall_seconds": 5.733627531000025,
+      "predict_1000_cpu_seconds": 0.0686825065999983,
+      "predict_1000_wall_seconds": 0.004060006999998223
     },
-    "P_post_B2": {
+    "PQVE-B2": {
       "columns": 38,
       "C": 0.01,
       "tau": 0.17,
@@ -70,12 +70,12 @@
         "0.1": 0.35327633595399854,
         "1.0": 0.34862030108908487
       },
-      "fit_cpu_seconds": 96.583797613,
-      "fit_wall_seconds": 7.595998535,
-      "predict_1000_cpu_seconds": 0.07388230400000566,
-      "predict_1000_wall_seconds": 0.004681057800000587
+      "fit_cpu_seconds": 99.513830773,
+      "fit_wall_seconds": 7.087238659000008,
+      "predict_1000_cpu_seconds": 0.0646031186000073,
+      "predict_1000_wall_seconds": 0.004002730799999199
     },
-    "P_pre_reproduces_PQVE": {
+    "PQVE_reproduces_frozen_predictions": {
       "max_abs_diff_vs_PQVE_frozen_predictions": 1.6653345369377348e-16,
       "C_equals_PQVE": true,
       "tau_equals_PQVE": true

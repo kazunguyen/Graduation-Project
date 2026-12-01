@@ -2,7 +2,7 @@
   "meta": {
     "locks": {
       "anchors": "cb42e944ec597491fda908a15b3bb77a9ffe3422ee0fdf04b635893c0e7fd873",
-      "pre_post": "f743ee39b37b117256a82e5baf6a2d5628e1428b3c0cd4016d5b5748398fcd33"
+      "pqve_b2": "ee6a644defefe9877c8fefbdeb20dfd30d12846ede2a7875d481dab6ad97034c"
     },
     "bootstrap": {
       "draws": 5000,
@@ -13,7 +13,7 @@
   },
   "results": {
     "devign": {
-      "H3B_GATE": {
+      "SUP-GATE": {
         "gate_threshold": 0.5,
         "rows": [
           {
@@ -595,7 +595,7 @@
           }
         ]
       },
-      "P_pre": {
+      "PQVE": {
         "gate_threshold": 0.46,
         "rows": [
           {
@@ -887,7 +887,7 @@
         ]
       },
       "H5.3": {
-        "baseline": "H3B_GATE",
+        "baseline": "SUP-GATE",
         "delta_BA_benefit_minus_random_at_10pct": 0.018650152268380737,
         "ci95": [
           0.010199398187434669,
@@ -900,7 +900,7 @@
       }
     },
     "reveal": {
-      "H3B_GATE": {
+      "SUP-GATE": {
         "gate_threshold": 0.16,
         "rows": [
           {
@@ -1482,7 +1482,7 @@
           }
         ]
       },
-      "P_pre": {
+      "PQVE": {
         "gate_threshold": 0.16,
         "rows": [
           {
@@ -1774,7 +1774,7 @@
         ]
       },
       "H5.3": {
-        "baseline": "H3B_GATE",
+        "baseline": "SUP-GATE",
         "delta_BA_benefit_minus_random_at_10pct": -0.029150536033353158,
         "ci95": [
           -0.052169322473117015,

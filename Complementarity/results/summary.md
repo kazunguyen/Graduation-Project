@@ -25,9 +25,9 @@ H5.1 (ΔMCC(SUP-LR − B2) ≥ 0,15 với CI trên 0; AUROC(SUP-LR) ≥ 0,68):
 | devign | +0,1425 | 0,6563 | không đạt | không đạt |
 | reveal | +0,1752 | 0,7433 | đạt | đạt |
 
-## 2. P_post(B2) − P_pre
+## 2. PQVE-B2 − PQVE
 
-| Dataset | P_pre AP | AUROC | MCC | P_post AP | AUROC | MCC | ΔAP | ΔAUROC | ΔMCC | Kết luận ΔMCC (δ = 0,02) |
+| Dataset | PQVE AP | AUROC | MCC | PQVE-B2 AP | AUROC | MCC | ΔAP | ΔAUROC | ΔMCC | Kết luận ΔMCC (δ = 0,02) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | devign | 0,6849 | 0,7123 | 0,2813 | 0,6867 | 0,7134 | 0,2837 | +0,0017 [−0,0002; +0,0036] | +0,0011 [−0,0003; +0,0025] | +0,0025 [−0,0110; +0,0168] | loại trừ lợi ích ≥ δ |
 | reveal | 0,3369 | 0,7839 | 0,3368 | 0,3492 | 0,7831 | 0,3371 | +0,0122 [+0,0022; +0,0246] | −0,0008 [−0,0049; +0,0032] | +0,0003 [−0,0164; +0,0151] | loại trừ lợi ích ≥ δ |
@@ -43,16 +43,16 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 
 | Dataset | Bộ phân loại | Sửa (y=0/y=1) | Hỏng (y=0/y=1) | Trần oracle | ALL-0 sửa/hỏng | ALL-1 sửa/hỏng | Expert ngẫu nhiên: sửa | hỏng | Sửa ≤ q95 ngẫu nhiên |
 |---|---|---|---|---|---|---|---|---|---|
-| devign | H3B_GATE | 453 (149/304) | 810 (583/227) | 0,8173 | 415/718 | 537/1062 | 486,3 (q95 508,4) | 925,6 | đạt |
+| devign | SUP-GATE | 453 (149/304) | 810 (583/227) | 0,8173 | 415/718 | 537/1062 | 486,3 (q95 508,4) | 925,6 | đạt |
 | devign | SUP-LR | 487 (352/135) | 641 (304/337) | 0,7555 | 897/997 | 258/580 | 511,0 (q95 532,0) | 747,3 | đạt |
-| devign | P_pre | 477 (180/297) | 813 (564/249) | 0,8184 | 465/747 | 508/1012 | 488,8 (q95 511,4) | 907,1 | đạt |
-| reveal | H3B_GATE | 121 (48/73) | 1011 (977/34) | 0,9151 | 196/112 | 118/1848 | 150,9 (q95 162,5) | 1080,0 | đạt |
+| devign | PQVE | 477 (180/297) | 813 (564/249) | 0,8184 | 465/747 | 508/1012 | 488,8 (q95 511,4) | 907,1 | đạt |
+| reveal | SUP-GATE | 121 (48/73) | 1011 (977/34) | 0,9151 | 196/112 | 118/1848 | 150,9 (q95 162,5) | 1080,0 | đạt |
 | reveal | SUP-LR | 200 (140/60) | 856 (817/39) | 0,8470 | 448/130 | 100/1596 | 250,6 (q95 263,7) | 945,6 | đạt |
-| reveal | P_pre | 117 (44/73) | 1001 (968/33) | 0,9107 | 201/111 | 119/1843 | 152,8 (q95 162,8) | 1075,9 | đạt |
+| reveal | PQVE | 117 (44/73) | 1001 (968/33) | 0,9107 | 201/111 | 119/1843 | 152,8 (q95 162,8) | 1075,9 | đạt |
 
 ## 4. Routing theo ngân sách gọi LLM
 
-### devign, bộ phân loại H3B_GATE (ngưỡng 0,50)
+### devign, bộ phân loại SUP-GATE (ngưỡng 0,50)
 
 | Policy | q | Số lượt gọi | MCC | BA | F1 | Sửa | Hỏng |
 |---|---|---|---|---|---|---|---|
@@ -108,7 +108,7 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 | 0,25 | balanced_accuracy | +0,0208 [+0,0096; +0,0318] | +0,0060 [−0,0096; +0,0213] |
 | 0,25 | mcc | +0,0375 [+0,0146; +0,0598] | +0,0011 [−0,0316; +0,0337] |
 
-### devign, bộ phân loại P_pre (ngưỡng 0,46)
+### devign, bộ phân loại PQVE (ngưỡng 0,46)
 
 | Policy | q | Số lượt gọi | MCC | BA | F1 | Sửa | Hỏng |
 |---|---|---|---|---|---|---|---|
@@ -136,7 +136,7 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 | 0,25 | balanced_accuracy | +0,0317 [+0,0190; +0,0445] | −0,0082 [−0,0209; +0,0046] |
 | 0,25 | mcc | +0,0639 [+0,0381; +0,0894] | −0,0160 [−0,0414; +0,0095] |
 
-### reveal, bộ phân loại H3B_GATE (ngưỡng 0,16)
+### reveal, bộ phân loại SUP-GATE (ngưỡng 0,16)
 
 | Policy | q | Số lượt gọi | MCC | BA | F1 | Sửa | Hỏng |
 |---|---|---|---|---|---|---|---|
@@ -192,7 +192,7 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 | 0,25 | balanced_accuracy | −0,0084 [−0,0301; +0,0132] | −0,0283 [−0,0609; +0,0038] |
 | 0,25 | mcc | +0,0114 [−0,0196; +0,0415] | −0,0190 [−0,0632; +0,0243] |
 
-### reveal, bộ phân loại P_pre (ngưỡng 0,16)
+### reveal, bộ phân loại PQVE (ngưỡng 0,16)
 
 | Policy | q | Số lượt gọi | MCC | BA | F1 | Sửa | Hỏng |
 |---|---|---|---|---|---|---|---|
@@ -220,7 +220,7 @@ H5.2 (cận trên CI của ΔMCC < 0,02):
 | 0,25 | balanced_accuracy | −0,0198 [−0,0433; +0,0030] | −0,0424 [−0,0755; −0,0117] |
 | 0,25 | mcc | +0,0163 [−0,0220; +0,0542] | −0,0139 [−0,0626; +0,0337] |
 
-H5.3 (bộ phân loại H3B_GATE, q = 10%):
+H5.3 (bộ phân loại SUP-GATE, q = 10%):
 
 | Dataset | ΔBA(benefit − random) [CI 95%] | Cận trên CI < 0,01 | Số ca sửa ≤ q95 expert ngẫu nhiên |
 |---|---|---|---|
@@ -234,28 +234,28 @@ B2: thời gian thực (giây) mỗi prompt trong các lượt chạy benchmark 
 | Dataset | Mô hình | Huấn luyện (CPU-giây) | Dự đoán 1.000 mẫu (giây; B2 là GPU-giây) |
 |---|---|---|---|
 | devign | B2 (GPU) | — | 6875 |
-| devign | SUP-LR seed 42 | 66,3 | 0,1783 |
-| devign | SUP-LR seed 43 | 59,3 | 0,1423 |
-| devign | SUP-LR seed 44 | 77,2 | 0,1149 |
-| devign | SUP-MLP seed 42 | 192,1 | 0,0978 |
-| devign | SUP-MLP seed 43 | 320,9 | 0,1686 |
-| devign | SUP-MLP seed 44 | 567,6 | 0,4700 |
-| devign | SUP-METRIC seed 42 | 30,9 | 0,0553 |
-| devign | SUP-METRIC seed 43 | 29,5 | 0,1098 |
-| devign | SUP-METRIC seed 44 | 22,5 | 0,0644 |
-| devign | P_pre | 99,13 | 0,0810 |
-| devign | P_post_B2 | 131,09 | 0,0672 |
-| devign | 26 chỉ số mã tĩnh (1.000 hàm) | — | 0,46 |
+| devign | SUP-LR seed 42 | 89,7 | 0,1505 |
+| devign | SUP-LR seed 43 | 86,4 | 0,2009 |
+| devign | SUP-LR seed 44 | 77,5 | 0,1279 |
+| devign | SUP-MLP seed 42 | 329,1 | 0,3040 |
+| devign | SUP-MLP seed 43 | 223,1 | 0,2436 |
+| devign | SUP-MLP seed 44 | 276,1 | 0,0713 |
+| devign | SUP-METRIC seed 42 | 14,5 | 0,0623 |
+| devign | SUP-METRIC seed 43 | 13,3 | 0,0794 |
+| devign | SUP-METRIC seed 44 | 19,7 | 0,1391 |
+| devign | PQVE | 109,27 | 0,1508 |
+| devign | PQVE-B2 | 131,70 | 0,0241 |
+| devign | 26 chỉ số mã tĩnh (1.000 hàm) | — | 0,49 |
 | reveal | B2 (GPU) | — | 6103 |
-| reveal | SUP-LR seed 42 | 54,8 | 0,0962 |
-| reveal | SUP-LR seed 43 | 61,4 | 0,1400 |
-| reveal | SUP-LR seed 44 | 50,9 | 0,1351 |
-| reveal | SUP-MLP seed 42 | 64,7 | 0,1066 |
-| reveal | SUP-MLP seed 43 | 87,5 | 0,0703 |
-| reveal | SUP-MLP seed 44 | 104,9 | 0,1793 |
-| reveal | SUP-METRIC seed 42 | 10,1 | 0,0694 |
-| reveal | SUP-METRIC seed 43 | 14,7 | 0,0713 |
-| reveal | SUP-METRIC seed 44 | 14,3 | 0,0763 |
-| reveal | P_pre | 118,14 | 0,1144 |
-| reveal | P_post_B2 | 96,58 | 0,0739 |
-| reveal | 26 chỉ số mã tĩnh (1.000 hàm) | — | 0,35 |
+| reveal | SUP-LR seed 42 | 53,2 | 0,1380 |
+| reveal | SUP-LR seed 43 | 66,1 | 0,1417 |
+| reveal | SUP-LR seed 44 | 66,7 | 0,1249 |
+| reveal | SUP-MLP seed 42 | 112,0 | 0,0885 |
+| reveal | SUP-MLP seed 43 | 101,6 | 0,0846 |
+| reveal | SUP-MLP seed 44 | 158,4 | 0,0998 |
+| reveal | SUP-METRIC seed 42 | 9,0 | 0,0848 |
+| reveal | SUP-METRIC seed 43 | 12,8 | 0,0971 |
+| reveal | SUP-METRIC seed 44 | 11,7 | 0,0856 |
+| reveal | PQVE | 80,39 | 0,0687 |
+| reveal | PQVE-B2 | 99,51 | 0,0646 |
+| reveal | 26 chỉ số mã tĩnh (1.000 hàm) | — | 0,34 |
