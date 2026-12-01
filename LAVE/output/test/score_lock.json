@@ -1,16 +1,16 @@
 {
   "phase": "scored_without_test_labels",
-  "predictions_sha256": "857b51af9ea61698d9c83f32442f58964b939cf7e02aac9adadfbcf3e79a48be",
+  "predictions_sha256": "ea03929bdcb37c6b25570e89c632ccd4fa142f09c692c4d438de4dfb08cd7d62",
   "weights": "LAVE/output/model/lave_weights.npz",
-  "weights_sha256": "22eaa49c6de21eb7d14f90d3bc23210f6bf1bd30a768475906951a98854ceba8",
+  "weights_sha256": "7d02e1266900d556471f47af7854414c46df122286baf7bbb46d69ac7ef372b8",
   "datasets": {
     "devign": {
       "P_post_C": 0.01,
-      "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721"
+      "test_matrix_sha256": "9959fed5295978ff7ff1620660ea76bce0263a7c9eead92a88fb722f9eac5084"
     },
     "reveal": {
-      "P_post_C": 0.05,
-      "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1"
+      "P_post_C": 0.01,
+      "test_matrix_sha256": "6bb67840d2e65bbf322ee82f04620ba9a4ed85f62e087831c0e3c8a34ea77d98"
     }
   }
 }

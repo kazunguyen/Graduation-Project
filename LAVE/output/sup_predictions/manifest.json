@@ -19,8 +19,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "ccb2f7c9943578a3d4d2792045ca19404ee910eb00d4fd27452f4b9f1a29ac46",
-        "source_xpre_sha256": "44898c6090a9705d3e84d9ec9aefa0b0ce335766335886199976695ae6c37fa1"
+        "sha256": "af5ce31e3c9ce857ed1c7936b7cfc04030a956e667d1fdbe4503c91d0d63028b",
+        "source_xpre_sha256": "fb2b8fd403352705a69e895df85b21d36894e4687311182777dd2a78c86375e0"
       },
       "test": {
         "path": "sup_test.npz",
@@ -35,8 +35,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "04d4f364a23a03e00c381ca0e831e84ec9cacc034a54152e3385b5a169bd6c54",
-        "source_xpre_sha256": "7122bbb11dc4819418447ea7bb280628533c1ca828ce6761c3d19a34b024b5b7"
+        "sha256": "c8a6cb31ee6b30180e85dd8e05a1f049b79ec5ee595e2fc7caca91a3823c1d90",
+        "source_xpre_sha256": "6d1c39bcdd54434c4a8d9b00c2979b616a6629f32ff7ee5873ebd251c0408164"
       }
     },
     "reveal": {
@@ -53,8 +53,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "a1455977f1de2ad7d25451ebe5f3ca75ff02191d5488a7c5dd056cf278ddf4d5",
-        "source_xpre_sha256": "fd88b1426aa6d2cd2cfcfbc6eb195f1b489194bf34bdbb2a486676601b0b60a8"
+        "sha256": "be8996a3aaa6643b812168cee7366ce5cbfeb2689feb3db96f252131078c4142",
+        "source_xpre_sha256": "098f2bef10fcb5b289c08314be08a42b22ec8e4b6638e82d1c3f8de9a113776a"
       },
       "test": {
         "path": "sup_test.npz",
@@ -69,8 +69,8 @@
           "abs_p_gate_minus_half",
           "abs_semantic_mlp_minus_lexical"
         ],
-        "sha256": "98b94df1d21424ff89ad9adf69c5ef316529a919a5514ed9dbb6d3179df4c776",
-        "source_xpre_sha256": "f5113d4e81d3b02cd9017a24214f19ab15af71df0bbd1a8802d9e47ec9c290f1"
+        "sha256": "49959fae9af9f7fd3f3d4261cf272bc71b366a236797298598cbcade5dd18974",
+        "source_xpre_sha256": "3479bbde22336eec4e9b1b462f762decdf6eaf6f1ab423157c13a8315f4fad4b"
       }
     }
   }

@@ -17,28 +17,29 @@
         1.0
       ],
       "OOF_AP_by_C": {
-        "0.001": 0.6758737070579812,
-        "0.01": 0.6854771701661498,
-        "0.05": 0.6829222125189739,
-        "0.1": 0.6779087420147742,
-        "1.0": 0.6621527024208578
+        "0.001": 0.680195348065391,
+        "0.01": 0.6908408552843963,
+        "0.05": 0.6859812683827113,
+        "0.1": 0.6814058553584067,
+        "1.0": 0.6666726692802226
       },
       "selected_C": 0.01,
+      "threshold_MCC_from_OOF": 0.39,
       "cv_seed": 20364123,
       "interaction_penalty": 10.0,
       "final_solver": {
         "C": 0.01,
-        "iterations": 34,
+        "iterations": 37,
         "converged": true,
-        "final_objective": 1581.0805821967524,
+        "final_objective": 1573.281750616307,
         "initial_objective": 1893.6780972897707,
-        "gradient_l2": 7.343491603648363e-09,
-        "gradient_inf": 2.336129512059415e-09
+        "gradient_l2": 8.520291771209716e-09,
+        "gradient_inf": 2.1100092784109847e-09
       },
       "sources": {
         "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
-        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
-        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "matrix_sha256": "614af2e5302e74c771aeb0444fd4c8f9fc9bd7a79f5af8caeb110214cae3cc9e",
+        "labels_table": "GRACE/output/frozen_inputs/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       }
     },
@@ -54,32 +55,33 @@
         1.0
       ],
       "OOF_AP_by_C": {
-        "0.001": 0.39397778362428454,
-        "0.01": 0.4402195502282866,
-        "0.05": 0.4449597577601135,
-        "0.1": 0.44587196416242253,
-        "1.0": 0.43962806894394296
+        "0.001": 0.3729233537770698,
+        "0.01": 0.4087153179625326,
+        "0.05": 0.4009214356608017,
+        "0.1": 0.39563769786881653,
+        "1.0": 0.3875912026553919
       },
-      "selected_C": 0.1,
+      "selected_C": 0.01,
+      "threshold_MCC_from_OOF": 0.15000000000000002,
       "cv_seed": 20364123,
       "interaction_penalty": 10.0,
       "final_solver": {
-        "C": 0.1,
-        "iterations": 516,
+        "C": 0.01,
+        "iterations": 155,
         "converged": true,
-        "final_objective": 429.41497664486735,
+        "final_objective": 524.1287882449676,
         "initial_objective": 1575.5235414127558,
-        "gradient_l2": 9.776585997413472e-09,
-        "gradient_inf": 5.590275797828781e-09
+        "gradient_l2": 9.67510413288522e-09,
+        "gradient_inf": 3.6699780020521544e-09
       },
       "sources": {
         "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
-        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
-        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "matrix_sha256": "47853bd392857fb222c3b2b02fc787968cd0b5f2b414dffdd022466a2580d1c9",
+        "labels_table": "GRACE/output/frozen_inputs/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       }
     }
   },
   "weights_file": "lave_weights.npz",
-  "weights_sha256": "5a71a1168e18fd6bda9829f163d0c6ace286f729ed2cc4e01966fcac483a7f0a"
+  "weights_sha256": "27aa6dfa52946084e89a516d157a838b276ba2920734ad346b835e0dc73ab537"
 }

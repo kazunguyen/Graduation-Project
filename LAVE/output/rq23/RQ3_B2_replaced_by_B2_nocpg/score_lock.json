@@ -1,15 +1,15 @@
 {
   "phase": "scored_without_test_labels",
   "variant": "RQ3_B2_replaced_by_B2_nocpg",
-  "predictions_sha256": "ffba80e27900189370cb9a8f3e2748922d9e8ecb1d5ba6ff97e72acc12fc2463",
-  "step7_predictions_sha256": "857b51af9ea61698d9c83f32442f58964b939cf7e02aac9adadfbcf3e79a48be",
+  "predictions_sha256": "0875bb287f2d184cc443c7fda0e1ae50024877def14f67d2e4cce9d5a41e2a9a",
+  "step7_predictions_sha256": "ea03929bdcb37c6b25570e89c632ccd4fa142f09c692c4d438de4dfb08cd7d62",
   "datasets": {
     "devign": {
-      "test_matrix_sha256": "68a1f57347a933f99029514a2a19c390e8809901beca01bbbfdd73bcc1e45721",
+      "test_matrix_sha256": "9959fed5295978ff7ff1620660ea76bce0263a7c9eead92a88fb722f9eac5084",
       "validation_sources": {
         "matrix": "LAVE/output/matrices/devign_validation_lave_raw47.npz",
-        "matrix_sha256": "2209db84ee217a48434675eabcc84329b59294711100721f881a6ab4ba0e1c73",
-        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "matrix_sha256": "614af2e5302e74c771aeb0444fd4c8f9fc9bd7a79f5af8caeb110214cae3cc9e",
+        "labels_table": "GRACE/output/frozen_inputs/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       },
       "interaction_penalty": 1.0,
@@ -17,73 +17,77 @@
         "reproduces_step7_P_post": true,
         "selected_C": 0.01,
         "OOF_AP_by_C": {
-          "0.001": 0.6720548575461792,
-          "0.01": 0.6793749548158573,
-          "0.05": 0.6711165390285379,
-          "0.1": 0.6660156208415067,
-          "1.0": 0.6530196280001614
+          "0.001": 0.6755703965040888,
+          "0.01": 0.6843497390867284,
+          "0.05": 0.6749939062120467,
+          "0.1": 0.6704582341378048,
+          "1.0": 0.6569527953866812
         },
-        "iterations": 51
+        "threshold_MCC_from_OOF": 0.42000000000000004,
+        "iterations": 53
       },
       "variant": {
         "B2_nocpg_validation": {
-          "path": "ext20-reproduction/GRACE-summary/B2_nocpg/validation_outputs/devign/b2_nocpg_devign_validation/devign/validation/records.jsonl",
+          "path": "GRACE/B2s/B2-nocpg/validation_outputs/devign/b2_nocpg_devign_validation/devign/validation/records.jsonl",
           "sha256": "590865a2da2af9a6ed4a7d1383915a2c93c025eee02e1e9853a63774a48bae84"
         },
         "B2_nocpg_test": {
-          "path": "ext20-reproduction/GRACE-summary/B2_nocpg/kaggle_test_output/devign/b2_nocpg_devign_test/devign/test/records.jsonl",
+          "path": "GRACE/B2s/B2-nocpg/kaggle_test_output/devign/b2_nocpg_devign_test/devign/test/records.jsonl",
           "sha256": "f82fcf93782cff14e82da6e5429651280e9e4d4faadf20d8fa406320d28709fc"
         },
         "selected_C": 0.01,
         "OOF_AP_by_C": {
-          "0.001": 0.6739668269602699,
-          "0.01": 0.6773554129098074,
-          "0.05": 0.6720318725992032,
-          "0.1": 0.6679473381934617,
-          "1.0": 0.6562199279110059
+          "0.001": 0.677864335358628,
+          "0.01": 0.6832934503307583,
+          "0.05": 0.677005565437406,
+          "0.1": 0.673652151839552,
+          "1.0": 0.6617736744044251
         },
-        "iterations": 129
+        "threshold_MCC_from_OOF": 0.46,
+        "iterations": 158
       }
     },
     "reveal": {
-      "test_matrix_sha256": "51722cb9c7bbe39c71bdd977026b724e9e3944ce222b85b6d336a439041daca1",
+      "test_matrix_sha256": "6bb67840d2e65bbf322ee82f04620ba9a4ed85f62e087831c0e3c8a34ea77d98",
       "validation_sources": {
         "matrix": "LAVE/output/matrices/reveal_validation_lave_raw47.npz",
-        "matrix_sha256": "aa16a5dc4ec44809189ee158bfc8b606662965b2c88e18221518458dd356a595",
-        "labels_table": "ext20-reproduction/GRACE-summary/grace-notebook-experiments/runs/grace-research-offline-v2/inputs.parquet",
+        "matrix_sha256": "47853bd392857fb222c3b2b02fc787968cd0b5f2b414dffdd022466a2580d1c9",
+        "labels_table": "GRACE/output/frozen_inputs/inputs.parquet",
         "labels_sha256": "192e46245c3427824654dad88a857e504313297e0fec0e9aa1abc989326c9d73"
       },
       "interaction_penalty": 1.0,
       "full_model_check": {
         "reproduces_step7_P_post": true,
-        "selected_C": 0.05,
+        "selected_C": 0.01,
         "OOF_AP_by_C": {
-          "0.001": 0.4180751260449294,
-          "0.01": 0.44121066406437975,
-          "0.05": 0.4450970719591218,
-          "0.1": 0.4415017677734899,
-          "1.0": 0.4104104813404299
+          "0.001": 0.3952686835708331,
+          "0.01": 0.4069597778234913,
+          "0.05": 0.3950754838850531,
+          "0.1": 0.3895178742353815,
+          "1.0": 0.3749265988012418
         },
-        "iterations": 778
+        "threshold_MCC_from_OOF": 0.2,
+        "iterations": 229
       },
       "variant": {
         "B2_nocpg_validation": {
-          "path": "ext20-reproduction/GRACE-summary/B2_nocpg/validation_outputs/reveal/b2_nocpg_reveal_validation/reveal/validation/records.jsonl",
+          "path": "GRACE/B2s/B2-nocpg/validation_outputs/reveal/b2_nocpg_reveal_validation/reveal/validation/records.jsonl",
           "sha256": "7b06b1a4469437ba35534e1c52b71f3ed763168b0151131bb351a252daf36968"
         },
         "B2_nocpg_test": {
-          "path": "ext20-reproduction/GRACE-summary/B2_nocpg/kaggle_test_output/reveal/b2_nocpg_reveal_test/reveal/test/records.jsonl",
+          "path": "GRACE/B2s/B2-nocpg/kaggle_test_output/reveal/b2_nocpg_reveal_test/reveal/test/records.jsonl",
           "sha256": "2dd8f7d744a8b554596de6478043fcaf922f82e0982b83ad447cb4da97fcc05f"
         },
-        "selected_C": 0.1,
+        "selected_C": 0.01,
         "OOF_AP_by_C": {
-          "0.001": 0.37894558210784013,
-          "0.01": 0.40891249027565824,
-          "0.05": 0.42520341036682635,
-          "0.1": 0.42674559989494293,
-          "1.0": 0.3916499367997611
+          "0.001": 0.35931513242498314,
+          "0.01": 0.37388245645606655,
+          "0.05": 0.37026208860817794,
+          "0.1": 0.36626317167273675,
+          "1.0": 0.3454731995673559
         },
-        "iterations": 1454
+        "threshold_MCC_from_OOF": 0.2,
+        "iterations": 268
       }
     }
   }
