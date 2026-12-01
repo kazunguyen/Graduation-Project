@@ -1,8 +1,8 @@
 {
  "schema": "reproduction_manifest_v1",
- "generated_utc": "2026-12-01T10:06:33Z",
+ "generated_utc": "2026-12-01T10:42:04Z",
  "git": {
-  "commit": "e1621b8c9b27654bb63e36483368d31221e891c2",
+  "commit": "95746a697e51ea2089ad04672e42177a956ec22c",
   "branch": "main",
   "tags_at_commit": [],
   "uncommitted": [
@@ -29,8 +29,8 @@
   },
   {
    "path": "Complementarity/README.md",
-   "bytes": 5238,
-   "sha256": "5872fc83cea013c3085bd3e91dca1a079cf181eb460b6ffe24c0ba829c17115d"
+   "bytes": 5497,
+   "sha256": "810cbb6a0a737ca786a1af8861063c4a9ff1d0498825eb675504368d836f3761"
   },
   {
    "path": "Complementarity/output/anchors/anchor_scores.csv",
@@ -74,23 +74,23 @@
   },
   {
    "path": "Complementarity/results/pqve_b2.json",
-   "bytes": 2461,
-   "sha256": "e58cd41d6176f0245a870db1f4fb955bca50eb4c82ffd0c3343707c5a3ea498e"
+   "bytes": 3119,
+   "sha256": "600e70e7e066949dad5a2e4d2df95521f20bd240db5505e482dcd6c954adb017"
   },
   {
    "path": "Complementarity/results/repair_harm.json",
-   "bytes": 11856,
-   "sha256": "4f98e19c8c966d6d3099ca18698ec1af23cb6559f6cfed456d139a5cd90fd9c6"
+   "bytes": 14681,
+   "sha256": "268ecde69e57336dd476e44d203953518943c70265c7fde28b493a6e7c043fc8"
   },
   {
    "path": "Complementarity/results/routing.json",
-   "bytes": 53771,
-   "sha256": "a7f5f121beb188aa317e535f2595fc1de7e189882de8243c1f7b14a2e96c7682"
+   "bytes": 54875,
+   "sha256": "00acbee94c3b083a8fc5b98939c9651eee6cce96994d495ffd833aafeafd2a9d"
   },
   {
    "path": "Complementarity/results/summary.md",
-   "bytes": 15767,
-   "sha256": "1f3d94324eb26472d000469f9ebc39904d6b14813bf43c137a0c9c36889231e9"
+   "bytes": 17076,
+   "sha256": "bad74a0c0f23822dc1260289e24372a5a764d6cce899ebfc321b2773dd5a3df1"
   },
   {
    "path": "Complementarity/run_all.sh",
@@ -109,13 +109,13 @@
   },
   {
    "path": "Complementarity/step3_evaluate.py",
-   "bytes": 17267,
-   "sha256": "219ce1486528339d13183c46aea66463831340fcc372b4841671fd1925b9bec0"
+   "bytes": 18826,
+   "sha256": "0fccd2aca7e09d6eaac4d2f9262a8d5015c6a9a357ba82a8edbab52e63884fc3"
   },
   {
    "path": "Complementarity/summarize.py",
-   "bytes": 8040,
-   "sha256": "92eec70db69aec867239daaa27392dbe73c7864074c4c97e3b69af4f927fecf3"
+   "bytes": 9529,
+   "sha256": "45412fb603bcaeba2dbe455c3d676dc5a77176b1014e70d951685cd26caeaf16"
   },
   {
    "path": "Complementarity/utils.py",
