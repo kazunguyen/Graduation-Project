@@ -29,6 +29,15 @@ Chạy đủ mất khoảng 50 phút (SUP-MLP khoảng 25 phút, `step3_evaluate
   - `Complementarity/output/pre_post/`: `pre_post_scores.csv`, `pre_post_summary.json`, `score_lock.json`.
   - `Complementarity/results/`: `anchors_vs_b2.json`, `pre_post.json`, `repair_harm.json`, `routing.json`, `cost.json`, `summary.md`.
 
+### Tính lại các bảng từ điểm đã lưu
+
+Điểm của bước 1 và 2 đã nằm trong `Complementarity/output/` nên chỉ cần chạy lại phần đánh giá (không cần cache CodeT5, không huấn luyện lại; khoảng 20 phút). Cần `inputs.parquet` (nhãn test), `PQVE/output/matrices`, `GRACE/benchmarking/` và `Complementarity/output/`:
+
+```bash
+python Complementarity/step3_evaluate.py --output-dir Complementarity/results_rerun
+python Complementarity/summarize.py --results-dir Complementarity/results_rerun
+```
+
 ## Kết quả
 
 - **File:** [results/summary.md](results/summary.md) (đầy đủ: ba bộ phân loại nền, ba ngân sách, chi phí) và các JSON cùng thư mục.
@@ -38,19 +47,19 @@ Mốc có giám sát so với B2 (seed 42):
 
 | Dataset | So sánh (A − B) | AUROC(A) | MCC(A) | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|---|
-| devign | SUP-LR − B2 | 0,6564 | 0,2145 | +0,1259 [+0,0869; +0,1672] | +0,1547 [+0,0896; +0,2220] |
-| devign | SUP-MLP − B2 | 0,6621 | 0,2060 | +0,1316 [+0,0923; +0,1739] | +0,1463 [+0,0839; +0,2104] |
+| devign | SUP-LR − B2 | 0,6563 | 0,2022 | +0,1258 [+0,0867; +0,1672] | +0,1425 [+0,0787; +0,2102] |
+| devign | SUP-MLP − B2 | 0,6618 | 0,2314 | +0,1313 [+0,0927; +0,1725] | +0,1717 [+0,1098; +0,2326] |
 | devign | SUP-METRIC − B2 | 0,5670 | 0,1285 | +0,0365 [+0,0041; +0,0693] | +0,0688 [+0,0135; +0,1256] |
-| reveal | SUP-LR − B2 | 0,7433 | 0,2415 | +0,1771 [+0,1219; +0,2316] | +0,1771 [+0,1095; +0,2434] |
-| reveal | SUP-MLP − B2 | 0,7649 | 0,2688 | +0,1987 [+0,1466; +0,2489] | +0,2043 [+0,1379; +0,2709] |
+| reveal | SUP-LR − B2 | 0,7433 | 0,2396 | +0,1771 [+0,1220; +0,2317] | +0,1752 [+0,1077; +0,2414] |
+| reveal | SUP-MLP − B2 | 0,7679 | 0,2896 | +0,2017 [+0,1457; +0,2572] | +0,2251 [+0,1452; +0,3022] |
 | reveal | SUP-METRIC − B2 | 0,6726 | 0,1597 | +0,1065 [+0,0555; +0,1557] | +0,0953 [+0,0301; +0,1603] |
 
 H5.1:
 
 | Dataset | ΔMCC(SUP-LR − B2) | AUROC(SUP-LR) | ΔMCC ≥ 0,15 và CI trên 0 | AUROC ≥ 0,68 |
 |---|---|---|---|---|
-| devign | +0,1547 | 0,6564 | đạt | không đạt |
-| reveal | +0,1771 | 0,7433 | đạt | đạt |
+| devign | +0,1425 | 0,6563 | không đạt | không đạt |
+| reveal | +0,1752 | 0,7433 | đạt | đạt |
 
 P_post(B2) − P_pre:
 
@@ -66,4 +75,4 @@ Sửa–hỏng (bộ phân loại H3B_GATE, expert B2) và routing:
 | devign | 453 | 810 | 486,3 (q95 508,4) | +0,0187 [+0,0102; +0,0270] | không đạt | đạt |
 | reveal | 121 | 1011 | 150,9 (q95 162,5) | −0,0292 [−0,0522; −0,0085] | đạt | đạt |
 
-Chi phí cho 1.000 mẫu test: B2 6.875 giây GPU (Devign) và 6.103 giây GPU (ReVeal); SUP-LR, SUP-MLP, SUP-METRIC dự đoán trong dưới 0,4 CPU-giây (chưa tính tạo embedding CodeT5 và 26 chỉ số mã tĩnh); huấn luyện 8–430 CPU-giây. Chi tiết trong `results/summary.md`.
+Chi phí cho 1.000 mẫu test: B2 6.875 giây GPU (Devign) và 6.103 giây GPU (ReVeal); SUP-LR, SUP-MLP, SUP-METRIC dự đoán trong tối đa 0,47 CPU-giây (chưa tính tạo embedding CodeT5 và 26 chỉ số mã tĩnh); huấn luyện 10–568 CPU-giây. Chi tiết trong `results/summary.md`.
