@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module trích xuất CPG của GRACE</title>
+  <!-- Font source: system (Times New Roman cho khớp font báo cáo). Vẽ lại module (B) trong Hình 2 của Lu và cộng sự (2024); kiểu nút và kiểu cạnh lấy từ Hình 4, Hình 5 và Bảng 1 của bài. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif;
+      background: #ffffff; color: #1a1a1a;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1100px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.6rem; font-weight: 400; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    svg text { font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif; }
+    .name { font-size: 19px; font-weight: 700; fill: #1a1a1a; }
+    .sub  { font-size: 15px; font-weight: 400; fill: #444444; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; fill: #555555; }
+    .cpg  { font-family: Consolas, 'Courier New', monospace !important; font-size: 14px; fill: #1a1a1a; }
+    .leg  { font-size: 15px; fill: #1a1a1a; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Module trích xuất CPG của GRACE</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grace-module-cpg-title grace-module-cpg-desc">
+        <title id="grace-module-cpg-title">Module trích xuất CPG của GRACE</title>
+        <desc id="grace-module-cpg-desc">Joern phân tích hàm cần kiểm tra thành đồ thị thuộc tính mã gộp AST, CFG và PDG, rồi xuất đồ thị thành một danh sách nút và một danh sách cạnh để đưa vào prompt.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+          <marker id="arrow-ast" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1a1a1a"/></marker>
+          <marker id="arrow-cfg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e7d32"/></marker>
+          <marker id="arrow-pdg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1565c0"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Vùng CPG -->
+        <rect x="392" y="40" width="336" height="336" rx="6" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <text x="408" y="66" class="eyebrow">CPG CỦA HÀM</text>
+        <text x="760" y="92" class="eyebrow">ĐƯA VÀO PROMPT</text>
+
+        <!-- Mũi tên luồng chính (vẽ trước hộp) -->
+        <line x1="176" y1="208" x2="214" y2="208" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="352" y1="208" x2="390" y2="208" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="728" y1="144" x2="758" y2="144" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="728" y1="272" x2="758" y2="272" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <!-- Cạnh trong CPG -->
+        <!-- AST: FunctionDef -> IdentifierDeclStmt, FunctionDef -> IfStatement -->
+        <path d="M540,120 V126 Q540,132 534,132 H494 Q488,132 488,138 V158" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow-ast)"/>
+        <path d="M588,120 V126 Q588,132 594,132 H654 Q660,132 660,138 V158" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow-ast)"/>
+        <!-- AST: xuống tầng dưới -->
+        <line x1="488" y1="192" x2="488" y2="238" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow-ast)"/>
+        <line x1="660" y1="192" x2="660" y2="238" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow-ast)"/>
+        <!-- CFG: IdentifierDeclStmt -> IfStatement -->
+        <line x1="564" y1="176" x2="602" y2="176" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-cfg)"/>
+        <!-- PDG: IdentifierDecl -> Condition (phụ thuộc dữ liệu qua biến a) -->
+        <line x1="564" y1="256" x2="602" y2="256" stroke="#1565c0" stroke-width="1.8" stroke-dasharray="2,3" marker-end="url(#arrow-pdg)"/>
+
+        <!-- Hộp luồng chính -->
+        <rect x="16" y="168" width="160" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="96" y="202" text-anchor="middle" class="name">Hàm cần kiểm tra</text>
+        <text x="96" y="228" text-anchor="middle" class="sub">mã nguồn C/C++</text>
+
+        <rect x="216" y="168" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="284" y="202" text-anchor="middle" class="name">Joern</text>
+        <text x="284" y="228" text-anchor="middle" class="sub">phân tích, sinh CPG</text>
+
+        <!-- Nút CPG -->
+        <rect x="496" y="88" width="136" height="32" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+        <text x="564" y="109" text-anchor="middle" class="cpg">FunctionDef</text>
+        <rect x="412" y="160" width="152" height="32" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+        <text x="488" y="181" text-anchor="middle" class="cpg">IdentifierDeclStmt</text>
+        <rect x="604" y="160" width="112" height="32" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+        <text x="660" y="181" text-anchor="middle" class="cpg">IfStatement</text>
+        <rect x="412" y="240" width="152" height="32" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+        <text x="488" y="261" text-anchor="middle" class="cpg">IdentifierDecl</text>
+        <rect x="604" y="240" width="112" height="32" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+        <text x="660" y="261" text-anchor="middle" class="cpg">Condition</text>
+
+        <!-- Chú giải ba loại cạnh -->
+        <line x1="420" y1="332" x2="452" y2="332" stroke="#1a1a1a" stroke-width="1.4"/>
+        <text x="460" y="337" class="leg">AST</text>
+        <line x1="520" y1="332" x2="552" y2="332" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5,3"/>
+        <text x="560" y="337" class="leg">CFG</text>
+        <line x1="620" y1="332" x2="652" y2="332" stroke="#1565c0" stroke-width="1.8" stroke-dasharray="2,3"/>
+        <text x="660" y="337" class="leg">PDG</text>
+
+        <!-- Đầu ra -->
+        <rect x="760" y="104" width="264" height="80" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="892" y="138" text-anchor="middle" class="name" style="fill:#1f4e8c">Danh sách nút</text>
+        <text x="892" y="164" text-anchor="middle" class="sub">ID · kiểu nút · đoạn mã</text>
+
+        <rect x="760" y="232" width="264" height="80" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="892" y="266" text-anchor="middle" class="name" style="fill:#1f4e8c">Danh sách cạnh</text>
+        <text x="892" y="292" text-anchor="middle" class="sub">nút đầu · nút cuối · kiểu cạnh</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

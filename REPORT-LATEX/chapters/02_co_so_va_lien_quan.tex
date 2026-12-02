@@ -80,7 +80,7 @@ Module truy xuất ví dụ có vai trò chọn từ tập huấn luyện một 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_truy_xuat.pdf}
-\caption{Module truy xuất ví dụ của GRACE, vẽ lại từ phần (A) trong Hình 2 của bài báo gốc \cite{Lu2024GRACE}.}
+\caption{Module truy xuất ví dụ của GRACE \cite{Lu2024GRACE}.}
 \label{fig:grace_truy_xuat}
 \end{figure}
 
@@ -107,10 +107,10 @@ với $|a|$ và $|b|$ là độ dài hai chuỗi. Giá trị này bằng 1 khi h
 
 \paragraph{Kết hợp ba độ đo.} Với mỗi ứng viên $c \in C_K(t)$, GRACE tính điểm kết hợp
 \begin{equation}
-\mathrm{mixed}(t,c) = \lambda \cdot \mathrm{lex}(t,c) + (1-\lambda) \cdot \mathrm{syn}(t,c),
+\mathrm{mixed}(t,c) = \omega \cdot \mathrm{lex}(t,c) + (1-\omega) \cdot \mathrm{syn}(t,c),
 \label{eq:grace_kethop}
 \end{equation}
-trong đó $\lambda \in [0,1]$ là tham số điều chỉnh trọng số giữa độ tương đồng từ vựng và độ tương đồng cú pháp. Ứng viên có điểm kết hợp lớn nhất được chọn làm ví dụ minh họa:
+trong đó $\omega \in [0,1]$ là tham số điều chỉnh trọng số giữa độ tương đồng từ vựng và độ tương đồng cú pháp. Ứng viên có điểm kết hợp lớn nhất được chọn làm ví dụ minh họa:
 \begin{equation}
 c^{*} = \arg\max_{c \in C_K(t)} \mathrm{mixed}(t,c).
 \label{eq:grace_chonvidu}
@@ -121,8 +121,56 @@ Như vậy, ba độ đo không được cộng chung vào một điểm. Khoả
 \begin{itemize}
 \item \textbf{Bước ngữ nghĩa.} Mã nguồn không dùng t-SNE để giảm số chiều vector, mà chúng được biến đổi bằng whitening \cite{Su2021Whitening}, đưa các vector về trung bình 0, với các chiều không tương quan và có phương sai bằng 1, đồng thời giảm xuống 256 chiều. Sau đó vector được chuẩn hóa về độ dài 1, rồi $K$ ứng viên được tìm theo tích vô hướng bằng thư viện FAISS \cite{Johnson2021Faiss}. Vì các vector đã chuẩn hóa, xếp hạng theo tích vô hướng trùng với xếp hạng theo khoảng cách Euclid, nên khác biệt thật nằm ở phép biến đổi vector: whitening xuống 256 chiều thay cho t-SNE. Ngoài ra, mô hình \texttt{codet5-base} có kiến trúc T5 nhưng được nạp bằng lớp \texttt{RobertaModel} của thư viện Transformers \cite{Wolf2020Transformers}. Do hai kiến trúc khác nhau, nhiều trọng số đã huấn luyện không được nạp vào mô hình, nên vector thu được không phải vector biểu diễn của CodeT5 như bài báo mô tả.
 \item \textbf{Bước cú pháp.} Với đầu vào vẫn là chuỗi AST, độ tương đồng cú pháp được tính bằng hàm \texttt{seqratio} của thư viện python-Levenshtein. Hàm này dùng cùng dạng công thức với $\mathrm{syn}(t,c)$ nhưng tính khoảng cách giữa hai chuỗi theo cách khác. Khoảng cách Levenshtein trong bài báo coi mọi phép thay một token bằng token khác đều có chi phí 1, dù hai token khác nhau ít hay nhiều. Còn \texttt{seqratio} so sánh tiếp các ký tự bên trong hai token: hai token viết gần giống nhau thì chi phí thay nhỏ, hai token hoàn toàn khác nhau thì chi phí thay bằng 2, tức bằng một lần xóa cộng một lần chèn. Vì vậy, với cùng hai chuỗi AST, giá trị mà \texttt{seqratio} trả về khác với $\mathrm{syn}(t,c)$ theo công thức của bài báo.
-\item \textbf{Bước từ vựng và điểm kết hợp.} Bài báo không nêu giá trị của $K$ và $\lambda$, còn mã nguồn đặt $K = 5$ và $\lambda = 0{,}7$, tức độ tương đồng từ vựng có trọng số lớn hơn độ tương đồng cú pháp.
+\item \textbf{Bước từ vựng và điểm kết hợp.} Bài báo không nêu giá trị của $K$ và $\omega$, còn mã nguồn đặt $K = 5$ và $\omega = 0{,}7$, tức độ tương đồng từ vựng có trọng số lớn hơn độ tương đồng cú pháp.
 \item \textbf{Khả năng chạy lại.} Script truy xuất không chạy được nguyên trạng. Nó dùng hai biến chưa được khai báo (\texttt{train\_nl\_list} và \texttt{test\_nl\_list}), cần module \texttt{bert\_whitening} cùng ba tệp vector và tham số whitening không có trong mã nguồn, và kết thúc bằng việc tính các độ đo của bài toán sinh chú thích mã như BLEU thay vì xuất ra ví dụ minh họa. Script gọi LLM thì đọc ví dụ minh họa từ một trường đã tính sẵn trong tệp dữ liệu, nên mã nguồn không cho kiểm tra được ví dụ có kèm nhãn như bài báo mô tả hay không.
+\end{itemize}
+
+\subsubsection{Module trích xuất CPG}
+
+Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành đồ thị thuộc tính mã (CPG), để ngoài văn bản mã nguồn, LLM còn nhận được thông tin về cấu trúc cú pháp, luồng điều khiển và phụ thuộc dữ liệu của hàm. Trong module này, công cụ Joern \cite{Joern} được dùng để phân tích mã nguồn C/C++ của hàm và sinh CPG, là một kiểu đồ thị mã nguồn trong đó AST, CFG và PDG được gộp vào cùng một đồ thị \cite{Lu2024GRACE}. 
+% Hình~\ref{fig:grace_cpg} vẽ lại module này theo phần (B) trong Hình 2 của bài báo gốc; tên các nút trong hình lấy từ ví dụ CPG mà bài báo đưa ra.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/grace_module_cpg.pdf}
+\caption{Module trích xuất CPG của GRACE \cite{Lu2024GRACE}.}
+\label{fig:grace_cpg}
+\end{figure}
+
+\paragraph{Nút và cạnh của CPG.} Mỗi nút của CPG là một thành phần của hàm, như một câu lệnh, một biểu thức hay một định danh. Các cạnh nối các nút theo 12 kiểu quan hệ trong Bảng~\ref{tab:grace_canh}. Các kiểu cạnh này thuộc về ba biểu diễn đồ thị gốc: cạnh nối nút cha với nút con là của đồ thị AST, cạnh thể hiện thứ tự thực thi thuộc đồ thị CFG, và các cạnh thể hiện việc định nghĩa, sử dụng biến và điều kiện điều khiển là của đồ thị PDG \cite{Lu2024GRACE}.
+
+\begin{table}[htbp]
+\centering
+\caption{Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{tab:grace_canh}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+Kiểu cạnh & Quan hệ giữa hai nút \\
+\midrule
+\texttt{IS\_CLASS\_OF} & Một lớp và lớp con của nó \\
+\texttt{IS\_FUNCTION\_OF\_AST} & Một hàm và AST của hàm \\
+\texttt{IS\_FUNCTION\_OF\_CFG} & Một hàm và CFG của hàm \\
+\texttt{IS\_AST\_PARENT} & Một nút AST và nút cha của nó \\
+\texttt{USE} & Một nút AST và các biến mà nút đó sử dụng \\
+\texttt{DEF} & Một nút AST và các biến mà nút đó gán giá trị \\
+\texttt{DOM} & Một nút AST và cây thống trị (dominator tree) \\
+\texttt{POST\_DOM} & Một nút AST và cây hậu thống trị (post-dominator tree) \\
+\texttt{CONTROLS} & Một nút AST và đồ thị luồng điều khiển \\
+\texttt{DECLARES} & Một nút AST và các biến được khai báo \\
+\texttt{FLOWS\_TO} & Một nút AST và các nút mà luồng thực thi đi tới \\
+\texttt{REACHES} & Một nút AST và các nút mà nó tới được \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Đầu ra của module.} Joern xuất CPG thành hai danh sách văn bản. Danh sách nút có mỗi dòng gồm mã số (ID) của nút, kiểu nút và đoạn mã tương ứng. Danh sách cạnh có mỗi dòng gồm ID của nút đầu, ID của nút cuối và kiểu cạnh \cite{Lu2024GRACE}. GRACE không chuyển hai danh sách này thành vector hay đưa qua mô hình học sâu nào, mà chèn nguyên dạng văn bản vào prompt, sau mã nguồn của hàm cần kiểm tra và câu yêu cầu phát hiện lỗ hổng. Bài báo cũng lưu ý prompt phải nằm trong cửa sổ ngữ cảnh 8192 token của GPT-4, và phần nội dung vượt quá giới hạn này sẽ bị cắt bỏ \cite{Lu2024GRACE}.
+
+\paragraph{Điểm khác giữa mã nguồn công bố và bài báo:}
+\begin{itemize}
+\item \textbf{Độ dài thông tin đồ thị.} Bài báo chỉ nói nội dung bị cắt khi prompt vượt quá 8192 token. Trong mã nguồn, danh sách nút và danh sách cạnh luôn bị cắt còn 2000 ký tự đầu tiên, còn mã nguồn của hàm và ví dụ minh họa bị cắt còn 4000 ký tự, bất kể prompt có vượt giới hạn hay không. 
+% Tổng cộng prompt chỉ còn tối đa khoảng 12.000 ký tự, ước tính vài nghìn token, thấp hơn nhiều so với 8192 token, nên việc cắt theo cửa sổ ngữ cảnh như bài báo mô tả gần như không xảy ra. Với các hàm dài, chỉ một phần đầu của danh sách nút và danh sách cạnh được đưa vào prompt.
+% \item \textbf{Phiên bản Joern.} Cả bài báo lẫn mã nguồn đều không nêu phiên bản Joern được dùng. Tệp README của mã nguồn chỉ cung cấp một bản Joern đã biên dịch, đồng thời chính các tác giả cảnh báo rằng các phiên bản Joern khác nhau có thể sinh đồ thị khác nhau đáng kể, nên nếu dùng phiên bản mới hơn thì kết quả có thể khác với kết quả trong bài báo \cite{Lu2024GraceCode}.
 \end{itemize}
 
 % Truy xuất ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
