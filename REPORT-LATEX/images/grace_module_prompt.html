@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module gọi LLM của GRACE</title>
+  <!-- Font source: system (Times New Roman cho khớp font báo cáo). Vẽ lại module (C) trong Hình 2 của Lu và cộng sự (2024); các thành phần của prompt lấy từ mục 3.3 và Hình 6 của bài. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif;
+      background: #ffffff; color: #1a1a1a;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1100px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.6rem; font-weight: 400; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    svg text { font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif; }
+    .name { font-size: 19px; font-weight: 700; fill: #1a1a1a; }
+    .sub  { font-size: 15px; font-weight: 400; fill: #444444; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; fill: #555555; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Module gọi LLM của GRACE</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grace-module-prompt-title grace-module-prompt-desc">
+        <title id="grace-module-prompt-title">Module gọi LLM của GRACE</title>
+        <desc id="grace-module-prompt-desc">Danh sách nút, danh sách cạnh, mã nguồn của hàm và ví dụ minh họa được bộ ghép prompt ghép cùng câu lệnh cơ bản, thông tin định danh và thông tin lĩnh vực thành một prompt, gửi cho LLM, và LLM trả về nhãn Vulnerable hoặc Non-vulnerable.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Vùng ngôn ngữ mô tả đồ thị -->
+        <rect x="16" y="16" width="480" height="128" rx="6" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <text x="32" y="40" class="eyebrow">NGÔN NGỮ MÔ TẢ ĐỒ THỊ</text>
+
+        <!-- Mũi tên (vẽ trước hộp) -->
+        <line x1="256" y1="144" x2="256" y2="214" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="628" y1="120" x2="628" y2="214" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M900,120 V252 Q900,260 892,260 H722" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="300" y1="296" x2="300" y2="342" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <line x1="400" y1="376" x2="518" y2="376" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+        <!-- Nhãn học trong ngữ cảnh, đặt cạnh đoạn thẳng đứng -->
+        <text x="916" y="186" class="eyebrow">HỌC TRONG</text>
+        <text x="916" y="204" class="eyebrow">NGỮ CẢNH</text>
+
+        <!-- Danh sách nút -->
+        <rect x="40" y="56" width="200" height="72" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="140" y="86" text-anchor="middle" class="name">Danh sách nút</text>
+        <text x="140" y="110" text-anchor="middle" class="sub">ID · kiểu nút · đoạn mã</text>
+
+        <!-- Danh sách cạnh -->
+        <rect x="272" y="56" width="200" height="72" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="372" y="86" text-anchor="middle" class="name">Danh sách cạnh</text>
+        <text x="372" y="110" text-anchor="middle" class="sub">nút đầu · nút cuối · kiểu cạnh</text>
+
+        <!-- Mã nguồn -->
+        <rect x="528" y="48" width="200" height="72" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="628" y="78" text-anchor="middle" class="name">Mã nguồn</text>
+        <text x="628" y="102" text-anchor="middle" class="sub">hàm cần kiểm tra</text>
+
+        <!-- Ví dụ minh họa -->
+        <rect x="776" y="48" width="248" height="72" rx="6" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="900" y="78" text-anchor="middle" class="name">Ví dụ minh họa</text>
+        <text x="900" y="102" text-anchor="middle" class="sub">từ module (A), kèm nhãn</text>
+
+        <!-- Bộ ghép prompt -->
+        <rect x="200" y="216" width="520" height="80" rx="6" fill="rgba(31,78,140,0.08)" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="460" y="250" text-anchor="middle" class="name" style="fill:#1f4e8c">Bộ ghép prompt</text>
+        <text x="460" y="276" text-anchor="middle" class="sub">câu lệnh cơ bản · định danh · lĩnh vực</text>
+
+        <!-- LLM -->
+        <rect x="200" y="344" width="200" height="64" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="300" y="372" text-anchor="middle" class="name">LLM</text>
+        <text x="300" y="396" text-anchor="middle" class="sub">GPT-4</text>
+
+        <!-- Nhãn dự đoán -->
+        <rect x="520" y="344" width="288" height="64" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="664" y="372" text-anchor="middle" class="name" style="fill:#1f4e8c">Nhãn dự đoán</text>
+        <text x="664" y="396" text-anchor="middle" class="sub">Vulnerable hoặc Non-vulnerable</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

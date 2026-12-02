@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quy trình kiểm thử của GRACE</title>
+  <!-- Font source: system (Times New Roman cho khớp font báo cáo). Tổng hợp từ mục 4.2 đến 4.5 của Lu và cộng sự (2024). -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif;
+      background: #ffffff; color: #1a1a1a;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1100px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.6rem; font-weight: 400; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    svg text { font-family: 'TeX Gyre Termes', 'Times New Roman', Times, serif; }
+    .name { font-size: 19px; font-weight: 700; fill: #1a1a1a; }
+    .sub  { font-size: 15px; font-weight: 400; fill: #444444; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Quy trình kiểm thử của GRACE</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grace-quy-trinh-title grace-quy-trinh-desc">
+        <title id="grace-quy-trinh-title">Quy trình kiểm thử của GRACE</title>
+        <desc id="grace-quy-trinh-desc">Dữ liệu thô được chia theo tỷ lệ 8:1:1; tập huấn luyện thành kho ví dụ, tập test được chọn mẫu, rồi GRACE dự đoán nhãn cho từng hàm test và kết quả được đánh giá bằng bốn độ đo và so sánh với sáu baseline.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Mũi tên (vẽ trước hộp) -->
+        <line x1="152" y1="200" x2="186" y2="200" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M324,188 H328 Q336,188 336,180 V100 Q336,92 344,92 H358" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M324,212 H328 Q336,212 336,220 V300 Q336,308 344,308 H358" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="496" y1="308" x2="530" y2="308" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M668,92 H764 Q772,92 772,100 V158" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M668,308 H764 Q772,308 772,300 V242" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="840" y1="200" x2="874" y2="200" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+        <!-- Dữ liệu thô -->
+        <rect x="16" y="160" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="84" y="194" text-anchor="middle" class="name">Dữ liệu thô</text>
+        <text x="84" y="220" text-anchor="middle" class="sub">3 bộ dữ liệu</text>
+
+        <!-- Chia dữ liệu -->
+        <rect x="188" y="160" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="256" y="194" text-anchor="middle" class="name">Chia 8:1:1</text>
+        <text x="256" y="220" text-anchor="middle" class="sub">train / val / test</text>
+
+        <!-- Kho ví dụ -->
+        <rect x="360" y="52" width="308" height="80" rx="6" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="514" y="86" text-anchor="middle" class="name">Kho ví dụ</text>
+        <text x="514" y="112" text-anchor="middle" class="sub">80% huấn luyện · AST · vector CodeT5</text>
+
+        <!-- Tập test -->
+        <rect x="360" y="268" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="428" y="302" text-anchor="middle" class="name">Tập test</text>
+        <text x="428" y="328" text-anchor="middle" class="sub">10% số hàm</text>
+
+        <!-- Chọn mẫu test -->
+        <rect x="532" y="268" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="600" y="302" text-anchor="middle" class="name">Chọn mẫu test</text>
+        <text x="600" y="328" text-anchor="middle" class="sub">100% hoặc 30%</text>
+
+        <!-- GRACE -->
+        <rect x="704" y="160" width="136" height="80" rx="6" fill="rgba(31,78,140,0.08)" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="772" y="194" text-anchor="middle" class="name" style="fill:#1f4e8c">GRACE</text>
+        <text x="772" y="220" text-anchor="middle" class="sub">module A, B, C</text>
+
+        <!-- Đánh giá -->
+        <rect x="876" y="156" width="148" height="88" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="950" y="184" text-anchor="middle" class="name" style="fill:#1f4e8c">Đánh giá</text>
+        <text x="950" y="208" text-anchor="middle" class="sub">4 độ đo</text>
+        <text x="950" y="228" text-anchor="middle" class="sub">so với 6 baseline</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -50,7 +50,7 @@ Cây cú pháp trừu tượng (AST) là cây có thứ tự mô tả cách các
 
 Đồ thị thuộc tính mã (CPG), do Yamaguchi và cộng sự đề xuất, gộp AST, CFG và PDG của một hàm vào cùng một cấu trúc dữ liệu \cite{Yamaguchi2014CPG}. Nhờ đó một truy vấn duyệt trên đồ thị có thể dùng đồng thời thông tin cú pháp, luồng điều khiển và phụ thuộc dữ liệu. Các tác giả cho thấy việc kết hợp cả ba biểu diễn cho phép mô tả 10 trong 12 kiểu lỗ hổng mà họ khảo sát ở nhân Linux \cite{Yamaguchi2014CPG}.
 
-\subsection{Phương pháp GRACE gốc}
+\subsection{Phương pháp GRACE}
 
 GRACE \cite{Lu2024GRACE} là một phương pháp phát hiện lỗ hổng ở cấp hàm bằng LLM kết hợp phương pháp In-context Learning. Họ đưa vào prompt của LLM hai loại thông tin bổ sung: ví dụ minh họa được truy xuất từ tập huấn luyện, và đồ thị thuộc tính (CPG) của hàm. 
 
@@ -117,7 +117,7 @@ c^{*} = \arg\max_{c \in C_K(t)} \mathrm{mixed}(t,c).
 \end{equation}
 Như vậy, ba độ đo không được cộng chung vào một điểm. Khoảng cách ngữ nghĩa $d(t,c)$ chỉ quyết định hàm nào được vào tập ứng viên, còn độ tương đồng từ vựng $\mathrm{lex}(t,c)$ và độ tương đồng cú pháp $\mathrm{syn}(t,c)$ quyết định ứng viên nào được chọn. Hàm $c^{*}$ cùng nhãn ``Vulnerable'' hoặc ``Non-vulnerable'' của nó được chèn vào prompt của hàm cần kiểm tra \cite{Lu2024GRACE}.
 
-\paragraph{Điểm khác giữa mã nguồn công bố và bài báo.} Em đối chiếu mô tả trên với mã nguồn mà các tác giả công bố \cite{Lu2024GraceCode} và thấy module được cài đặt khác bài báo ở nhiều điểm:
+\paragraph{Điểm khác giữa mã nguồn công bố và bài báo} 
 \begin{itemize}
 \item \textbf{Bước ngữ nghĩa.} Mã nguồn không dùng t-SNE để giảm số chiều vector, mà chúng được biến đổi bằng whitening \cite{Su2021Whitening}, đưa các vector về trung bình 0, với các chiều không tương quan và có phương sai bằng 1, đồng thời giảm xuống 256 chiều. Sau đó vector được chuẩn hóa về độ dài 1, rồi $K$ ứng viên được tìm theo tích vô hướng bằng thư viện FAISS \cite{Johnson2021Faiss}. Vì các vector đã chuẩn hóa, xếp hạng theo tích vô hướng trùng với xếp hạng theo khoảng cách Euclid, nên khác biệt thật nằm ở phép biến đổi vector: whitening xuống 256 chiều thay cho t-SNE. Ngoài ra, mô hình \texttt{codet5-base} có kiến trúc T5 nhưng được nạp bằng lớp \texttt{RobertaModel} của thư viện Transformers \cite{Wolf2020Transformers}. Do hai kiến trúc khác nhau, nhiều trọng số đã huấn luyện không được nạp vào mô hình, nên vector thu được không phải vector biểu diễn của CodeT5 như bài báo mô tả.
 \item \textbf{Bước cú pháp.} Với đầu vào vẫn là chuỗi AST, độ tương đồng cú pháp được tính bằng hàm \texttt{seqratio} của thư viện python-Levenshtein. Hàm này dùng cùng dạng công thức với $\mathrm{syn}(t,c)$ nhưng tính khoảng cách giữa hai chuỗi theo cách khác. Khoảng cách Levenshtein trong bài báo coi mọi phép thay một token bằng token khác đều có chi phí 1, dù hai token khác nhau ít hay nhiều. Còn \texttt{seqratio} so sánh tiếp các ký tự bên trong hai token: hai token viết gần giống nhau thì chi phí thay nhỏ, hai token hoàn toàn khác nhau thì chi phí thay bằng 2, tức bằng một lần xóa cộng một lần chèn. Vì vậy, với cùng hai chuỗi AST, giá trị mà \texttt{seqratio} trả về khác với $\mathrm{syn}(t,c)$ theo công thức của bài báo.
@@ -172,6 +172,195 @@ Kiểu cạnh & Quan hệ giữa hai nút \\
 % Tổng cộng prompt chỉ còn tối đa khoảng 12.000 ký tự, ước tính vài nghìn token, thấp hơn nhiều so với 8192 token, nên việc cắt theo cửa sổ ngữ cảnh như bài báo mô tả gần như không xảy ra. Với các hàm dài, chỉ một phần đầu của danh sách nút và danh sách cạnh được đưa vào prompt.
 % \item \textbf{Phiên bản Joern.} Cả bài báo lẫn mã nguồn đều không nêu phiên bản Joern được dùng. Tệp README của mã nguồn chỉ cung cấp một bản Joern đã biên dịch, đồng thời chính các tác giả cảnh báo rằng các phiên bản Joern khác nhau có thể sinh đồ thị khác nhau đáng kể, nên nếu dùng phiên bản mới hơn thì kết quả có thể khác với kết quả trong bài báo \cite{Lu2024GraceCode}.
 \end{itemize}
+
+\subsubsection{Module gọi LLM}
+
+Module gọi LLM ghép các thông tin do hai module trước tạo ra thành một prompt, gửi prompt cho LLM và lấy nhãn của hàm cần kiểm tra từ câu trả lời của mô hình. 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/grace_module_prompt.pdf}
+\caption{Module gọi LLM của GRACE \cite{Lu2024GRACE}.}
+\label{fig:grace_prompt}
+\end{figure}
+
+\paragraph{Cách ghép prompt.} Prompt của GRACE gồm mã nguồn của hàm cần kiểm tra, danh sách nút và danh sách cạnh của CPG, một ví dụ minh họa kèm nhãn, cùng phần câu lệnh cố định yêu cầu LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable'' \cite{Lu2024GRACE}.
+
+\paragraph{Cắt bỏ thông tin khi prompt quá dài.} Cửa sổ ngữ cảnh của GPT-4 trong bài báo là 8192 token. Bài báo nói khi nội dung vượt quá 8192 token thì phần còn lại bị cắt bỏ \cite{Lu2024GRACE}, nhưng không nói phần nào bị cắt và không thống kê có bao nhiêu prompt bị cắt. 
+
+\paragraph{Điểm khác giữa mã nguồn công bố và bài báo.} Em đối chiếu mô tả trên với hai script gọi LLM trong mã nguồn công bố là \texttt{llmpre.py} và \texttt{basep.py} \cite{Lu2024GraceCode} và thấy các điểm khác sau:
+\begin{itemize}
+\item \textbf{Cách cắt thông tin.} Trong \texttt{llmpre.py}, việc cắt không dựa vào tổng độ dài prompt và không đếm token. Mỗi thành phần được cắt riêng theo số ký tự: mã nguồn của hàm và ví dụ minh họa giữ 4000 ký tự đầu, danh sách nút và danh sách cạnh giữ 2000 ký tự đầu mỗi danh sách. Phần ký tự vượt quá bị bỏ, kể cả khi đang ở giữa một dòng, và việc cắt xảy ra dù prompt còn ngắn hơn 8192 token nhiều. Tổng độ dài tối đa của bốn phần là 12.000 ký tự; theo ước tính của em, chưa đếm bằng tokenizer, con số này thấp hơn 8192 token, nên giới hạn mà bài báo mô tả gần như không bao giờ bị chạm tới. Hệ quả là với hàm dài, LLM chỉ nhận phần đầu của đồ thị, của ví dụ và của chính hàm cần kiểm tra, dù cửa sổ ngữ cảnh vẫn còn chỗ.
+\item \textbf{Nhãn của ví dụ minh họa.} Bài báo ghi nhãn của ví dụ vào prompt. Trong script, câu dẫn ví dụ không có chỗ ghi nhãn, nên nhãn chỉ có mặt nếu nó đã nằm sẵn trong trường ví dụ của tệp dữ liệu.
+\item \textbf{Đọc nhãn của LLM.} Prompt yêu cầu LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable'', nhưng script chỉ coi câu trả lời là hợp lệ khi nó đúng bằng chuỗi ``0'' hoặc ``1'', còn mọi câu trả lời khác bị gán giá trị 2. Giá trị 2 không được đếm vào số dự đoán đúng hay sai của lớp nào, nhưng vẫn nằm trong mẫu số của accuracy. Script không có bước đổi ``Vulnerable'' hay ``Non-vulnerable'' thành 1 hoặc 0.
+% \item \textbf{Số mẫu được chạy.} Bài báo nói thí nghiệm RQ1 dùng toàn bộ tập test. Script chỉ duyệt 2000 mẫu đầu tiên của tệp test (\texttt{data[0:2000]}), nên với Big-Vul, bộ dữ liệu có tập test khoảng 18 nghìn hàm theo tỷ lệ chia 8:1:1, kết quả của script chỉ phản ánh một phần tập test.
+\end{itemize}
+
+\subsubsection{Quy trình huấn luyện và kiểm thử}
+
+GRACE không huấn luyện hay tinh chỉnh LLM, nên quy trình của nó chỉ gồm chuẩn bị dữ liệu, gọi LLM trên tập test và đánh giá. Hình~\ref{fig:grace_quytrinh} tóm tắt các bước từ dữ liệu thô đến kết quả so sánh với các baseline, do em tổng hợp từ phần thiết lập thực nghiệm của bài báo \cite{Lu2024GRACE}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/grace_quy_trinh.pdf}
+\caption{Quy trình kiểm thử của GRACE từ dữ liệu thô đến kết quả so sánh, tổng hợp từ mục 4 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{fig:grace_quytrinh}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Dữ liệu thô.} Ba bộ dữ liệu cấp hàm là FFmpeg+Qemu, Big-Vul và ReVeal, trong đó mỗi hàm có một nhãn có hoặc không có lỗ hổng.
+\item \textbf{Chia dữ liệu.} Mỗi bộ được chia thành tập huấn luyện, tập validation và tập test theo tỷ lệ 8:1:1, và tập test được giữ thống nhất với các baseline. Bài báo nói GPT-4 chỉ cần tập test, tuy nhiên module truy xuất ví dụ vẫn lấy ví dụ minh họa từ tập huấn luyện.
+\item \textbf{Tiền xử lý.} Joern phân tích mỗi hàm thành AST và CPG. CodeT5 mã hóa các hàm của tập huấn luyện thành vector, các vector được giảm số chiều và cùng với AST tạo thành kho ví dụ. Kho ví dụ chỉ xây một lần rồi dùng chung cho mọi hàm test.
+\item \textbf{Chọn mẫu test.} Thí nghiệm so GRACE với các baseline dùng toàn bộ tập test. Các thí nghiệm bỏ từng thành phần của GRACE (đồ thị, ví dụ minh họa, câu định danh và câu lĩnh vực) chỉ dùng 30\% tập test được chọn ngẫu nhiên để giảm chi phí gọi GPT-4, và dùng cùng một mẫu cho mọi cấu hình để so sánh công bằng.
+\item \textbf{Dự đoán.} Với mỗi hàm test, module truy xuất ví dụ chọn một ví dụ từ kho, module trích xuất CPG tạo danh sách nút và danh sách cạnh, rồi module gọi LLM ghép chúng thành prompt, gửi cho GPT-4 và nhận nhãn. Quá trình này không cập nhật tham số nào của mô hình.
+\item \textbf{Đánh giá và so sánh.} Nhãn dự đoán được so với nhãn thật để tính accuracy, precision, recall và F1-score. Các độ đo này được so với sáu baseline, gồm ba phương pháp dựa trên chuỗi mã là VulDeePecker, Russell và cộng sự, và SySeVR \cite{Li2018VulDeePecker,Russell2018Deep,Li2022SySeVR}, cùng ba phương pháp dựa trên đồ thị là Devign, ReVeal và IVDetect \cite{Zhou2019Devign,Chakraborty2022ReVeal,Li2021IVDetect}. 
+% Các baseline được huấn luyện lại trên cùng tập huấn luyện từ mã nguồn mở của chúng. Riêng Devign dùng cài đặt của ReVeal vì Devign không công bố mã nguồn, còn IVDetect lấy kết quả tái lập từ nghiên cứu của Wen và cộng sự \cite{Wen2023AMPLE} vì thời gian huấn luyện quá dài, nên Bảng 3 của bài báo chỉ có kết quả IVDetect trên FFmpeg+Qemu \cite{Lu2024GRACE}.
+\end{enumerate}
+
+% \paragraph{Điểm khác giữa mã nguồn công bố và bài báo.} Em đối chiếu quy trình trên với mã nguồn công bố \cite{Lu2024GraceCode} và thấy các điểm khác sau:
+% \begin{itemize}
+% \item \textbf{Các bước chuẩn bị dữ liệu.} Các script đọc những tệp đã xử lý sẵn: \texttt{genexample.py} đọc mã và AST của tập huấn luyện và tập test từ các tệp CSV (\texttt{train\_function\_clean.csv}, \texttt{train\_ast\_clean.csv} và hai tệp tương ứng của tập test), còn \texttt{llmpre.py} đọc một tệp JSON của tập test gồm các trường mã nguồn, nút, cạnh, ví dụ và nhãn. Mã nguồn không có đoạn nào chia dữ liệu, làm sạch mã, gọi Joern hay tạo các tệp này. README chỉ cung cấp đường dẫn tải ba bộ dữ liệu và một bản Joern đã biên dịch.
+% \item \textbf{Chọn mẫu test.} Bài báo dùng toàn bộ tập test cho thí nghiệm so sánh với các baseline và mẫu ngẫu nhiên 30\% cho các thí nghiệm bỏ từng thành phần. Script không có đoạn lấy mẫu ngẫu nhiên, và chỉ duyệt 2000 mẫu đầu tiên của tệp test (\texttt{data[0:2000]}). Với Big-Vul, tập test theo tỷ lệ 8:1:1 có khoảng 18 nghìn hàm, nên kết quả của script chỉ phản ánh một phần tập test.
+% \item \textbf{Kết quả đi kèm.} Mã nguồn chỉ có phần GRACE, không có mã hay kết quả của sáu baseline. Ba tệp log kèm theo chỉ ghi bốn độ đo của GRACE trên mỗi bộ dữ liệu và không ghi số mẫu đã chạy. Các giá trị này không trùng với Bảng 3 của bài báo, mà khớp với hàng GRACE ở các bảng thí nghiệm bỏ từng thành phần (Bảng 4 đến Bảng 6), vốn chỉ chạy trên 30\% tập test. Chẳng hạn F1-score trên FFmpeg+Qemu là 66,38\% trong log và trong các bảng đó, so với 65,11\% ở Bảng 3; trên ReVeal là 42,26\% so với 43,13\%, và trên Big-Vul là 35,93\% so với 35,50\%. Như vậy nhiều khả năng các log ghi lại lần chạy trên mẫu 30\%, không phải lần chạy trên toàn bộ tập test.
+% \end{itemize}
+
+\subsubsection{Kết quả của bài báo gốc}
+
+Bài báo có bốn nhóm thí nghiệm: so sánh GRACE với các baseline, bỏ thông tin đồ thị, thay đổi chiến lược chọn ví dụ minh họa, và bỏ từng câu của prompt cơ bản. Ngoài ra, phần thảo luận có thêm một thí nghiệm về phân loại kiểu lỗ hổng. Thí nghiệm so sánh với baseline chạy trên toàn bộ tập test, còn ba nhóm thí nghiệm bỏ thành phần chỉ chạy trên 30\% tập test, nên giá trị của GRACE ở Bảng~\ref{tab:grace_kq_baseline} khác với các bảng sau.
+
+\paragraph{So sánh với các baseline.} Bảng~\ref{tab:grace_kq_baseline} so sánh GRACE với sáu baseline đã nêu ở trên.
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc \cite{Lu2024GRACE}. Acc., Prec., Rec. lần lượt là accuracy, precision, recall; dấu ``--'' nghĩa là baseline không áp dụng cho bộ dữ liệu đó.}
+\label{tab:grace_kq_baseline}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Phương pháp & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
+\midrule
+VulDeePecker & 49,91 & 46,05 & 32,55 & 38,14 & 76,37 & 21,13 & 13,10 & 16,17 & 81,19 & \textbf{38,44} & 12,75 & 19,15 \\
+Russell et al. & 57,60 & 54,76 & 40,72 & 46,71 & 68,51 & 16,21 & 52,68 & 24,79 & 86,85 & 14,86 & 26,97 & 19,17 \\
+SySeVR & 47,85 & 46,06 & 58,81 & 51,66 & 74,33 & \textbf{40,07} & 24,94 & 30,74 & 90,10 & 30,91 & 14,08 & 19,34 \\
+Devign & 56,89 & 52,50 & 64,67 & 57,95 & 87,49 & 31,55 & 36,65 & 33,91 & \textbf{92,78} & 30,61 & 15,96 & 20,98 \\
+ReVeal & \textbf{61,07} & \textbf{55,50} & 70,70 & 62,19 & 81,77 & 31,55 & 61,14 & 41,62 & 87,14 & 17,22 & 34,04 & 22,87 \\
+IVDetect & 57,26 & 52,37 & 57,55 & 54,84 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+GRACE & 59,78 & 53,94 & \textbf{82,13} & \textbf{65,11} & \textbf{89,73} & 33,21 & \textbf{61,53} & \textbf{43,13} & 90,73 & 32,52 & \textbf{39,08} & \textbf{35,50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo các tác giả, GRACE có F1-score cao nhất trên cả ba bộ dữ liệu, với mức cải thiện tương đối trung bình so với các baseline là 28,65\% trên FFmpeg+Qemu, 62,36\% trên ReVeal và 75,71\% trên Big-Vul. IVDetect không có kết quả trên hai bộ sau; em tính lại từ bảng thì hai giá trị 62,36\% và 75,71\% khớp khi lấy trung bình trên năm baseline còn lại. Về accuracy, GRACE cao nhất trên ReVeal và đứng thứ hai trên FFmpeg+Qemu và Big-Vul. Đọc từ bảng, recall của GRACE cao nhất trên cả ba bộ dữ liệu, còn precision của GRACE không cao nhất trên bộ nào. Để kiểm tra khác biệt có ý nghĩa thống kê hay không, các tác giả dùng kiểm định Wilcoxon signed-rank ở mức tin cậy 95\%, thu được giá trị $p$ nhỏ hơn 0,05, và kết luận mức cải thiện của GRACE so với các baseline có ý nghĩa thống kê. Bài báo cũng dẫn một ví dụ lấy từ trang CWE chính thức, lỗi lệch một đơn vị (off-by-one, CWE-193), mà VulDeePecker và Devign không phát hiện được còn GRACE phát hiện đúng. Các tác giả giải thích rằng GRACE, vốn dựa trên ChatGPT, đã được huấn luyện trên lượng lớn dữ liệu kỹ thuật phần mềm, trong đó có phát hiện lỗ hổng, và tri thức miền cùng thông tin định danh trong prompt giúp nhận ra lỗi này. Kết luận của các tác giả là GRACE vượt sáu baseline hiện đại về F1-score, cho thấy phương pháp hiệu quả.
+
+\paragraph{Bỏ thông tin đồ thị.} Thí nghiệm này giữ nguyên mẫu prompt và ví dụ minh họa, chỉ bỏ danh sách nút và danh sách cạnh (Bảng~\ref{tab:grace_kq_dothi}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{tab:grace_kq_dothi}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Cấu hình & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
+\midrule
+Bỏ đồ thị & 50,93 & 45,25 & 80,19 & 57,82 & 61,29 & 27,88 & 43,26 & 33,91 & 61,94 & 26,91 & 16,77 & 20,66 \\
+GRACE & \textbf{60,13} & \textbf{54,58} & \textbf{84,68} & \textbf{66,38} & \textbf{88,12} & \textbf{32,05} & \textbf{62,01} & \textbf{42,26} & \textbf{91,69} & \textbf{31,85} & \textbf{41,21} & \textbf{35,93} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo các tác giả, khi không có đồ thị, F1-score giảm 11,47\%, 19,79\% và 42,56\%, còn accuracy giảm 15,32\%, 30,38\% và 32,47\% trên ba bộ dữ liệu so với mô hình đầy đủ. Nói theo chiều ngược lại, đồ thị giúp F1-score tăng 14,82\%, 24,64\% và 73,8\%. Em kiểm tra lại từ Bảng~\ref{tab:grace_kq_dothi} thì các số khớp trong phạm vi làm tròn, trừ mức giảm F1-score 11,47\% trên FFmpeg+Qemu, vì tính ra là $(66{,}38 - 57{,}82)/66{,}38 \approx 12{,}9\%$. Các tác giả giải thích rằng đồ thị cho mô hình thêm hiểu biết về cấu trúc và quan hệ giữa các thực thể trong chương trình, nên dự đoán chính xác hơn. Kết luận của họ là thông tin đồ thị có tác động đáng kể, cho thấy LLM hiểu được thông tin đồ thị một cách hiệu quả.
+
+\paragraph{Chiến lược chọn ví dụ minh họa.} Thí nghiệm này so sánh ba cấu hình trong khi giữ nguyên prompt và đồ thị (Bảng~\ref{tab:grace_kq_vidu}): không dùng ví dụ, dùng một ví dụ chọn ngẫu nhiên cùng nhãn của nó, và dùng ví dụ do module truy xuất ví dụ chọn, tức GRACE. Cấu hình ngẫu nhiên được chạy hai lần trên mỗi tập test và lấy trung bình.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{tab:grace_kq_vidu}
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
+\midrule
+FFmpeg+Qemu & Không ví dụ & 50,61 & 47,61 & 84,50 & 60,91 \\
+ & Ví dụ ngẫu nhiên & 52,23 & 48,06 & \textbf{84,93} & 61,38 \\
+ & GRACE & \textbf{60,13} & \textbf{54,58} & 84,68 & \textbf{66,38} \\
+\midrule
+ReVeal & Không ví dụ & 81,80 & 17,54 & \textbf{83,33} & 28,98 \\
+ & Ví dụ ngẫu nhiên & 76,22 & 20,23 & 41,86 & 27,28 \\
+ & GRACE & \textbf{88,12} & \textbf{32,05} & 62,01 & \textbf{42,26} \\
+\midrule
+Big-Vul & Không ví dụ & 63,32 & 17,21 & \textbf{50,44} & 25,66 \\
+ & Ví dụ ngẫu nhiên & 73,13 & 21,01 & 40,51 & 27,67 \\
+ & GRACE & \textbf{91,69} & \textbf{31,85} & 41,21 & \textbf{35,93} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo các tác giả, khi không có ví dụ thì hiệu năng của LLM bị hạn chế, cho thấy vai trò của học trong ngữ cảnh. Ví dụ ngẫu nhiên thậm chí có thể làm kết quả thấp hơn không dùng ví dụ, điều mà Bảng~\ref{tab:grace_kq_vidu} cho thấy rõ trên ReVeal. Họ nêu hai nguyên nhân: ví dụ ngẫu nhiên thiếu tính đại diện và đa dạng nên không bao phủ được các lỗ hổng thực tế, làm mô hình học được ít; và ví dụ ngẫu nhiên đưa nhiễu làm lệch phán đoán của mô hình, vì không được sàng lọc nên có thể chứa ví dụ không hợp lệ hoặc sai. Cải thiện rõ nhất xuất hiện khi đưa vào ví dụ giống hàm cần kiểm tra nhất, và F1-score tăng trung bình 31,82\% trên ba bộ dữ liệu. Các tác giả cũng nhận xét rằng phương pháp của họ tốt nhất về accuracy, precision và F1-score nhưng recall thấp hơn; trên bảng, recall của GRACE thấp hơn cấu hình không ví dụ ở ReVeal và Big-Vul. Họ giải thích rằng phương pháp có thể thận trọng hơn khi kết luận một hàm có lỗ hổng, nên recall thấp hơn và precision cao hơn, còn F1-score cân bằng hai giá trị này nên tăng. Kết luận của họ là việc truy xuất ví dụ giống nhất có hiệu quả, vì các gợi ý ngữ cảnh về lỗ hổng cải thiện đáng kể khả năng phát hiện của LLM.
+
+\paragraph{Bỏ từng câu của prompt cơ bản.} Thí nghiệm này so sánh ba phiên bản prompt cơ bản trong khi giữ nguyên đồ thị và ví dụ minh họa (Bảng~\ref{tab:grace_kq_prompt}): bỏ câu lĩnh vực ($P_d$), bỏ câu định danh ($P_i$), và giữ cả hai như GRACE. Các tác giả không so sánh với trường hợp không có prompt cơ bản, vì khi đó mô hình sinh ra nhiều thông tin thừa thay vì chỉ trả lời ``vulnerable'' hoặc ``non-vulnerable'', như ví dụ trong Hình 8 của bài báo.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{tab:grace_kq_prompt}
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
+\midrule
+FFmpeg+Qemu & Bỏ câu lĩnh vực ($P_d$) & 55,77 & 47,23 & 76,14 & 58,29 \\
+ & Bỏ câu định danh ($P_i$) & 57,13 & 48,23 & 78,11 & 59,63 \\
+ & GRACE & \textbf{60,13} & \textbf{54,58} & \textbf{84,68} & \textbf{66,38} \\
+\midrule
+ReVeal & Bỏ câu lĩnh vực ($P_d$) & 76,26 & 21,34 & 60,29 & 31,52 \\
+ & Bỏ câu định danh ($P_i$) & 80,41 & 28,94 & \textbf{67,22} & 40,46 \\
+ & GRACE & \textbf{88,12} & \textbf{32,05} & 62,01 & \textbf{42,26} \\
+\midrule
+Big-Vul & Bỏ câu lĩnh vực ($P_d$) & 84,35 & 25,02 & 30,86 & 27,63 \\
+ & Bỏ câu định danh ($P_i$) & 87,21 & 28,99 & 33,46 & 31,06 \\
+ & GRACE & \textbf{91,69} & \textbf{31,85} & \textbf{41,21} & \textbf{35,93} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Lấy FFmpeg+Qemu làm ví dụ, các tác giả báo cáo rằng khi bỏ câu lĩnh vực thì accuracy giảm 7,25\% và F1-score giảm 12,17\% so với GRACE, còn khi bỏ câu định danh thì accuracy giảm 4,98\% và F1-score giảm 10,17\%. Họ kết luận cả hai câu đều quan trọng, tri thức về lĩnh vực giúp mô hình nắm bắt và hiểu tri thức về lỗ hổng, và câu lĩnh vực có tác động lớn hơn câu định danh; thêm thông tin lĩnh vực làm F1-score tăng trung bình 26,33\% trên ba bộ dữ liệu.
+
+\paragraph{Phân loại kiểu lỗ hổng.} Ở phần thảo luận, các tác giả thử GRACE với bài toán phân loại nhiều lớp theo kiểu lỗ hổng. Họ tạo một tập dữ liệu mới từ Big-Vul, gồm các hàm thuộc 91 kiểu lỗ hổng, trong đó kiểu nào có dưới 20 mẫu được gộp vào lớp ``Remain''; hai lớp lớn nhất là CWE-119 (19,94\%) và ``None type'' (19,85\%), tức các lỗ hổng không được gán vào kiểu CWE nào. Vì các lớp mất cân bằng, họ dùng accuracy và weighted F1-score, là trung bình của F1-score từng lớp có trọng số là tỷ lệ số mẫu của lớp đó:
+\[
+\mathrm{Weighted\ F1} = \sum_{i=1}^{m} w_i \cdot \mathrm{F1}_i,
+\]
+với $m$ là số lớp và $w_i$ là tỷ lệ số mẫu của lớp $i$ trong toàn bộ dữ liệu. Baseline là Devign và ReVeal (Bảng~\ref{tab:grace_kq_loai}).
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh GRACE với baseline trên bài toán phân loại kiểu lỗ hổng, theo Bảng 8 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{tab:grace_kq_loai}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Phương pháp & Accuracy & Weighted F1 \\
+\midrule
+Devign & 19,69 & 46,71 \\
+ReVeal & 28,36 & 49,22 \\
+GRACE & \textbf{39,62} & \textbf{53,83} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo các tác giả, GRACE cải thiện accuracy trung bình 15,59 điểm phần trăm và weighted F1-score trung bình 5,86 điểm phần trăm so với hai baseline. Phân tích theo từng kiểu lỗ hổng (Hình 9 của bài báo) cho thấy đường accuracy của GRACE nhìn chung cao hơn của Devign và ReVeal, nổi bật ở CWE-415 và CWE-79, và GRACE đạt accuracy trên 50\% ở hơn một nửa số kiểu. Với CWE-79 (cross-site scripting), họ cho rằng đồ thị giúp LLM hiểu điểm nhận đầu vào, điểm xuất đầu ra và đường truyền dữ liệu của hàm, còn lượng dữ liệu huấn luyện lớn giúp LLM nắm được nhiều mẫu lỗ hổng hơn; Devign và ReVeal dựa vào thông tin phân tích tĩnh và học tự giám sát nên bị giới hạn bởi chất lượng và độ đa dạng của dữ liệu huấn luyện. Ngược lại, CWE-254 (tính năng bảo mật) chỉ đạt khoảng 10\%; các tác giả phỏng đoán đây là kiểu lỗ hổng phức tạp, gắn với việc sinh số ngẫu nhiên và cấu hình bảo mật, nên LLM gặp giới hạn.
+
+\paragraph{Mối đe dọa đến tính hợp lệ và kết luận của tác giả.} Các tác giả nêu bốn mối đe dọa. Mối đe dọa nội bộ là GPT-4 được huấn luyện trên nhiều dữ liệu mã nguồn mở, nên có thể đã gặp đáp án của tập test; họ cho rằng mục tiêu chính của bài là cho thấy đồ thị và truy xuất ví dụ giúp LLM, và các thí nghiệm bỏ thành phần đã chứng minh điều đó. Mối đe dọa bên ngoài là kết quả phụ thuộc phiên bản ChatGPT, nên họ không bảo đảm tái lập được trên mọi phiên bản và khuyến nghị dùng GPT-4 để tái lập. Mối đe dọa về cấu trúc là các prompt khác nhau cho kết quả khác nhau; họ thiết kế một mẫu prompt mới và cho rằng thí nghiệm đã chứng minh nó hiệu quả. Mối đe dọa về kết luận là mới chỉ thử trên C/C++; về nguyên tắc GRACE có thể áp dụng cho ngôn ngữ khác nhưng cần nghiên cứu thêm.
+
+Trong phần kết luận, các tác giả nhận định rằng các nghiên cứu trước đưa mã nguồn vào LLM như văn bản thuần, thiếu thông tin cấu trúc của mã và tri thức về lỗ hổng. GRACE bổ sung thông tin đồ thị và học trong ngữ cảnh, với chiến lược chọn ví dụ mới và mẫu prompt được tăng cường. Kết quả trên ba bộ dữ liệu C/C++ cho thấy GRACE vượt sáu baseline, cải thiện F1-score ít nhất 28,65\%, và ba thí nghiệm bỏ thành phần xác nhận hiệu quả của thông tin đồ thị, chiến lược chọn ví dụ và mẫu prompt. Về hướng tiếp theo, họ muốn thiết kế mẫu prompt và chiến lược chọn ví dụ hiệu quả hơn, thử nghiệm trên các ngôn ngữ lập trình khác, và nghiên cứu các thách thức khác của lĩnh vực lỗ hổng khi kết hợp LLM với thông tin đồ thị, chẳng hạn sửa lỗ hổng tự động.
 
 % Truy xuất ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
 % [CHUYỂN TỪ 1.2 - nguyên văn đoạn đã gỡ, đặt cuối mục này; cần viết lại cho khớp mạch Chương 2]
