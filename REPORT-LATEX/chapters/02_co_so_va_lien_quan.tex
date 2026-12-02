@@ -1,15 +1,60 @@
-\chapter{Cơ sở lý thuyết và nghiên cứu liên quan}
+\chapter{Kiến thức cơ sở và các công trình liên quan}
 
-\section{Phát hiện lỗ hổng phần mềm ở cấp hàm}
+\section{Phát hiện lỗ hổng từ đặc trưng mã nguồn}
 
-\section{LLM và học trong ngữ cảnh cho mã nguồn}
+Nhiều nghiên cứu đã đưa ra nhận xét rằng, các lỗ hổng cùng loại thường lặp lại những mô thức chung về cấu trúc, cú pháp và ngữ nghĩa trong mã nguồn \cite{Yamaguchi2011Extrapolation,Yamaguchi2012ACSAC}. Danh mục CWE của MITRE phân loại lỗ hổng thành các kiểu điểm yếu lặp lại ở nhiều phần mềm khác nhau \cite{MITRECWE}, và nhiều kiểu trong số đó gắn với những thao tác quen thuộc như cấp phát, giải phóng và sao chép bộ nhớ, đọc dữ liệu đầu vào, hay truy cập mảng và con trỏ mà thiếu kiểm tra điều kiện. Một nghiên cứu khác của Yamaguchi và cộng sự cũng chỉ ra rằng hầu hết các lỗ hổng được báo cáo cho nhân Linux năm 2012 có thể mô tả bằng các truy vấn duyệt trên đồ thị CPG \cite{Yamaguchi2014CPG}. Rút ra từ những quan sát này, nhiều công trình đã đề xuất các đặc trưng của mã nguồn để phát hiện lỗ hổng, gồm các chỉ số tĩnh đếm trực tiếp trên văn bản của hàm \cite{Shin2011Metrics,Chowdhury2011Metrics}, các vector biểu diễn của mã do mô hình học sâu tạo ra \cite{Feng2020CodeBERT,Wang2021CodeT5}, và các bộ phân loại có giám sát huấn luyện trên biểu diễn của mã \cite{Russell2018Deep}. 
 
-\section{Biểu diễn đồ thị chương trình: AST, CFG, PDG và CPG}
+\subsection{Chỉ số tĩnh của mã}
 
-\section{Phương pháp GRACE gốc}
-% Trình bày truy hồi demo, cấu trúc đồ thị và prompt.
+Chỉ số tĩnh là các số đo tính được trực tiếp từ văn bản của mã nguồn mà không cần biên dịch hay chạy chương trình, phản ánh những dấu hiệu bề mặt của mã, ví dụ như kích thước của hàm, mức độ xuất hiện của các cấu trúc điều khiển, các thao tác với con trỏ, mảng và biểu thức, và các lời gọi hàm nhạy cảm như cấp phát, giải phóng hay sao chép bộ nhớ. 
 
-\section{Các nghiên cứu liên quan}
-% So sánh phương pháp, dữ liệu, metric, hạn chế và liên hệ với Ext20.
+Các nghiên cứu ứng dụng chỉ số tĩnh vào phát hiện lỗ hổng chủ yếu khai thác hai loại dấu hiệu. Loại thứ nhất là kích thước và độ phức tạp của mã, được khảo sát từ sớm \cite{Chowdhury2011Metrics,Shin2011Metrics} và cũng được dùng ở cấp hàm cho mã C/C++ \cite{Du2019Leopard}. Loại thứ hai là các lời gọi hàm nhạy cảm như \texttt{gets}, được ITS4 quét trong mã C/C++ theo một danh sách định sẵn \cite{Viega2000ITS4}, vì chúng liên quan đến những lỗi bộ nhớ phổ biến: đọc hoặc ghi vượt ra ngoài vùng nhớ đã cấp phát \cite{MITRECWE119}, hoặc dùng một vùng nhớ sau khi đã giải phóng nó \cite{MITRECWE416}. Gần đây, chỉ số tĩnh vẫn được dùng bên cạnh các mô hình hiện đại: một bộ phân loại chỉ huấn luyện trên chỉ số mã cổ điển đạt kết quả ngang với các mô hình ngôn ngữ lớn tiên tiến \cite{Weissberg2025Metrics}, và chỉ số mã được kết hợp với đặc trưng TF-IDF của token \cite{Chiu2026Lightweight} hoặc với đặc trưng về phong cách viết mã \cite{Biringa2026VulStyle}.
 
-\section{Khoảng trống nghiên cứu}
+Các chỉ số tĩnh có ưu điểm là tính nhanh, không cần biên dịch, dễ diễn giải và không cần đến mô hình ngôn ngữ lớn. Nhược điểm là chúng chỉ là thống kê bề mặt của mã: một số đếm không cho biết thứ tự hay quan hệ giữa các thành phần của mã, cũng không thể hiện ngữ nghĩa của mã. Vì vậy, khó dùng chúng một mình để kết luận một hàm có lỗ hổng.
+
+\subsection{Embedding mã nguồn và bộ phân loại có giám sát}
+
+Một hướng giải quyết khác cho bài toán phân loại mã nguồn có lỗ hổng là biểu diễn mã thành vector rồi để các mô hình học máy học và phân loại dựa vào vector đó. Russell và cộng sự học biểu diễn của mã nguồn bằng mạng nơ-ron học sâu và dùng biểu diễn này để phát hiện lỗ hổng \cite{Russell2018Deep}.
+
+Các mô hình tiền huấn luyện trên mã nguồn, được xây dựng trên kiến trúc Transformer \cite{Vaswani2017Attention} như CodeBERT \cite{Feng2020CodeBERT} và CodeT5 \cite{Wang2021CodeT5} tạo vector của cả hàm bằng cách tổng hợp vector của từng token trong hàm, trong đó vector của mỗi token đã mang thông tin của các token xung quanh. Vì vậy, vector của hàm mang thông tin ngữ nghĩa của mã \cite{Lu2024GRACE}, và vì thế, các hàm tương đồng về ngữ nghĩa thường có vector nằm gần nhau theo một phép đo khoảng cách, còn các hàm khác nhau thì nằm xa nhau. Tính chất này được dùng cho nhiều bài toán trên mã nguồn, chẳng hạn phát hiện mã trùng lặp và phát hiện lỗi \cite{Wang2021CodeT5}, và cũng là lý do vector được ứng dụng để phân loại mã có lỗ hổng: có thể kỳ vọng các hàm có lỗ hổng cùng kiểu nằm gần nhau trong không gian vector.
+
+Từ ý tưởng trên, ta có thể xây dựng một bộ phân loại có giám sát, dựa trên các kiến trúc học máy đơn giản, đã được cài đặt sẵn trong thư viện scikit-learn \cite{Pedregosa2011Sklearn} như hồi quy logistic và mạng nơ-ron nhiều lớp (MLP). Dữ liệu huấn luyện có thể lấy từ một bộ dữ liệu đã được gán nhãn, sau khi trích xuất vector cho tất cả mẫu mã nguồn. Ngoài vector, mã còn có thể được biểu diễn theo từ vựng, chẳng hạn bằng trọng số TF-IDF của các token.
+
+Cách tiếp cận này giúp tiết kiệm tài nguyên và thời gian so với huấn luyện một mạng học sâu đầu cuối hay gọi một LLM. Đổi lại, cũng như các phương pháp học sâu, cách tiếp cận này có chất lượng phụ thuộc lớn vào bộ dữ liệu dùng để huấn luyện. Ngoài số lượng mẫu và chất lượng làm sạch, phân bố dữ liệu cũng ảnh hưởng đến chất lượng của bộ phân loại: một bộ phân loại có thể tốt trên dữ liệu có phân bố giống tập huấn luyện nhưng kém đi khi phân bố thay đổi. Chakraborty và cộng sự cho thấy hiệu năng của các mô hình học sâu phát hiện lỗ hổng giảm hơn 50\% khi chuyển sang dữ liệu thực tế hơn \cite{Chakraborty2022ReVeal}.
+% CodeT5, hồi quy logistic trên embedding đóng băng (SUP-LR).
+
+\subsection{Bộ dữ liệu Devign và ReVeal}
+% Nhãn nhiễu, trùng lặp, cặp bản có lỗi/đã sửa (Croft et al., Risse và Böhme, Ding et al.).
+
+\section{Đồ thị và ví dụ trong prompt: GRACE}
+
+\subsection{LLM và học trong ngữ cảnh cho mã nguồn}
+% Vai trò của ví dụ và nhãn ví dụ: Min et al., Wei et al., Zhao et al., Lu et al.
+
+\subsection{Biểu diễn đồ thị chương trình: AST, CFG, PDG và CPG}
+
+\subsection{Phương pháp GRACE gốc}
+% Truy hồi ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
+% [CHUYỂN TỪ 1.2 - nguyên văn đoạn đã gỡ, đặt cuối mục này; cần viết lại cho khớp mạch Chương 2]
+% Thứ nhất, GRACE được đánh giá chỉ với GPT-4, một mô hình đóng. Bài báo không cho biết điều gì xảy ra khi đổi mô hình,
+% nên phần cải thiện do phương pháp (đồ thị và ví dụ truy hồi) không tách được khỏi phần do bản thân GPT-4 mang lại.
+% Chính các tác giả cũng nêu trong phần các mối đe dọa đến tính hợp lệ rằng GPT-4 có thể đã gặp dữ liệu kiểm thử
+% trong quá trình tiền huấn luyện \cite{Lu2024GRACE}. Thứ hai, kết quả được báo cáo bằng độ chính xác, độ chính xác dương,
+% độ bao phủ và điểm F1, không có hệ số MCC, không có bộ phân loại hằng để so sánh và không có khoảng tin cậy.
+% Thiếu mốc so sánh này, các con số khó diễn giải: trên Devign, một bộ phân loại luôn dự đoán ``có lỗ hổng'' đã đạt F1
+% khoảng 62,95\%, trong khi GRACE công bố 65,11\% \cite{Lu2024GRACE}, tức chỉ hơn mốc đó khoảng ba điểm.
+% Thứ ba, bài báo không kiểm tra LLM có thật sự khai thác đồ thị hay không, và ví dụ truy hồi giúp mô hình bằng nội dung
+% mã hay chỉ bằng nhãn đi kèm.
+% (Kiểm lại số 62,95\% với bảng đối chứng hằng mới nhất của Graduation-Project.)
+
+\section{Kết hợp điểm số từ nhiều bộ dự đoán}
+
+\subsection{Stacking và meta-learner}
+
+\subsection{Hồi quy logistic có điều chuẩn}
+
+\subsection{Đặc trưng tương tác}
+
+\section{Điểm riêng của LAVE so với các phương pháp gần nhất}
+% LAVE chủ động thay đổi một thành phần của prompt, đo cùng một mô hình đổi điểm như thế nào trên cùng một hàm,
+% rồi dùng chính độ thay đổi đó làm tín hiệu dự đoán. Hồi quy logistic chỉ là công cụ để thực hiện ý tưởng này.
