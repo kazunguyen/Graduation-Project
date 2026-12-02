@@ -1,7 +1,34 @@
-\chapter{Kết luận và hướng phát triển}
+\chapter{Đánh giá giải pháp và kết luận}
 
-\section{Kết luận theo từng câu hỏi nghiên cứu}
+\section{Thiết lập đánh giá}
+% AP, AUROC, MCC tại ngưỡng đã khóa; bootstrap ghép cặp theo cụm (commit trên Devign, file trên ReVeal), 5.000 lượt.
 
-\section{Đóng góp và giới hạn}
+\section{Kết quả chính: PQVE và LAVE}
+% Bảng đặt PQVE cạnh LAVE, kèm B0 và B2. LAVE $-$ PQVE (KTC 95\% ghép cặp):
+% Devign: \(\Delta\)AP $+0{,}0149$ [$-0{,}0027$; $+0{,}0327$], \(\Delta\)AUROC $+0{,}0230$ [$+0{,}0099$; $+0{,}0367$], \(\Delta\)MCC $+0{,}0613$ [$+0{,}0275$; $+0{,}0941$].
+% ReVeal: \(\Delta\)AP $+0{,}1295$ [$+0{,}0833$; $+0{,}1713$], \(\Delta\)AUROC $+0{,}0267$ [$+0{,}0066$; $+0{,}0467$], \(\Delta\)MCC $+0{,}0701$ [$+0{,}0227$; $+0{,}1174$].
 
-\section{Hướng phát triển tiếp theo}
+\section{Phần nào của LAVE tạo ra mức tăng}
+
+\subsection{Gói tín hiệu Qwen khi chưa có tương tác}
+% LAVE 47 cột so với PQVE.
+
+\subsection{Đóng góp của một trăm lẻ hai tích tương tác}
+% LAVE so với LAVE 47 cột: ReVeal \(\Delta\)AP $+0{,}0794$ [$+0{,}0390$; $+0{,}1142$]; Devign khoảng tin cậy chứa 0.
+
+\subsection{Bỏ từng nhóm tín hiệu}
+% RQ2\_no\_B2\_flip\_cue, RQ2\_no\_B2\_nolabel\_cue, RQ2\_no\_B2\_rand\_mean, RQ3\_B2\_replaced\_by\_B2\_nocpg.
+
+\section{Phân tích lỗi và ca minh họa}
+
+\section{Hạn chế}
+% Hai tập test đã được xem trong quá trình phát triển; một checkpoint, một cách dựng prompt; 14 lượt chấm Qwen cho mỗi hàm.
+% [CHUYỂN TỪ 1.2, trả lời câu hỏi thứ nhất "kết quả của GRACE có tái lập được trên các LLM khác, nhất là LLM mã nguồn mở không"]:
+% Em thử lại GRACE trên một mô hình mã nguồn mở là Qwen3-Coder. Một mô hình đơn lẻ chưa đủ để khẳng định kết quả của GRACE
+% có phải là điển hình hay không, nhưng ít nhất nó cho thêm một góc nhìn ngoài GPT-4.
+% (Nếu muốn, đặt thêm một câu tương ứng ở mục Kết luận khi trả lời lần lượt các câu hỏi đặt ra ở 1.2 và RQ ở 1.5.)
+
+\section{Kết luận}
+
+\section{Hướng phát triển}
+% Lặp lại trên dữ liệu độc lập; giảm số lượt chấm Qwen; kiểm H6.1.

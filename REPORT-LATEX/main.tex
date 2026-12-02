@@ -7,6 +7,7 @@
 \usepackage[a4paper,top=2.5cm,bottom=3cm,left=3cm,right=2cm]{geometry}
 \usepackage{setspace}
 \setstretch{1.25}
+\usepackage{indentfirst}
 \setlength{\parindent}{1cm}
 \setlength{\parskip}{4pt}
 
@@ -95,27 +96,33 @@ Cuối cùng, em xin gửi lời cảm ơn tới gia đình và những người
 \endhead
 AP & Average Precision & Độ chính xác trung bình. \\
 AST & Abstract Syntax Tree & Cây cú pháp trừu tượng. \\
+AUC & Area Under the Curve & Diện tích dưới đường cong. \\
 AUROC & Area Under the Receiver Operating Characteristic Curve & Diện tích dưới đường ROC. \\
-B & Branch & Trong mã arm B0--B3, B là viết tắt của Branch (nhánh); số đi kèm phân biệt các nhánh cấu hình khi tái lập và chẩn đoán GRACE. Trong công thức \(\Delta(A,B)\), B vẫn là tên biến cho arm thứ hai. \\
+B & Branch & Nhánh cấu hình khi tái lập và chẩn đoán GRACE \\
 CFG & Control Flow Graph & Đồ thị luồng điều khiển. \\
 CI & Confidence Interval & Khoảng tin cậy. \\
 CPG & Code Property Graph & Đồ thị thuộc tính mã. \\
 F1 & F1-score & Điểm F1, là trung bình điều hòa của precision và recall. \\
-FAISS & Facebook AI Similarity Search & Thư viện tìm kiếm tương đồng vector. \\
-GRACE & large languaGe model with gRAph struCture and in-context learning & Tên phương pháp; cụm tiếng Anh được tác giả thể hiện bằng cách viết hoa các phần tạo nên GRACE. \\
+FAISS & Facebook AI Similarity Search & Thư viện tìm kiếm tương đồng vector do Facebook phát triển. \\
+GRACE & Large Language Model with Graph Structure and In-context Learning & Giải pháp phát hiện lỗ hổng bằng Mô hình ngôn ngữ lớn kết hợp Đồ thị cấu trúc mã nguồn và Học trong ngữ cảnh\\
 JSON & JavaScript Object Notation & Định dạng trao đổi dữ liệu dạng văn bản. \\
 JSONL & JSON Lines & Định dạng trong đó mỗi dòng là một đối tượng JSON. \\
 L-BFGS & Limited-memory Broyden-Fletcher-Goldfarb-Shanno & Thuật toán tối ưu quasi-Newton dùng bộ nhớ giới hạn. \\
+LAVE & LLM-Augmented Vulnerability Evaluator & Mô hình hồi quy logistic 149 cột trên đặc trưng nền, điểm Qwen, tín hiệu dẫn xuất và tích tương tác\\
 LLM & Large Language Model & Mô hình ngôn ngữ lớn. \\
+logprob & Log probability & Logarit xác suất mà mô hình gán cho một đáp án (token). \\
 MCC & Matthews Correlation Coefficient & Hệ số tương quan Matthews. \\
 MLP & Multilayer Perceptron & Mạng perceptron nhiều lớp. \\
 OOF & Out-of-Fold & Dự đoán cho một fold không được dùng để huấn luyện mô hình tạo ra các dự đoán đó. \\
 PDG & Program Dependence Graph & Đồ thị phụ thuộc chương trình. \\
+PQVE & Pre-Queries Vulnerability Evaluator & Mô hình logistic đối chứng với LAVE chỉ dùng 34 đặc trưng nền, không dùng các tín hiệu từ LLM \\
 ReLU & Rectified Linear Unit & Hàm kích hoạt ReLU. \\
 ROC & Receiver Operating Characteristic & Đặc trưng hoạt động của bộ phân loại. \\
-RQ & Research Question & Câu hỏi nghiên cứu; báo cáo này dùng các mã từ RQ1 đến RQ4. \\
+RQ & Research Question & Câu hỏi nghiên cứu; khóa luận dùng các mã RQ1 đến RQ4. \\
 SGD & Stochastic Gradient Descent & Phương pháp giảm gradient ngẫu nhiên. \\
 SHA-256 & Secure Hash Algorithm 256-bit & Hàm băm thuộc họ SHA, tạo giá trị băm 256 bit. \\
+SRC-34 & Source Code - 34 & Bộ 34 đặc trưng nền: 8 cột SUP/gate từ embedding CodeT5 và 26 chỉ số tĩnh của mã. Đây đều là những đặc trưng tính được khi chỉ có mã nguồn thô \\
+SUP-LR & Supervised Logistic Regression & Hồi quy logistic trên embedding CodeT5 đóng băng, dùng làm đối chứng có giám sát.  \\
 TF-IDF & Term Frequency--Inverse Document Frequency & Trọng số tần suất từ kết hợp với nghịch đảo tần suất tài liệu. \\
 t-SNE & t-distributed Stochastic Neighbor Embedding & Phương pháp giảm chiều và trực quan hóa dữ liệu. \\
 \bottomrule
@@ -123,13 +130,70 @@ t-SNE & t-distributed Stochastic Neighbor Embedding & Phương pháp giảm chi�
 \normalsize
 
 \clearpage
+
+\chapter*{Bảng thuật ngữ}
+\addcontentsline{toc}{chapter}{Bảng thuật ngữ}
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.2cm}@{\hspace{0.4cm}}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+\textbf{Tiếng Việt} & \textbf{Tiếng Anh} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tiếng Việt} & \textbf{Tiếng Anh} \\
+\midrule
+\endhead
+Cấp hàm & Function-level \\
+Độ bao phủ & Recall \\
+Độ chính xác & Accuracy \\
+Độ chính xác dương & Precision \\
+Đặc trưng & Feature \\
+Học sâu & Deep learning \\
+Học trong ngữ cảnh & In-context learning \\
+Tiền huấn luyện & Pre-training \\
+Mô hình ngôn ngữ lớn & Large language model \\
+Hồi quy logistic & Logistic regression \\
+Hộp đen & Black box \\
+Lượng tử hóa & Quantization \\
+Nhãn nhiễu & Label noise \\
+Điểm dự đoán & Prediction score \\
+Điểm F1 & F1-score \\
+Điểm hoạt động & Operating point \\
+Câu lệnh đầu vào cho mô hình ngôn ngữ & Prompt \\
+Truy xuất & Retrieval \\
+Độ tương đồng ngữ nghĩa & Semantic similarity \\
+Độ tương đồng cú pháp & Syntactic similarity \\
+Độ tương đồng từ vựng & Lexical similarity \\
+Phép biến đổi tuyến tính đưa các vector về trung bình 0, các chiều không tương quan và có phương sai bằng 1; có thể kèm giảm số chiều & Whitening \\
+Ví dụ minh họa & Demonstration \\
+Bộ dữ liệu & Dataset \\
+Phần của bộ dữ liệu phục vụ một mục đích xác định (train, validation, test) & Split \\
+Train & Split huấn luyện \\
+Validation & Split xác thực \\
+Test & Split đánh giá cuối \\
+Confusion matrix & Ma trận nhầm lẫn \\
+Vector biểu diễn & Embedding \\
+Đơn vị tách từ mã nguồn & Token \\
+Chỉ số tĩnh & Static metric \\
+Kiểm tra chéo & Cross-validation \\
+Bộ phân loại & Classifier \\
+Một thành phần nhỏ trong phương pháp, có thể là một bước xử lý dữ liệu, một mô hình học máy, hay một thuật toán. & Module\\
+Chuỗi xử lý của phương pháp, chứa các module sắp xếp theo trật tự & Pipeline\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\clearpage
 \pagenumbering{arabic}
 
+\include{chapters/00_mo_dau}
 \include{chapters/01_mo_dau}
 \include{chapters/02_co_so_va_lien_quan}
-\include{chapters/03_thiet_ke_va_ext20}
-\include{chapters/04_thuc_nghiem_ket_qua}
-\include{chapters/05_ket_luan}
+\include{chapters/03_tai_lap_grace_va_huong_cai_tien}
+\include{chapters/04_phuong_phap_lave}
+\include{chapters/05_danh_gia_va_ket_luan}
 
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{IEEEtran}

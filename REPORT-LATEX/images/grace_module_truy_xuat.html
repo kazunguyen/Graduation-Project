@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module truy xuất ví dụ của GRACE</title>
+  <!-- Font source: system (Times New Roman cho khớp font báo cáo). Vẽ lại module (A) trong Hình 2 của Lu và cộng sự (2024). -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #ffffff;
+      --color-ink:   #1a1a1a;
+      --color-muted: #555555;
+      --color-accent:#1f4e8c;
+      --font-serif: 'TeX Gyre Termes', 'Times New Roman', Times, serif;
+    }
+    body {
+      font-family: var(--font-serif);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1100px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 400; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    svg text { font-family: var(--font-serif); }
+    .name { font-size: 19px; font-weight: 700; fill: #1a1a1a; }
+    .sub  { font-size: 15px; font-weight: 400; fill: #444444; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; fill: #555555; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Module truy xuất ví dụ của GRACE</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grace-module-truy-xuat-title grace-module-truy-xuat-desc">
+        <title id="grace-module-truy-xuat-title">Module truy xuất ví dụ của GRACE</title>
+        <desc id="grace-module-truy-xuat-desc">Hàm cần kiểm tra và tập huấn luyện được mã hóa bằng CodeT5, giảm chiều bằng t-SNE, lọc K ứng viên gần nhất theo khoảng cách L2, rồi K ứng viên được xếp hạng lại bằng điểm kết hợp giữa tương đồng từ vựng và tương đồng cú pháp để chọn một ví dụ minh họa.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Vùng xếp hạng lại -->
+        <rect x="360" y="16" width="672" height="292" rx="6" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="6,4"/>
+        <text x="380" y="44" class="eyebrow">XẾP HẠNG LẠI K ỨNG VIÊN</text>
+
+        <!-- Mũi tên (vẽ trước hộp) -->
+        <!-- Hàng dưới: luồng ngữ nghĩa -->
+        <line x1="160" y1="400" x2="190" y2="400" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="312" y1="400" x2="342" y2="400" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="456" y1="400" x2="486" y2="400" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="656" y1="400" x2="686" y2="400" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="824" y1="400" x2="854" y2="400" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Hàm cần kiểm tra xuống CodeT5 -->
+        <line x1="252" y1="292" x2="252" y2="354" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Hàm cần kiểm tra vào vùng xếp hạng lại -->
+        <line x1="336" y1="252" x2="358" y2="252" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- K ứng viên lên vùng xếp hạng lại -->
+        <line x1="756" y1="356" x2="756" y2="310" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Từ vựng -> điểm kết hợp -->
+        <path d="M672,104 H752 Q760,104 760,112 V140 Q760,148 768,148 H858" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Cú pháp -> điểm kết hợp -->
+        <path d="M672,232 H776 Q784,232 784,224 V196 Q784,188 792,188 H858" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Điểm kết hợp -> ví dụ minh họa -->
+        <line x1="940" y1="220" x2="940" y2="354" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+        <!-- Hộp -->
+        <!-- Hàm cần kiểm tra -->
+        <rect x="168" y="212" width="168" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="252" y="244" text-anchor="middle" class="name">Hàm cần kiểm tra</text>
+        <text x="252" y="270" text-anchor="middle" class="sub">mã nguồn C/C++</text>
+
+        <!-- Tập huấn luyện -->
+        <rect x="16" y="356" width="144" height="88" rx="6" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="88" y="394" text-anchor="middle" class="name">Tập huấn luyện</text>
+        <text x="88" y="420" text-anchor="middle" class="sub">các hàm có nhãn</text>
+
+        <!-- CodeT5 -->
+        <rect x="192" y="356" width="120" height="88" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="252" y="394" text-anchor="middle" class="name">CodeT5</text>
+        <text x="252" y="420" text-anchor="middle" class="sub">vector của hàm</text>
+
+        <!-- t-SNE -->
+        <rect x="344" y="356" width="112" height="88" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="400" y="394" text-anchor="middle" class="name">t-SNE</text>
+        <text x="400" y="420" text-anchor="middle" class="sub">giảm số chiều</text>
+
+        <!-- Tương đồng ngữ nghĩa -->
+        <rect x="488" y="356" width="168" height="88" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="572" y="382" text-anchor="middle" class="name">Tương đồng</text>
+        <text x="572" y="404" text-anchor="middle" class="name">ngữ nghĩa</text>
+        <text x="572" y="430" text-anchor="middle" class="sub">khoảng cách L2</text>
+
+        <!-- K ứng viên -->
+        <rect x="688" y="356" width="136" height="88" rx="6" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="756" y="394" text-anchor="middle" class="name">K ứng viên</text>
+        <text x="756" y="420" text-anchor="middle" class="sub">gần nhất theo L2</text>
+
+        <!-- Ví dụ minh họa -->
+        <rect x="856" y="356" width="168" height="88" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="940" y="394" text-anchor="middle" class="name">Ví dụ minh họa</text>
+        <text x="940" y="420" text-anchor="middle" class="sub">ứng viên điểm cao nhất</text>
+
+        <!-- Tương đồng từ vựng -->
+        <rect x="392" y="64" width="280" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="532" y="98" text-anchor="middle" class="name">Tương đồng từ vựng</text>
+        <text x="532" y="124" text-anchor="middle" class="sub">Jaccard trên hai tập token</text>
+
+        <!-- Tương đồng cú pháp -->
+        <rect x="392" y="192" width="280" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
+        <text x="532" y="226" text-anchor="middle" class="name">Tương đồng cú pháp</text>
+        <text x="532" y="252" text-anchor="middle" class="sub">Joern → SimSBT → Levenshtein</text>
+
+        <!-- Điểm kết hợp (focal) -->
+        <rect x="860" y="116" width="160" height="104" rx="6" fill="rgba(31,78,140,0.08)" stroke="#1f4e8c" stroke-width="1.8"/>
+        <text x="940" y="148" text-anchor="middle" class="name" style="fill:#1f4e8c">Điểm kết hợp</text>
+        <text x="940" y="176" text-anchor="middle" class="sub">λ · từ vựng</text>
+        <text x="940" y="200" text-anchor="middle" class="sub">+ (1 − λ) · cú pháp</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

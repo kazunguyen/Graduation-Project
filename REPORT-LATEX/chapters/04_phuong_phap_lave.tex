@@ -1,18 +1,52 @@
-\chapter{Thực nghiệm, kết quả và thảo luận}
+\chapter{Phương pháp đề xuất LAVE}
 
-\section{Kiểm tra dữ liệu và tính hợp lệ của các lượt chạy}
+\section{Minh họa đường đi của một hàm}
+% Hình mở đầu: một hàm thật. Nhánh nền tạo 34 đặc trưng SRC-34; nhánh Qwen chấm cùng hàm qua nhiều prompt
+% (điểm khi giữ nhãn ví dụ, khi đảo nhãn, khi bỏ nhãn), rồi tính độ chênh lệch; hai nhánh cùng vào hồi quy logistic.
 
-\section{RQ1: B2 so với B0}
+\section{Nhánh nền: SRC-34}
+% 8 cột SUP/gate từ embedding CodeT5 (fit trên donor bank) và 26 chỉ số tĩnh.
+% [CHUYỂN TỪ 2.1.1 - nguyên văn đoạn đã gỡ khỏi Chương 2, vì là thiết kế riêng của nghiên cứu; cần viết lại cho khớp mạch Chương 4]
+% Chỉ số tĩnh là những số đếm được trực tiếp trên văn bản của hàm, không cần biên dịch hay chạy chương trình. Em tách mã của mỗi hàm thành các token, tức các đơn vị nhỏ nhất như từ khóa, tên, số và ký hiệu, rồi tính 26 chỉ số thuộc ba nhóm sau.
+%
+% Nhóm kích thước gồm 3 chỉ số: logarit của một cộng số byte, của một cộng số dòng và của một cộng số token của hàm. Em dùng logarit để các hàm rất dài không lấn át các hàm còn lại.
+%
+% Nhóm cú pháp gồm 17 chỉ số, mỗi chỉ số là số lần một thành phần xuất hiện trong hàm. Mười chỉ số đầu đếm các từ khóa \texttt{if}, \texttt{else}, \texttt{for}, \texttt{while}, \texttt{switch}, \texttt{case}, \texttt{return}, \texttt{goto}, \texttt{break} và \texttt{sizeof}, phản ánh độ phức tạp của luồng điều khiển. Bảy chỉ số còn lại đếm giá trị \texttt{NULL} hoặc \texttt{nullptr}, dấu sao (con trỏ hoặc phép nhân), mũi tên \texttt{->}, dấu ngoặc vuông (truy cập mảng), các phép so sánh, các phép logic và các phép số học, phản ánh việc truy cập bộ nhớ và việc kiểm tra điều kiện.
+%
+% Nhóm thao tác nhạy cảm gồm 6 chỉ số, là số lần gọi các hàm thuộc sáu nhóm sau: cấp phát bộ nhớ (\texttt{malloc}, \texttt{calloc}, \texttt{realloc}, \texttt{alloca}, \texttt{new}), giải phóng bộ nhớ (\texttt{free}, \texttt{delete}), sao chép (\texttt{memcpy}, \texttt{memmove}, \texttt{strcpy}, \texttt{strncpy}), đọc dữ liệu đầu vào (\texttt{read}, \texttt{recv}, \texttt{scanf}, \texttt{gets}), xử lý lỗi (\texttt{errno}, \texttt{error}, \texttt{fail}) và \texttt{assert}.
+%
+% Các chỉ số này rẻ để tính và dễ diễn giải, nhưng chỉ là phép đếm: chúng không xét thứ tự hay quan hệ giữa các thành phần và không hiểu ngữ nghĩa của mã. Một hàm gọi nhiều lần \texttt{malloc} không có nghĩa là hàm đó có lỗ hổng. Vì vậy, các chỉ số tĩnh chỉ cung cấp một tín hiệu yếu. Vector 26 chỉ số của mỗi hàm là một phần của SRC-34, và cũng là đầu vào của một bộ phân loại ở mục 2.1.2.
+% [CHUYỂN TỪ 2.1.2 - nguyên văn đoạn đã gỡ khỏi Chương 2, vì là thiết kế riêng của nghiên cứu; cần viết lại cho khớp mạch Chương 4]
+% Các chỉ số đếm không nắm được ngữ nghĩa của mã, nên em bổ sung thêm các bộ phân loại có giám sát, tức các mô hình học từ tập hàm đã có nhãn có lỗ hổng hay không. Các bộ này được huấn luyện trên tập huấn luyện đã làm sạch, cũng là tập mà GRACE truy xuất ví dụ minh họa, bằng thư viện scikit-learn \cite{Pedregosa2011Sklearn}. Mỗi bộ dự đoán một xác suất $p$ rằng hàm có lỗ hổng, và giá trị đưa vào SRC-34 là logit của xác suất đó, tức $\ln\frac{p}{1-p}$.
+%
+% Một số bộ dùng vector biểu diễn của mã do CodeT5 \cite{Wang2021CodeT5} tạo ra. CodeT5 là mô hình đã được tiền huấn luyện trên mã nguồn; em dùng bản codet5-base để biến mỗi hàm thành một vector 768 chiều và giữ nguyên mô hình, không huấn luyện lại. Năm bộ phân loại, mỗi bộ cho một cột, gồm:
+% (1) hồi quy logistic trên vector biểu diễn của CodeT5;
+% (2) hồi quy logistic như trên, nhưng cân bằng trọng số giữa hai lớp;
+% (3) mạng MLP một lớp ẩn gồm 128 nơ-ron với hàm kích hoạt ReLU, cũng trên vector biểu diễn của CodeT5;
+% (4) bộ dựa trên từ vựng, biểu diễn mã bằng TF-IDF của các token đơn và cặp token liền nhau cùng với các chuỗi ký tự dài 3 đến 5, rồi phân loại bằng mô hình tuyến tính có hàm mất mát logistic, huấn luyện bằng SGD;
+% (5) hồi quy logistic trên 26 chỉ số tĩnh (mục 2.1.1 cũ).
+%
+% Ba cột còn lại được tính từ năm bộ trên. Em ghép các bộ thành sáu phương án (bốn bộ đầu, cùng hai cách kết hợp điểm của chúng), chọn phương án tốt nhất bằng kiểm tra chéo trên tập huấn luyện của từng bộ dữ liệu, và gọi bộ được chọn là \emph{cổng}. Cột thứ nhất là xác suất mà cổng dự đoán. Cột thứ hai là độ lệch của xác suất đó so với 0,5, cho biết cổng tự tin đến đâu. Cột thứ ba là chênh lệch tuyệt đối giữa xác suất của bộ MLP và của bộ dựa trên từ vựng, cho biết hai góc nhìn ngữ nghĩa và từ vựng bất đồng đến đâu. Tám cột này cùng 26 chỉ số tĩnh tạo thành SRC-34.
 
-\section{RQ2: Ảnh hưởng của nhãn, mã demo và truy hồi}
+\section{Nhánh Qwen: 10 cột điểm}
+% B0, B1, B1-full, B2, B2-flip, B2-labelonly, B2-nolabel, B3; trung bình 3 seed của B1-shuf và của B2-rand.
+% Tổng cộng 14 lượt chấm Qwen cho một hàm mới.
 
-\section{RQ3: Đóng góp của CPG}
+\section{Ba tín hiệu dẫn xuất}
+% Trên thang log-odds: B2; B2 $-$ B2-flip; B2 $-$ B2-nolabel.
 
-\section{RQ4: Thay đổi xếp hạng hay điểm hoạt động}
+\section{Mô hình hồi quy logistic}
 
-\section{P\_post so với P\_pre}
-% Kết luận về gói tín hiệu; không quy kết riêng cho interaction nếu chưa ablate.
+\subsection{Một trăm lẻ hai tích tương tác}
+% [CHUYỂN TỪ 1.3 - nguyên văn đoạn đã gỡ khỏi mục tiêu, vì là lý do thiết kế chứ không phải mục tiêu; cần viết lại cho khớp mạch Chương 4]
+% Em kết hợp với đặc trưng của mã nguồn vì điểm và độ nhạy của LLM chỉ phản ánh phản ứng của mô hình, còn đặc trưng của mã
+% cho biết hàm có những đặc điểm gì; nhờ đó, cùng một mức thay đổi của điểm có thể được diễn giải khác nhau tùy theo hàm.
 
-\section{Phân tích lỗi và thảo luận}
+% 3 tín hiệu $\times$ 34 đặc trưng nền = 102. Cùng một mức thay đổi điểm Qwen có thể có giá trị khác nhau tùy đặc điểm của hàm.
 
-\section{Hạn chế và nguy cơ ảnh hưởng đến tính hợp lệ}
+\subsection{Chuẩn hóa và điều chuẩn}
+% 149 cột = 34 + 10 + 3 + 102; một hệ số phạt chung cho mọi cột.
+
+\section{Dữ liệu cho huấn luyện, chọn cấu hình, khóa ngưỡng và đánh giá}
+% Bảng: tập nào dùng cho việc nào; OOF, fold, nhóm; ngưỡng MCC theo OOF; test chỉ chấm sau khi khóa trọng số và ngưỡng.
+% PQVE (mô hình đối chứng): cùng SRC-34, cùng ID, fold và quy tắc.

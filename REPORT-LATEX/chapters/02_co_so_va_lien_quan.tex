@@ -23,27 +23,118 @@ Từ ý tưởng trên, ta có thể xây dựng một bộ phân loại có gi�
 Cách tiếp cận này giúp tiết kiệm tài nguyên và thời gian so với huấn luyện một mạng học sâu đầu cuối hay gọi một LLM. Đổi lại, cũng như các phương pháp học sâu, cách tiếp cận này có chất lượng phụ thuộc lớn vào bộ dữ liệu dùng để huấn luyện. Ngoài số lượng mẫu và chất lượng làm sạch, phân bố dữ liệu cũng ảnh hưởng đến chất lượng của bộ phân loại: một bộ phân loại có thể tốt trên dữ liệu có phân bố giống tập huấn luyện nhưng kém đi khi phân bố thay đổi. Chakraborty và cộng sự cho thấy hiệu năng của các mô hình học sâu phát hiện lỗ hổng giảm hơn 50\% khi chuyển sang dữ liệu thực tế hơn \cite{Chakraborty2022ReVeal}.
 % CodeT5, hồi quy logistic trên embedding đóng băng (SUP-LR).
 
-\subsection{Bộ dữ liệu Devign và ReVeal}
-% Nhãn nhiễu, trùng lặp, cặp bản có lỗi/đã sửa (Croft et al., Risse và Böhme, Ding et al.).
+\section{Phát hiện lỗ hổng bằng mô hình ngôn ngữ lớn với học trong ngữ cảnh và đồ thị chương trình}
 
-\section{Đồ thị và ví dụ trong prompt: GRACE}
+\subsection{Mô hình ngôn ngữ lớn và học trong ngữ cảnh}
 
-\subsection{LLM và học trong ngữ cảnh cho mã nguồn}
-% Vai trò của ví dụ và nhãn ví dụ: Min et al., Wei et al., Zhao et al., Lu et al.
+Như em đã trình bày ở trên, các mô hình ngôn ngữ lớn được huấn luyện trên lượng văn bản và mã nguồn rất lớn, nên nó có kiến thức nền rất rộng, có thể thực hiện yêu cầu cụ thể chỉ từ prompt. Nhưng kiến thức rộng không đồng nghĩa với việc hiểu sâu một công việc đòi hỏi nhiều kiến thức chuyên ngành như phát hiện lỗ hổng mã nguồn. Một cách khắc phục điểm yếu đó là đưa những dữ kiện chuyên sâu về vấn đề cần giải quyết, đi kèm yêu cầu vào prompt, giải pháp đó gọi là In-context Learning. 
+% Ở phương pháp GRACE, prompt bổ sung thêm dữ kiện ví dụ minh họa, mỗi ví dụ gồm một đầu vào và đáp án tương ứng, theo sau là đầu vào cần dự đoán, và mô hình suy ra tác vụ từ các ví dụ đó \cite{Brown2020Language}. Với phát hiện lỗ hổng, mỗi ví dụ là một hàm kèm nhãn có hoặc không có lỗ hổng.
+
+\subsection{Ví dụ minh họa: truy xuất và vai trò của nhãn}
+
+Không chỉ với công việc phân loại mã nguồn có lỗ hổng, khi ứng dụng In-context Learning cho các công việc phân loại khác nhau, dạng dữ kiện phổ biến nhất là các ví dụ minh họa: mỗi ví dụ gồm một đầu vào và đáp án tương ứng, đặt cùng đầu vào cần dự đoán để mô hình suy ra tác vụ từ chúng \cite{Brown2020Language}. Với phát hiện lỗ hổng, mỗi ví dụ là một hàm kèm nhãn có hoặc không có lỗ hổng.
+
+Kết quả phụ thuộc đáng kể vào việc chọn ví dụ nào đưa vào prompt. Liu và cộng sự cho thấy chọn các ví dụ gần về ngữ nghĩa với đầu vào cần dự đoán, tức truy xuất ví dụ, cho kết quả tốt hơn chọn ngẫu nhiên \cite{Liu2022Good}.
+
+Vai trò của nhãn trong ví dụ cũng được nghiên cứu. Min và cộng sự thấy việc thay nhãn của các ví dụ bằng nhãn ngẫu nhiên chỉ làm giảm nhẹ hiệu năng, và các yếu tố như không gian nhãn, phân bố của đầu vào và định dạng của ví dụ mới là yếu tố chính quyết định hiệu năng \cite{Min2022Rethinking}. Ngược lại, Wei và cộng sự thấy khi nhãn trong ví dụ bị đảo, các mô hình nhỏ vẫn giữ nguyên dự đoán, còn các mô hình lớn có thể đổi dự đoán theo nhãn đã bị đảo \cite{Wei2023Larger}.
 
 \subsection{Biểu diễn đồ thị chương trình: AST, CFG, PDG và CPG}
 
+Mã nguồn được lưu trong các dataset thường ở dạng văn bản thô, nhưng để LLM có thể nhận biết được hàm có lỗ hổng, nó phải hiểu được cấu trúc của mã nguồn, ví dụ như cách các thành phần lồng vào nhau, thứ tự thực thi và sự phụ thuộc giữa các câu lệnh. Mỗi khía cạnh trên đã có một kiểu biểu diễn dạng đồ thị riêng: cây cú pháp cho cách các thành phần lồng vào nhau, đồ thị luồng điều khiển cho thứ tự thực thi, và đồ thị phụ thuộc chương trình cho sự phụ thuộc giữa các câu lệnh \cite{Yamaguchi2014CPG}.
+
+Cây cú pháp trừu tượng (AST) là cây có thứ tự mô tả cách các câu lệnh và biểu thức lồng vào nhau: nút trong biểu diễn toán tử, nút lá biểu diễn toán hạng như hằng số hay định danh. AST không giữ cú pháp cụ thể mà người viết đã chọn, nhưng không cho biết thứ tự thực thi hay sự phụ thuộc dữ liệu \cite{Yamaguchi2014CPG}.
+
+Đồ thị luồng điều khiển (CFG) là đồ thị có hướng mà các nút là câu lệnh hoặc điều kiện, các cạnh cho biết quyền điều khiển có thể chuyển từ nút này sang nút khác \cite{Allen1970Control}. Do đó CFG mô tả thứ tự thực thi và điều kiện để một nhánh được chọn, nhưng không cho biết dữ liệu nào chảy qua các nút \cite{Yamaguchi2014CPG}.
+
+Đồ thị phụ thuộc chương trình (PDG) làm rõ cả phụ thuộc dữ liệu lẫn phụ thuộc điều khiển giữa các thao tác \cite{Ferrante1987PDG}. Phụ thuộc dữ liệu cho biết giá trị của một biến được dùng ở đâu sau khi được gán, còn phụ thuộc điều khiển cho biết một điều kiện quyết định câu lệnh nào được thực thi \cite{Yamaguchi2014CPG}.
+
+Đồ thị thuộc tính mã (CPG), do Yamaguchi và cộng sự đề xuất, gộp AST, CFG và PDG của một hàm vào cùng một cấu trúc dữ liệu \cite{Yamaguchi2014CPG}. Nhờ đó một truy vấn duyệt trên đồ thị có thể dùng đồng thời thông tin cú pháp, luồng điều khiển và phụ thuộc dữ liệu. Các tác giả cho thấy việc kết hợp cả ba biểu diễn cho phép mô tả 10 trong 12 kiểu lỗ hổng mà họ khảo sát ở nhân Linux \cite{Yamaguchi2014CPG}.
+
 \subsection{Phương pháp GRACE gốc}
-% Truy hồi ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
+
+GRACE \cite{Lu2024GRACE} là một phương pháp phát hiện lỗ hổng ở cấp hàm bằng LLM kết hợp phương pháp In-context Learning. Họ đưa vào prompt của LLM hai loại thông tin bổ sung: ví dụ minh họa được truy xuất từ tập huấn luyện, và đồ thị thuộc tính (CPG) của hàm. 
+
+Pipeline của phương pháp gồm ba module: module chọn ví dụ tìm trong tập huấn luyện hàm giống hàm cần kiểm tra nhất, module sinh thông tin đồ thị biểu diễn hàm thành đồ thị, và module cuối ghép các thông tin đó vào prompt rồi gọi LLM. GRACE chỉ có khả năng phân loại nhị phân, do LLM được yêu cầu chỉ trả lời một trong hai nhãn ``Vulnerable'' hoặc ``Non-vulnerable''. Kết quả được báo cáo bằng độ đo accuracy, precision, recall và F1-score, trên ba bộ dữ liệu là FFmpeg+Qemu (còn gọi là Devign) \cite{Zhou2019Devign}, Big-Vul \cite{Fan2020BigVul} và ReVeal \cite{Chakraborty2022ReVeal}.
+
+% Theo mô tả của bài báo GRACE, FFmpeg+Qemu gồm các hàm lấy từ hai dự án mã nguồn mở là FFmpeg và Qemu, được gán nhãn thủ công. Big-Vul gồm các hàm lấy từ hơn 300 dự án C/C++ mã nguồn mở trên GitHub, bao phủ 91 kiểu lỗ hổng trong cơ sở dữ liệu CVE từ năm 2002 đến năm 2019. ReVeal gồm các hàm lấy từ nhân Linux Debian và trình duyệt Chromium. Số hàm của ba bộ dữ liệu được tổng hợp ở Bảng~\ref{tab:grace_dulieu}; FFmpeg+Qemu gần cân bằng giữa hai lớp, còn Big-Vul và ReVeal lệch mạnh về phía hàm không có lỗ hổng.
+
+% \begin{table}[htbp]
+% \centering
+% \caption{Ba bộ dữ liệu được dùng trong bài báo GRACE \cite{Lu2024GRACE}.}
+% \label{tab:grace_dulieu}
+% \begin{tabular}{lrrr}
+% \toprule
+% Bộ dữ liệu & Số hàm & Có lỗ hổng & Tỷ lệ có lỗ hổng \\
+% \midrule
+% FFmpeg+Qemu & 22.361 & 10.067 & 45,02\% \\
+% Big-Vul & 179.299 & 10.547 & 5,88\% \\
+% ReVeal & 18.169 & 1.664 & 9,16\% \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\subsubsection{Module truy xuất ví dụ}
+
+Module truy xuất ví dụ có vai trò chọn từ tập huấn luyện một hàm giống hàm cần kiểm tra nhất, rồi đưa hàm đó cùng nhãn của nó vào prompt làm ví dụ minh họa. Theo các tác giả, những phương pháp truy xuất mã trước đó như LSI, NNGen và CloCom chỉ so sánh mã theo từ vựng và cú pháp, nên có thể chọn phải một hàm giống hàm cần kiểm tra ở bề mặt nhưng khác về ngữ nghĩa \cite{Lu2024GRACE}. Vì vậy GRACE truy xuất theo hai bước. Bước thứ nhất dùng độ tương đồng ngữ nghĩa để giữ lại $K$ hàm gần nhất trong tập huấn luyện. Bước thứ hai xếp hạng lại $K$ hàm này bằng một điểm kết hợp giữa độ tương đồng từ vựng và độ tương đồng cú pháp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/grace_module_truy_xuat.pdf}
+\caption{Module truy xuất ví dụ của GRACE, vẽ lại từ phần (A) trong Hình 2 của bài báo gốc \cite{Lu2024GRACE}.}
+\label{fig:grace_truy_xuat}
+\end{figure}
+
+\paragraph{Độ tương đồng ngữ nghĩa.} Hàm cần kiểm tra và từng hàm trong tập huấn luyện đều được đưa qua mô hình CodeT5 \cite{Wang2021CodeT5} để lấy một vector biểu diễn ngữ nghĩa của cả hàm. Các vector này sau đó được giảm số chiều bằng t-SNE \cite{vanderMaaten2008TSNE}. Gọi $\mathbf{v}_t$ và $\mathbf{v}_c$ là vector đã giảm chiều của hàm cần kiểm tra $t$ và của một hàm $c$ trong tập huấn luyện. Hai hàm được coi là càng giống nhau về ngữ nghĩa khi khoảng cách Euclid giữa hai vector
+\begin{equation}
+d(t,c) = \| \mathbf{v}_t - \mathbf{v}_c \|_2
+\label{eq:grace_ngunghia}
+\end{equation}
+càng nhỏ. GRACE giữ lại $K$ hàm trong tập huấn luyện có khoảng cách nhỏ nhất, gọi là tập ứng viên $C_K(t)$. Đầu ra của bước này mới chỉ là $K$ ứng viên, chưa phải ví dụ cuối cùng.
+
+\paragraph{Độ tương đồng từ vựng.} Mỗi hàm được xem như một tập token. Với $T_t$ là tập token của hàm cần kiểm tra và $T_c$ là tập token của một ứng viên, độ tương đồng từ vựng là hệ số Jaccard \cite{Jaccard1912Flora} của hai tập:
+\begin{equation}
+\mathrm{lex}(t,c) = \frac{|T_t \cap T_c|}{|T_t \cup T_c|}.
+\label{eq:grace_tuvung}
+\end{equation}
+Giá trị này nằm trong đoạn $[0,1]$ và bằng 1 khi hai hàm có cùng một tập token. Vì làm việc trên tập hợp, độ đo chỉ xét một token có xuất hiện hay không, không xét số lần xuất hiện hay thứ tự của token. Trong mã nguồn mà các tác giả công bố, token được tách đơn giản theo khoảng trắng \cite{Lu2024GraceCode}.
+
+\paragraph{Độ tương đồng cú pháp.} Độ tương đồng cú pháp so sánh cây cú pháp trừu tượng (AST) của hai hàm. Đầu tiên, phương pháp sử dụng công cụ Joern \cite{Joern} phân tích mã nguồn của mỗi hàm thành một AST, rồi dùng phương pháp SimSBT \cite{Yang2021Comformer} để duyệt các nút kiểu của AST và chuyển cây thành một chuỗi có thứ tự, vẫn giữ được cấu trúc của cây \cite{Lu2024GRACE}. Gọi $a$ và $b$ là chuỗi SimSBT của hàm cần kiểm tra và của ứng viên, và $\mathrm{lev}(a,b)$ là khoảng cách Levenshtein \cite{Levenshtein1966Binary} giữa chúng, tức số phép chèn, xóa và thay phần tử ít nhất để biến chuỗi này thành chuỗi kia. Độ tương đồng cú pháp là
+\begin{equation}
+\mathrm{syn}(t,c) = \frac{|a| + |b| - \mathrm{lev}(a,b)}{|a| + |b|},
+\label{eq:grace_cuphap}
+\end{equation}
+với $|a|$ và $|b|$ là độ dài hai chuỗi. Giá trị này bằng 1 khi hai chuỗi trùng nhau và giảm dần khi cần nhiều phép sửa hơn.
+
+\paragraph{Kết hợp ba độ đo.} Với mỗi ứng viên $c \in C_K(t)$, GRACE tính điểm kết hợp
+\begin{equation}
+\mathrm{mixed}(t,c) = \lambda \cdot \mathrm{lex}(t,c) + (1-\lambda) \cdot \mathrm{syn}(t,c),
+\label{eq:grace_kethop}
+\end{equation}
+trong đó $\lambda \in [0,1]$ là tham số điều chỉnh trọng số giữa độ tương đồng từ vựng và độ tương đồng cú pháp. Ứng viên có điểm kết hợp lớn nhất được chọn làm ví dụ minh họa:
+\begin{equation}
+c^{*} = \arg\max_{c \in C_K(t)} \mathrm{mixed}(t,c).
+\label{eq:grace_chonvidu}
+\end{equation}
+Như vậy, ba độ đo không được cộng chung vào một điểm. Khoảng cách ngữ nghĩa $d(t,c)$ chỉ quyết định hàm nào được vào tập ứng viên, còn độ tương đồng từ vựng $\mathrm{lex}(t,c)$ và độ tương đồng cú pháp $\mathrm{syn}(t,c)$ quyết định ứng viên nào được chọn. Hàm $c^{*}$ cùng nhãn ``Vulnerable'' hoặc ``Non-vulnerable'' của nó được chèn vào prompt của hàm cần kiểm tra \cite{Lu2024GRACE}.
+
+\paragraph{Điểm khác giữa mã nguồn công bố và bài báo.} Em đối chiếu mô tả trên với mã nguồn mà các tác giả công bố \cite{Lu2024GraceCode} và thấy module được cài đặt khác bài báo ở nhiều điểm:
+\begin{itemize}
+\item \textbf{Bước ngữ nghĩa.} Mã nguồn không dùng t-SNE để giảm số chiều vector, mà chúng được biến đổi bằng whitening \cite{Su2021Whitening}, đưa các vector về trung bình 0, với các chiều không tương quan và có phương sai bằng 1, đồng thời giảm xuống 256 chiều. Sau đó vector được chuẩn hóa về độ dài 1, rồi $K$ ứng viên được tìm theo tích vô hướng bằng thư viện FAISS \cite{Johnson2021Faiss}. Vì các vector đã chuẩn hóa, xếp hạng theo tích vô hướng trùng với xếp hạng theo khoảng cách Euclid, nên khác biệt thật nằm ở phép biến đổi vector: whitening xuống 256 chiều thay cho t-SNE. Ngoài ra, mô hình \texttt{codet5-base} có kiến trúc T5 nhưng được nạp bằng lớp \texttt{RobertaModel} của thư viện Transformers \cite{Wolf2020Transformers}. Do hai kiến trúc khác nhau, nhiều trọng số đã huấn luyện không được nạp vào mô hình, nên vector thu được không phải vector biểu diễn của CodeT5 như bài báo mô tả.
+\item \textbf{Bước cú pháp.} Với đầu vào vẫn là chuỗi AST, độ tương đồng cú pháp được tính bằng hàm \texttt{seqratio} của thư viện python-Levenshtein. Hàm này dùng cùng dạng công thức với $\mathrm{syn}(t,c)$ nhưng tính khoảng cách giữa hai chuỗi theo cách khác. Khoảng cách Levenshtein trong bài báo coi mọi phép thay một token bằng token khác đều có chi phí 1, dù hai token khác nhau ít hay nhiều. Còn \texttt{seqratio} so sánh tiếp các ký tự bên trong hai token: hai token viết gần giống nhau thì chi phí thay nhỏ, hai token hoàn toàn khác nhau thì chi phí thay bằng 2, tức bằng một lần xóa cộng một lần chèn. Vì vậy, với cùng hai chuỗi AST, giá trị mà \texttt{seqratio} trả về khác với $\mathrm{syn}(t,c)$ theo công thức của bài báo.
+\item \textbf{Bước từ vựng và điểm kết hợp.} Bài báo không nêu giá trị của $K$ và $\lambda$, còn mã nguồn đặt $K = 5$ và $\lambda = 0{,}7$, tức độ tương đồng từ vựng có trọng số lớn hơn độ tương đồng cú pháp.
+\item \textbf{Khả năng chạy lại.} Script truy xuất không chạy được nguyên trạng. Nó dùng hai biến chưa được khai báo (\texttt{train\_nl\_list} và \texttt{test\_nl\_list}), cần module \texttt{bert\_whitening} cùng ba tệp vector và tham số whitening không có trong mã nguồn, và kết thúc bằng việc tính các độ đo của bài toán sinh chú thích mã như BLEU thay vì xuất ra ví dụ minh họa. Script gọi LLM thì đọc ví dụ minh họa từ một trường đã tính sẵn trong tệp dữ liệu, nên mã nguồn không cho kiểm tra được ví dụ có kèm nhãn như bài báo mô tả hay không.
+\end{itemize}
+
+% Truy xuất ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
 % [CHUYỂN TỪ 1.2 - nguyên văn đoạn đã gỡ, đặt cuối mục này; cần viết lại cho khớp mạch Chương 2]
 % Thứ nhất, GRACE được đánh giá chỉ với GPT-4, một mô hình đóng. Bài báo không cho biết điều gì xảy ra khi đổi mô hình,
-% nên phần cải thiện do phương pháp (đồ thị và ví dụ truy hồi) không tách được khỏi phần do bản thân GPT-4 mang lại.
+% nên phần cải thiện do phương pháp (đồ thị và ví dụ truy xuất) không tách được khỏi phần do bản thân GPT-4 mang lại.
 % Chính các tác giả cũng nêu trong phần các mối đe dọa đến tính hợp lệ rằng GPT-4 có thể đã gặp dữ liệu kiểm thử
 % trong quá trình tiền huấn luyện \cite{Lu2024GRACE}. Thứ hai, kết quả được báo cáo bằng độ chính xác, độ chính xác dương,
 % độ bao phủ và điểm F1, không có hệ số MCC, không có bộ phân loại hằng để so sánh và không có khoảng tin cậy.
 % Thiếu mốc so sánh này, các con số khó diễn giải: trên Devign, một bộ phân loại luôn dự đoán ``có lỗ hổng'' đã đạt F1
 % khoảng 62,95\%, trong khi GRACE công bố 65,11\% \cite{Lu2024GRACE}, tức chỉ hơn mốc đó khoảng ba điểm.
-% Thứ ba, bài báo không kiểm tra LLM có thật sự khai thác đồ thị hay không, và ví dụ truy hồi giúp mô hình bằng nội dung
+% Thứ ba, bài báo không kiểm tra LLM có thật sự khai thác đồ thị hay không, và ví dụ truy xuất giúp mô hình bằng nội dung
 % mã hay chỉ bằng nhãn đi kèm.
 % (Kiểm lại số 62,95\% với bảng đối chứng hằng mới nhất của Graduation-Project.)
 

@@ -1,22 +1,83 @@
-\chapter{Thiết kế nghiên cứu và mô hình Ext20}
+\chapter{Tái lập GRACE và xác định hướng cải tiến}
 
-\section{Câu hỏi nghiên cứu và giả thuyết}
+\section{Thiết lập tái lập}
+% [CHUYỂN TỪ 1.2 - nguyên văn câu kết của đoạn đã gỡ, đặt mở đầu mục này; cần viết lại cho khớp mạch Chương 3]
+% Vì vậy, em tái lập GRACE trên một LLM mã nguồn mở có thể tự chạy và lấy được xác suất của mô hình, đồng thời bổ sung
+% các đối chứng còn thiếu, rồi mới đi vào chẩn đoán cơ chế hoạt động của phương pháp.
+% (Lý do của việc này xem ghi chú chuyển từ 1.2 ở cuối mục Phương pháp GRACE gốc, Chương 2.)
+% Các ý để dành cho mục giao thức/Hạn chế: nhãn nhiễu và trùng lặp, đơn vị cắt context, API không tất định, test bị xem nhiều lần, ngưỡng khóa.
+% Dữ liệu, cách chia tập, làm sạch kho ví dụ; mô hình và cách lấy điểm từ log-xác suất token đầu tiên;
+% các cấu hình chính B0, B1, B2 và biến thể đảo nhãn; đăng ký OSF và ngưỡng khóa.
+% [CHUYỂN TỪ 2.1.3 - nguyên văn mục "Bộ dữ liệu Devign và ReVeal" đã gỡ khỏi Chương 2 (kể cả các dòng đã comment sẵn); cần đặt lại thành mục con "Dữ liệu" và viết lại cho khớp mạch Chương 3, nhớ đặt lại nhãn bảng]
+% \subsection{Bộ dữ liệu Devign và ReVeal}
+%
+% Bộ dữ liệu Devign \cite{Zhou2019Devign} gồm các hàm C lấy từ hai dự án mã nguồn mở là FFmpeg và QEMU. Các tác giả dùng từ khóa để tách các commit liên quan đến lỗ hổng khỏi các commit còn lại, rồi để nhóm chuyên gia bảo mật gán nhãn thủ công cho từng hàm. Phiên bản được dùng \cite{DetectVulDevignHF} có 27.318 hàm, trong đó 12.460 hàm (45,6\%) có lỗ hổng, nên hai lớp gần cân bằng.
+%
+% Bộ dữ liệu ReVeal \cite{Chakraborty2022ReVeal} gồm các hàm C/C++ lấy từ trình duyệt Chromium và nhân Linux Debian. Các tác giả thu thập những bản sửa lỗi được gắn nhãn bảo mật trên hệ thống theo dõi lỗi của Chromium và hệ thống theo dõi bảo mật của Debian, gán nhãn có lỗ hổng cho phiên bản trước khi vá của các hàm bị sửa, và nhãn không có lỗ hổng cho phiên bản sau khi vá cùng các hàm không bị sửa. Phiên bản được dùng \cite{ClaudiosReVealHF} có 22.734 hàm, trong đó chỉ 2.240 hàm (9,9\%) có lỗ hổng, nên lệch lớp mạnh, gần với thực tế hơn Devign. Cả hai bản đều đã chia sẵn thành tập huấn luyện, tập validation và tập test (Bảng~\ref{tab:thongke}).
+%
+% \begin{table}[htbp]
+% \centering
+% \caption{Số hàm của hai bộ dữ liệu theo từng tập.}
+% \label{tab:thongke}
+% \begin{tabular}{llrrr}
+% \toprule
+% Bộ dữ liệu & Split & Số hàm & Có lỗ hổng & Tỷ lệ có lỗ hổng \\
+% \midrule
+% Devign & Huấn luyện & 21.854 & 10.018 & 45,8\% \\
+%        & Validation & 2.732 & 1.187 & 43,5\% \\
+%        & Test & 2.732 & 1.255 & 45,9\% \\
+% \midrule
+% ReVeal & Huấn luyện & 18.187 & 1.800 & 9,9\% \\
+%        & Validation & 2.273 & 210 & 9,2\% \\
+%        & Test & 2.274 & 230 & 10,1\% \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% % Cả hai bộ dữ liệu, cũng như nhiều bộ dữ liệu lỗ hổng khác, có những vấn đề về chất lượng. Croft và cộng sự khảo sát bốn bộ dữ liệu lỗ hổng hiện đại và thấy từ 20 đến 71\% nhãn không chính xác, từ 17 đến 99\% mẫu bị trùng lặp, và sự trùng lặp này gây rò rỉ dữ liệu làm hiệu năng được đánh giá cao hơn thực tế \cite{Croft2023DataQuality}. Chakraborty và cộng sự chỉ ra rằng dữ liệu trùng lặp và phân bố mẫu không thực tế khiến các mô hình học những yếu tố không liên quan đến lỗ hổng, chẳng hạn tên biến hay tên hàm \cite{Chakraborty2022ReVeal}. Risse và Böhme xây dựng bộ VulnPatchPairs từ Devign và cho thấy các mô hình đạt điểm cao trên benchmark không phân biệt được một hàm có lỗ hổng với chính bản đã vá của nó \cite{Risse2024Limits}.
+%
+% Quá trình làm sạch split Train của mỗi bộ dữ liệu diễn ra theo quy trình lần lượt. Đầu tiên, mã nguồn của mỗi hàm được chuẩn hóa bằng cách tách thành các token C/C++, bỏ chú thích và khoảng trắng định dạng, và giữ nguyên các chuỗi và ký tự hằng; hai hàm có cùng dãy token chuẩn hóa được coi là trùng nhau. Tiếp theo, em loại khỏi tập huấn luyện ba loại hàm: hàm trùng chính xác với một hàm trong tập validation hoặc tập test để tránh rò rỉ dữ liệu, hàm thuộc một nhóm trùng nhau nhưng các nhãn trong nhóm không thống nhất, các bản sao thừa trong tập huấn luyện, chỉ giữ lại một bản. Sau khi làm sạch, tập huấn luyện còn 21.691 trên 21.854 hàm của Devign và 17.636 trên 18.187 hàm của ReVeal (Bảng~\ref{tab:lamsach}). Riêng số hàm có lỗ hổng của ReVeal giảm từ 1.800 xuống 1.522.
+%
+% % Tập validation và tập test được giữ nguyên, không loại hàm nào. Thay vào đó, em đánh dấu những hàm gần trùng với một hàm trong tập huấn luyện gốc dựa trên tiêu chí hai tập 3-gram token có độ tương đồng Jaccard từ 0,9 trở lên, để có thể kiểm tra riêng ảnh hưởng của chúng. Tỷ lệ hàm bị đánh dấu khá đáng kể, từ 8,8\% đến 13,0\% mỗi tập (Bảng~\ref{tab:lamsach}).
+%
+% \begin{table}[htbp]
+% \centering
+% \caption{Kết quả làm sạch tập huấn luyện và số hàm gần trùng ở tập validation và tập test.}
+% \label{tab:lamsach}
+% \begin{tabular}{lrr}
+% \toprule
+%  & Devign & ReVeal \\
+% \midrule
+% Hàm trong tập huấn luyện gốc & 21.854 & 18.187 \\
+% Loại vì trùng chính xác với validation hoặc test & 22 & 125 \\
+% Loại vì nhãn trong nhóm trùng nhau không thống nhất & 138 & 426 \\
+% Loại vì là bản sao thừa & 3 & 0 \\
+% Còn lại sau làm sạch & 21.691 & 17.636 \\
+% Trong đó có lỗ hổng & 9.933 & 1.522 \\
+% % \midrule
+% % Hàm validation gần trùng tập huấn luyện gốc & 240 (8,8\%) & 285 (12,5\%) \\
+% % Hàm test gần trùng tập huấn luyện gốc & 260 (9,5\%) & 296 (13,0\%) \\
+% % \bottomrule
+% \end{tabular}
+% \end{table}
+% % Nhãn nhiễu, trùng lặp, cặp bản có lỗi/đã sửa (Croft et al., Risse và Böhme, Ding et al.).
 
-\section{Dữ liệu và cách chia tập}
+\section{Phát hiện 1: đồ thị và ví dụ chưa giúp xếp hạng tốt hơn}
+% B2 so với B0: \(\Delta\)AUROC = $-0{,}0100$ [$-0{,}0280$; $0{,}0078$] (Devign), $-0{,}0079$ [$-0{,}0357$; $0{,}0183$] (ReVeal);
+% cả hai khoảng loại trừ mức tăng 0,02. Kết luận về MCC phụ thuộc bộ ngưỡng (đăng ký so với hồi cứu).
 
-\section{Các arm đối chứng}
-% Định nghĩa B0, B1, B2 và từng biến thể bằng bảng.
+\section{Phát hiện 2: điểm của Qwen nhạy với nhãn của ví dụ}
+% Giữ nguyên mã, chỉ đảo nhãn ví dụ: 20,28\% dự đoán đổi trên Devign, 10,69\% trên ReVeal (ngưỡng B2 đã khóa).
+% Gọi lặp cùng prompt (B2-rep): không đổi dự đoán nào trong 5.006 hàm.
 
-\section{Giao thức thực nghiệm}
-% Model, prompt, seed, ngưỡng, metric, bootstrap và kiểm soát rò rỉ.
+\subsection{Chiều của thay đổi}
+% Phân tích thăm dò: 92,8\% (Devign), 77,0\% (ReVeal) số dự đoán đổi đi ngược nhãn mới;
+% khi không có mã ví dụ thì nhãn kéo dự đoán về phía nó.
 
-\section{Mô hình nền P\_pre: SRC-34}
+\section{Từ hai phát hiện đến ý tưởng}
+% Điểm B2 đứng riêng không xếp hạng tốt hơn B0, nhưng điểm thay đổi có hệ thống khi prompt đổi;
+% nên dùng cả điểm dự đoán lẫn độ nhạy của điểm với nội dung prompt. Tính hữu ích được kiểm chứng ở Chương 5.
 
-\section{Đầu vào LLM cho P\_post}
-% 11 điểm arm và 3 tín hiệu dẫn xuất từ logit.
-
-\section{Tạo đặc trưng tương tác}
-% 34 x 3 = 102 tích; quy trình chuẩn hóa.
-
-\section{Huấn luyện và khóa P\_post}
-% Tách train/validation/test, chọn siêu tham số và khóa ngưỡng.
+\section{Các kết quả chẩn đoán khác}
+% Mỗi ý 1--2 câu, chi tiết ở phụ lục: SUP-LR so với B2 (\(\Delta\)MCC $+0{,}1425$ Devign, $+0{,}1752$ ReVeal);
+% Step 6; chấm mù 30 ca (H6.1 để giai đoạn sau); C2, B1-H2, v5 trong quá trình chọn hướng.
