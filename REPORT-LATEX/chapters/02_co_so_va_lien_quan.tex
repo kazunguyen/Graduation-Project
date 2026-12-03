@@ -1,8 +1,8 @@
-\chapter{Kiến thức cơ sở và các công trình liên quan}
+\chapter{Cơ sở lý thuyết và các nghiên cứu liên quan}
 
 \section{Phát hiện lỗ hổng từ đặc trưng mã nguồn}
 
-Nhiều nghiên cứu đã đưa ra nhận xét rằng, các lỗ hổng cùng loại thường lặp lại những mô thức chung về cấu trúc, cú pháp và ngữ nghĩa trong mã nguồn \cite{Yamaguchi2011Extrapolation,Yamaguchi2012ACSAC}. Danh mục CWE của MITRE phân loại lỗ hổng thành các kiểu điểm yếu lặp lại ở nhiều phần mềm khác nhau \cite{MITRECWE}, và nhiều kiểu trong số đó gắn với những thao tác quen thuộc như cấp phát, giải phóng và sao chép bộ nhớ, đọc dữ liệu đầu vào, hay truy cập mảng và con trỏ mà thiếu kiểm tra điều kiện. Một nghiên cứu khác của Yamaguchi và cộng sự cũng chỉ ra rằng hầu hết các lỗ hổng được báo cáo cho nhân Linux năm 2012 có thể mô tả bằng các truy vấn duyệt trên đồ thị CPG \cite{Yamaguchi2014CPG}. Rút ra từ những quan sát này, nhiều công trình đã đề xuất các đặc trưng của mã nguồn để phát hiện lỗ hổng, gồm các chỉ số tĩnh đếm trực tiếp trên văn bản của hàm \cite{Shin2011Metrics,Chowdhury2011Metrics}, các vector biểu diễn của mã do mô hình học sâu tạo ra \cite{Feng2020CodeBERT,Wang2021CodeT5}, và các bộ phân loại có giám sát huấn luyện trên biểu diễn của mã \cite{Russell2018Deep}. 
+Nhiều nghiên cứu đã đưa ra nhận xét rằng, các lỗ hổng cùng loại thường lặp lại những mô thức chung về cấu trúc, cú pháp và ngữ nghĩa trong mã nguồn \cite{Yamaguchi2011Extrapolation,Yamaguchi2012ACSAC}. Điều này cũng thể hiện ở danh mục CWE của MITRE, vốn phân loại lỗ hổng thành các kiểu điểm yếu lặp lại ở nhiều phần mềm khác nhau \cite{MITRECWE}, và nhiều kiểu trong số đó gắn với những thao tác quen thuộc như cấp phát, giải phóng và sao chép bộ nhớ, đọc dữ liệu đầu vào, hay truy cập mảng và con trỏ mà thiếu kiểm tra điều kiện. Một nghiên cứu khác của Yamaguchi và cộng sự cũng chỉ ra rằng hầu hết các lỗ hổng được báo cáo cho nhân Linux năm 2012 có thể mô tả bằng các truy vấn duyệt trên đồ thị CPG \cite{Yamaguchi2014CPG}. Rút ra từ những quan sát này, nhiều công trình đã đề xuất các đặc trưng của mã nguồn để phát hiện lỗ hổng, gồm các chỉ số tĩnh đếm trực tiếp trên văn bản của hàm \cite{Shin2011Metrics,Chowdhury2011Metrics}, các vector biểu diễn của mã do mô hình học sâu tạo ra \cite{Feng2020CodeBERT,Wang2021CodeT5}, và các bộ phân loại có giám sát huấn luyện trên biểu diễn của mã \cite{Russell2018Deep}. 
 
 \subsection{Chỉ số tĩnh của mã}
 
@@ -18,27 +18,27 @@ Một hướng giải quyết khác cho bài toán phân loại mã nguồn có 
 
 Các mô hình tiền huấn luyện trên mã nguồn, được xây dựng trên kiến trúc Transformer \cite{Vaswani2017Attention} như CodeBERT \cite{Feng2020CodeBERT} và CodeT5 \cite{Wang2021CodeT5} tạo vector của cả hàm bằng cách tổng hợp vector của từng token trong hàm, trong đó vector của mỗi token đã mang thông tin của các token xung quanh. Vì vậy, vector của hàm mang thông tin ngữ nghĩa của mã \cite{Lu2024GRACE}, và vì thế, các hàm tương đồng về ngữ nghĩa thường có vector nằm gần nhau theo một phép đo khoảng cách, còn các hàm khác nhau thì nằm xa nhau. Tính chất này được dùng cho nhiều bài toán trên mã nguồn, chẳng hạn phát hiện mã trùng lặp và phát hiện lỗi \cite{Wang2021CodeT5}, và cũng là lý do vector được ứng dụng để phân loại mã có lỗ hổng: có thể kỳ vọng các hàm có lỗ hổng cùng kiểu nằm gần nhau trong không gian vector.
 
-Từ ý tưởng trên, ta có thể xây dựng một bộ phân loại có giám sát, dựa trên các kiến trúc học máy đơn giản, đã được cài đặt sẵn trong thư viện scikit-learn \cite{Pedregosa2011Sklearn} như hồi quy logistic và mạng nơ-ron nhiều lớp (MLP). Dữ liệu huấn luyện có thể lấy từ một bộ dữ liệu đã được gán nhãn, sau khi trích xuất vector cho tất cả mẫu mã nguồn. Ngoài vector, mã còn có thể được biểu diễn theo từ vựng, chẳng hạn bằng trọng số TF-IDF của các token.
+Từ ý tưởng trên, có thể xây dựng một bộ phân loại có giám sát, dựa trên các kiến trúc học máy đơn giản, đã được cài đặt sẵn trong thư viện scikit-learn \cite{Pedregosa2011Sklearn} như hồi quy logistic và mạng nơ-ron nhiều lớp (MLP). Dữ liệu huấn luyện có thể lấy từ một bộ dữ liệu đã được gán nhãn, sau khi trích xuất vector cho tất cả mẫu mã nguồn. Ngoài vector, mã còn có thể được biểu diễn theo từ vựng, chẳng hạn bằng trọng số TF-IDF của các token.
 
 Cách tiếp cận này giúp tiết kiệm tài nguyên và thời gian so với huấn luyện một mạng học sâu đầu cuối hay gọi một LLM. Đổi lại, cũng như các phương pháp học sâu, cách tiếp cận này có chất lượng phụ thuộc lớn vào bộ dữ liệu dùng để huấn luyện. Ngoài số lượng mẫu và chất lượng làm sạch, phân bố dữ liệu cũng ảnh hưởng đến chất lượng của bộ phân loại: một bộ phân loại có thể tốt trên dữ liệu có phân bố giống tập huấn luyện nhưng kém đi khi phân bố thay đổi. Chakraborty và cộng sự cho thấy hiệu năng của các mô hình học sâu phát hiện lỗ hổng giảm hơn 50\% khi chuyển sang dữ liệu thực tế hơn \cite{Chakraborty2022ReVeal}.
 % CodeT5, hồi quy logistic trên embedding đóng băng (SUP-LR).
 
-\section{Phát hiện lỗ hổng bằng mô hình ngôn ngữ lớn với học trong ngữ cảnh và đồ thị chương trình}
+\section{Phát hiện lỗ hổng bằng mô hình ngôn ngữ lớn}
 
 \subsection{Mô hình ngôn ngữ lớn và học trong ngữ cảnh}
 
 Như em đã trình bày ở trên, các mô hình ngôn ngữ lớn được huấn luyện trên lượng văn bản và mã nguồn rất lớn, nên nó có kiến thức nền rất rộng, có thể thực hiện yêu cầu cụ thể chỉ từ prompt. Nhưng kiến thức rộng không đồng nghĩa với việc hiểu sâu một công việc đòi hỏi nhiều kiến thức chuyên ngành như phát hiện lỗ hổng mã nguồn. Một cách khắc phục điểm yếu đó là đưa những dữ kiện chuyên sâu về vấn đề cần giải quyết, đi kèm yêu cầu vào prompt, giải pháp đó gọi là In-context Learning. 
 % Ở phương pháp GRACE, prompt bổ sung thêm dữ kiện ví dụ minh họa, mỗi ví dụ gồm một đầu vào và đáp án tương ứng, theo sau là đầu vào cần dự đoán, và mô hình suy ra tác vụ từ các ví dụ đó \cite{Brown2020Language}. Với phát hiện lỗ hổng, mỗi ví dụ là một hàm kèm nhãn có hoặc không có lỗ hổng.
 
-\subsection{Ví dụ minh họa: truy xuất và vai trò của nhãn}
+\subsection{Ví dụ minh họa và vai trò của nhãn}
 
 Không chỉ với công việc phân loại mã nguồn có lỗ hổng, khi ứng dụng In-context Learning cho các công việc phân loại khác nhau, dạng dữ kiện phổ biến nhất là các ví dụ minh họa: mỗi ví dụ gồm một đầu vào và đáp án tương ứng, đặt cùng đầu vào cần dự đoán để mô hình suy ra tác vụ từ chúng \cite{Brown2020Language}. Với phát hiện lỗ hổng, mỗi ví dụ là một hàm kèm nhãn có hoặc không có lỗ hổng.
 
-Kết quả phụ thuộc đáng kể vào việc chọn ví dụ nào đưa vào prompt. Liu và cộng sự cho thấy chọn các ví dụ gần về ngữ nghĩa với đầu vào cần dự đoán, tức truy xuất ví dụ, cho kết quả tốt hơn chọn ngẫu nhiên \cite{Liu2022Good}.
+Kết quả của học trong ngữ cảnh phụ thuộc đáng kể vào việc chọn ví dụ nào đưa vào prompt. Liu và cộng sự cho thấy chọn các ví dụ gần về ngữ nghĩa với đầu vào cần dự đoán, tức truy xuất ví dụ, cho kết quả tốt hơn chọn ngẫu nhiên \cite{Liu2022Good}.
 
 Vai trò của nhãn trong ví dụ cũng được nghiên cứu. Min và cộng sự thấy việc thay nhãn của các ví dụ bằng nhãn ngẫu nhiên chỉ làm giảm nhẹ hiệu năng, và các yếu tố như không gian nhãn, phân bố của đầu vào và định dạng của ví dụ mới là yếu tố chính quyết định hiệu năng \cite{Min2022Rethinking}. Ngược lại, Wei và cộng sự thấy khi nhãn trong ví dụ bị đảo, các mô hình nhỏ vẫn giữ nguyên dự đoán, còn các mô hình lớn có thể đổi dự đoán theo nhãn đã bị đảo \cite{Wei2023Larger}.
 
-\subsection{Biểu diễn đồ thị chương trình: AST, CFG, PDG và CPG}
+\subsection{Đồ thị biểu diễn chương trình}
 
 Mã nguồn được lưu trong các dataset thường ở dạng văn bản thô, nhưng để LLM có thể nhận biết được hàm có lỗ hổng, nó phải hiểu được cấu trúc của mã nguồn, ví dụ như cách các thành phần lồng vào nhau, thứ tự thực thi và sự phụ thuộc giữa các câu lệnh. Mỗi khía cạnh trên đã có một kiểu biểu diễn dạng đồ thị riêng: cây cú pháp cho cách các thành phần lồng vào nhau, đồ thị luồng điều khiển cho thứ tự thực thi, và đồ thị phụ thuộc chương trình cho sự phụ thuộc giữa các câu lệnh \cite{Yamaguchi2014CPG}.
 
@@ -52,9 +52,9 @@ Cây cú pháp trừu tượng (AST) là cây có thứ tự mô tả cách các
 
 \subsection{Phương pháp GRACE}
 
-GRACE \cite{Lu2024GRACE} là một phương pháp phát hiện lỗ hổng ở cấp hàm bằng LLM kết hợp phương pháp In-context Learning. Họ đưa vào prompt của LLM hai loại thông tin bổ sung: ví dụ minh họa được truy xuất từ tập huấn luyện, và đồ thị thuộc tính (CPG) của hàm. 
+GRACE \cite{Lu2024GRACE} là một phương pháp phát hiện lỗ hổng ở cấp hàm bằng LLM kết hợp phương pháp In-context Learning. GRACE đưa vào prompt của LLM hai loại thông tin bổ sung: ví dụ minh họa được truy xuất từ tập huấn luyện, và đồ thị thuộc tính (CPG) của hàm. 
 
-Pipeline của phương pháp gồm ba module: module chọn ví dụ tìm trong tập huấn luyện hàm giống hàm cần kiểm tra nhất, module sinh thông tin đồ thị biểu diễn hàm thành đồ thị, và module cuối ghép các thông tin đó vào prompt rồi gọi LLM. GRACE chỉ có khả năng phân loại nhị phân, do LLM được yêu cầu chỉ trả lời một trong hai nhãn ``Vulnerable'' hoặc ``Non-vulnerable''. Kết quả được báo cáo bằng độ đo accuracy, precision, recall và F1-score, trên ba bộ dữ liệu là FFmpeg+Qemu (còn gọi là Devign) \cite{Zhou2019Devign}, Big-Vul \cite{Fan2020BigVul} và ReVeal \cite{Chakraborty2022ReVeal}.
+Pipeline của phương pháp gồm ba module: module chọn ví dụ tìm trong tập huấn luyện hàm giống hàm cần kiểm tra nhất, module sinh thông tin đồ thị biểu diễn hàm thành đồ thị, và module cuối ghép các thông tin đó vào prompt rồi gọi LLM. GRACE chỉ có khả năng phân loại nhị phân, do LLM được yêu cầu chỉ trả lời một trong hai nhãn ``Vulnerable'' hoặc ``Non-vulnerable''. Về đánh giá, kết quả được báo cáo bằng độ đo accuracy, precision, recall và F1-score, trên ba bộ dữ liệu là FFmpeg+Qemu (còn gọi là Devign) \cite{Zhou2019Devign}, Big-Vul \cite{Fan2020BigVul} và ReVeal \cite{Chakraborty2022ReVeal}.
 
 % Theo mô tả của bài báo GRACE, FFmpeg+Qemu gồm các hàm lấy từ hai dự án mã nguồn mở là FFmpeg và Qemu, được gán nhãn thủ công. Big-Vul gồm các hàm lấy từ hơn 300 dự án C/C++ mã nguồn mở trên GitHub, bao phủ 91 kiểu lỗ hổng trong cơ sở dữ liệu CVE từ năm 2002 đến năm 2019. ReVeal gồm các hàm lấy từ nhân Linux Debian và trình duyệt Chromium. Số hàm của ba bộ dữ liệu được tổng hợp ở Bảng~\ref{tab:grace_dulieu}; FFmpeg+Qemu gần cân bằng giữa hai lớp, còn Big-Vul và ReVeal lệch mạnh về phía hàm không có lỗ hổng.
 
@@ -77,7 +77,7 @@ Pipeline của phương pháp gồm ba module: module chọn ví dụ tìm trong
 
 Module truy xuất ví dụ có vai trò chọn từ tập huấn luyện một hàm giống hàm cần kiểm tra nhất, rồi đưa hàm đó cùng nhãn của nó vào prompt làm ví dụ minh họa. Theo các tác giả, những phương pháp truy xuất mã trước đó như LSI, NNGen và CloCom chỉ so sánh mã theo từ vựng và cú pháp, nên có thể chọn phải một hàm giống hàm cần kiểm tra ở bề mặt nhưng khác về ngữ nghĩa \cite{Lu2024GRACE}. Vì vậy GRACE truy xuất theo hai bước. Bước thứ nhất dùng độ tương đồng ngữ nghĩa để giữ lại $K$ hàm gần nhất trong tập huấn luyện. Bước thứ hai xếp hạng lại $K$ hàm này bằng một điểm kết hợp giữa độ tương đồng từ vựng và độ tương đồng cú pháp.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_truy_xuat.pdf}
 \caption{Module truy xuất ví dụ của GRACE \cite{Lu2024GRACE}.}
@@ -96,7 +96,7 @@ càng nhỏ. GRACE giữ lại $K$ hàm trong tập huấn luyện có khoảng 
 \mathrm{lex}(t,c) = \frac{|T_t \cap T_c|}{|T_t \cup T_c|}.
 \label{eq:grace_tuvung}
 \end{equation}
-Giá trị này nằm trong đoạn $[0,1]$ và bằng 1 khi hai hàm có cùng một tập token. Vì làm việc trên tập hợp, độ đo chỉ xét một token có xuất hiện hay không, không xét số lần xuất hiện hay thứ tự của token. Trong mã nguồn mà các tác giả công bố, token được tách đơn giản theo khoảng trắng \cite{Lu2024GraceCode}.
+Giá trị này nằm trong đoạn $[0,1]$ và bằng 1 khi hai hàm có cùng một tập token. Vì làm việc trên tập hợp, độ đo chỉ xét một token có xuất hiện hay không, không xét số lần xuất hiện hay thứ tự của token. Ngoài ra, trong mã nguồn mà các tác giả công bố, token được tách đơn giản theo khoảng trắng \cite{Lu2024GraceCode}.
 
 \paragraph{Độ tương đồng cú pháp.} Độ tương đồng cú pháp so sánh cây cú pháp trừu tượng (AST) của hai hàm. Đầu tiên, phương pháp sử dụng công cụ Joern \cite{Joern} phân tích mã nguồn của mỗi hàm thành một AST, rồi dùng phương pháp SimSBT \cite{Yang2021Comformer} để duyệt các nút kiểu của AST và chuyển cây thành một chuỗi có thứ tự, vẫn giữ được cấu trúc của cây \cite{Lu2024GRACE}. Gọi $a$ và $b$ là chuỗi SimSBT của hàm cần kiểm tra và của ứng viên, và $\mathrm{lev}(a,b)$ là khoảng cách Levenshtein \cite{Levenshtein1966Binary} giữa chúng, tức số phép chèn, xóa và thay phần tử ít nhất để biến chuỗi này thành chuỗi kia. Độ tương đồng cú pháp là
 \begin{equation}
@@ -130,7 +130,7 @@ Như vậy, ba độ đo không được cộng chung vào một điểm. Khoả
 Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành đồ thị thuộc tính mã (CPG), để ngoài văn bản mã nguồn, LLM còn nhận được thông tin về cấu trúc cú pháp, luồng điều khiển và phụ thuộc dữ liệu của hàm. Trong module này, công cụ Joern \cite{Joern} được dùng để phân tích mã nguồn C/C++ của hàm và sinh CPG, là một kiểu đồ thị mã nguồn trong đó AST, CFG và PDG được gộp vào cùng một đồ thị \cite{Lu2024GRACE}. 
 % Hình~\ref{fig:grace_cpg} vẽ lại module này theo phần (B) trong Hình 2 của bài báo gốc; tên các nút trong hình lấy từ ví dụ CPG mà bài báo đưa ra.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_cpg.pdf}
 \caption{Module trích xuất CPG của GRACE \cite{Lu2024GRACE}.}
@@ -139,15 +139,22 @@ Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành
 
 \paragraph{Nút và cạnh của CPG.} Mỗi nút của CPG là một thành phần của hàm, như một câu lệnh, một biểu thức hay một định danh. Các cạnh nối các nút theo 12 kiểu quan hệ trong Bảng~\ref{tab:grace_canh}. Các kiểu cạnh này thuộc về ba biểu diễn đồ thị gốc: cạnh nối nút cha với nút con là của đồ thị AST, cạnh thể hiện thứ tự thực thi thuộc đồ thị CFG, và các cạnh thể hiện việc định nghĩa, sử dụng biến và điều kiện điều khiển là của đồ thị PDG \cite{Lu2024GRACE}.
 
-\begin{table}[htbp]
-\centering
-\caption{Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc \cite{Lu2024GRACE}.}
-\label{tab:grace_canh}
-\small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
+{\small
+\singlespacing
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\caption{Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_canh}\\
 \toprule
 Kiểu cạnh & Quan hệ giữa hai nút \\
 \midrule
+\endfirsthead
+\toprule
+Kiểu cạnh & Quan hệ giữa hai nút \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 \texttt{IS\_CLASS\_OF} & Một lớp và lớp con của nó \\
 \texttt{IS\_FUNCTION\_OF\_AST} & Một hàm và AST của hàm \\
 \texttt{IS\_FUNCTION\_OF\_CFG} & Một hàm và CFG của hàm \\
@@ -160,9 +167,8 @@ Kiểu cạnh & Quan hệ giữa hai nút \\
 \texttt{DECLARES} & Một nút AST và các biến được khai báo \\
 \texttt{FLOWS\_TO} & Một nút AST và các nút mà luồng thực thi đi tới \\
 \texttt{REACHES} & Một nút AST và các nút mà nó tới được \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 \paragraph{Đầu ra của module.} Joern xuất CPG thành hai danh sách văn bản. Danh sách nút có mỗi dòng gồm mã số (ID) của nút, kiểu nút và đoạn mã tương ứng. Danh sách cạnh có mỗi dòng gồm ID của nút đầu, ID của nút cuối và kiểu cạnh \cite{Lu2024GRACE}. GRACE không chuyển hai danh sách này thành vector hay đưa qua mô hình học sâu nào, mà chèn nguyên dạng văn bản vào prompt, sau mã nguồn của hàm cần kiểm tra và câu yêu cầu phát hiện lỗ hổng. Bài báo cũng lưu ý prompt phải nằm trong cửa sổ ngữ cảnh 8192 token của GPT-4, và phần nội dung vượt quá giới hạn này sẽ bị cắt bỏ \cite{Lu2024GRACE}.
 
@@ -177,7 +183,7 @@ Kiểu cạnh & Quan hệ giữa hai nút \\
 
 Module gọi LLM ghép các thông tin do hai module trước tạo ra thành một prompt, gửi prompt cho LLM và lấy nhãn của hàm cần kiểm tra từ câu trả lời của mô hình. 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_prompt.pdf}
 \caption{Module gọi LLM của GRACE \cite{Lu2024GRACE}.}
@@ -200,7 +206,7 @@ Module gọi LLM ghép các thông tin do hai module trước tạo ra thành m�
 
 GRACE không huấn luyện hay tinh chỉnh LLM, nên quy trình của nó chỉ gồm chuẩn bị dữ liệu, gọi LLM trên tập test và đánh giá. Hình~\ref{fig:grace_quytrinh} tóm tắt các bước từ dữ liệu thô đến kết quả so sánh với các baseline, do em tổng hợp từ phần thiết lập thực nghiệm của bài báo \cite{Lu2024GRACE}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_quy_trinh.pdf}
 \caption{Quy trình kiểm thử của GRACE từ dữ liệu thô đến kết quả so sánh, tổng hợp từ mục 4 của bài báo gốc \cite{Lu2024GRACE}.}
@@ -230,107 +236,133 @@ Bài báo có bốn nhóm thí nghiệm: so sánh GRACE với các baseline, b�
 
 \paragraph{So sánh với các baseline.} Bảng~\ref{tab:grace_kq_baseline} so sánh GRACE với sáu baseline đã nêu ở trên.
 
-\begin{table}[htbp]
-\centering
-\caption{So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc \cite{Lu2024GRACE}. Acc., Prec., Rec. lần lượt là accuracy, precision, recall; dấu ``--'' nghĩa là baseline không áp dụng cho bộ dữ liệu đó.}
-\label{tab:grace_kq_baseline}
-\footnotesize
+{\footnotesize
+\singlespacing
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccccccccccc@{}}
+\begin{longtable}{@{}lcccccccccccc@{}}
+\caption{So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc \cite{Lu2024GRACE}}\label{tab:grace_kq_baseline}\\
 \toprule
  & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
 Phương pháp & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
 \midrule
+\endfirsthead
+\toprule
+ & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Phương pháp & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 VulDeePecker & 49,91 & 46,05 & 32,55 & 38,14 & 76,37 & 21,13 & 13,10 & 16,17 & 81,19 & \textbf{38,44} & 12,75 & 19,15 \\
 Russell et al. & 57,60 & 54,76 & 40,72 & 46,71 & 68,51 & 16,21 & 52,68 & 24,79 & 86,85 & 14,86 & 26,97 & 19,17 \\
 SySeVR & 47,85 & 46,06 & 58,81 & 51,66 & 74,33 & \textbf{40,07} & 24,94 & 30,74 & 90,10 & 30,91 & 14,08 & 19,34 \\
 Devign & 56,89 & 52,50 & 64,67 & 57,95 & 87,49 & 31,55 & 36,65 & 33,91 & \textbf{92,78} & 30,61 & 15,96 & 20,98 \\
 ReVeal & \textbf{61,07} & \textbf{55,50} & 70,70 & 62,19 & 81,77 & 31,55 & 61,14 & 41,62 & 87,14 & 17,22 & 34,04 & 22,87 \\
-IVDetect & 57,26 & 52,37 & 57,55 & 54,84 & -- & -- & -- & -- & -- & -- & -- & -- \\
+IVDetect & 57,26 & 52,37 & 57,55 & 54,84 & -- & -- & -- & -- & -- & -- & -- & -- \\*
 \midrule
 GRACE & 59,78 & 53,94 & \textbf{82,13} & \textbf{65,11} & \textbf{89,73} & 33,21 & \textbf{61,53} & \textbf{43,13} & 90,73 & 32,52 & \textbf{39,08} & \textbf{35,50} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Theo các tác giả, GRACE có F1-score cao nhất trên cả ba bộ dữ liệu, với mức cải thiện tương đối trung bình so với các baseline là 28,65\% trên FFmpeg+Qemu, 62,36\% trên ReVeal và 75,71\% trên Big-Vul. IVDetect không có kết quả trên hai bộ sau; em tính lại từ bảng thì hai giá trị 62,36\% và 75,71\% khớp khi lấy trung bình trên năm baseline còn lại. Về accuracy, GRACE cao nhất trên ReVeal và đứng thứ hai trên FFmpeg+Qemu và Big-Vul. Đọc từ bảng, recall của GRACE cao nhất trên cả ba bộ dữ liệu, còn precision của GRACE không cao nhất trên bộ nào. Để kiểm tra khác biệt có ý nghĩa thống kê hay không, các tác giả dùng kiểm định Wilcoxon signed-rank ở mức tin cậy 95\%, thu được giá trị $p$ nhỏ hơn 0,05, và kết luận mức cải thiện của GRACE so với các baseline có ý nghĩa thống kê. Bài báo cũng dẫn một ví dụ lấy từ trang CWE chính thức, lỗi lệch một đơn vị (off-by-one, CWE-193), mà VulDeePecker và Devign không phát hiện được còn GRACE phát hiện đúng. Các tác giả giải thích rằng GRACE, vốn dựa trên ChatGPT, đã được huấn luyện trên lượng lớn dữ liệu kỹ thuật phần mềm, trong đó có phát hiện lỗ hổng, và tri thức miền cùng thông tin định danh trong prompt giúp nhận ra lỗi này. Kết luận của các tác giả là GRACE vượt sáu baseline hiện đại về F1-score, cho thấy phương pháp hiệu quả.
 
 \paragraph{Bỏ thông tin đồ thị.} Thí nghiệm này giữ nguyên mẫu prompt và ví dụ minh họa, chỉ bỏ danh sách nút và danh sách cạnh (Bảng~\ref{tab:grace_kq_dothi}).
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc \cite{Lu2024GRACE}.}
-\label{tab:grace_kq_dothi}
-\footnotesize
+{\footnotesize
+\singlespacing
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccccccccccc@{}}
+\begin{longtable}{@{}lcccccccccccc@{}}
+\caption{Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_dothi}\\
 \toprule
  & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
 Cấu hình & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
 \midrule
+\endfirsthead
+\toprule
+ & \multicolumn{4}{c}{FFmpeg+Qemu} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Cấu hình & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 & Acc. & Prec. & Rec. & F1 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 Bỏ đồ thị & 50,93 & 45,25 & 80,19 & 57,82 & 61,29 & 27,88 & 43,26 & 33,91 & 61,94 & 26,91 & 16,77 & 20,66 \\
 GRACE & \textbf{60,13} & \textbf{54,58} & \textbf{84,68} & \textbf{66,38} & \textbf{88,12} & \textbf{32,05} & \textbf{62,01} & \textbf{42,26} & \textbf{91,69} & \textbf{31,85} & \textbf{41,21} & \textbf{35,93} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Theo các tác giả, khi không có đồ thị, F1-score giảm 11,47\%, 19,79\% và 42,56\%, còn accuracy giảm 15,32\%, 30,38\% và 32,47\% trên ba bộ dữ liệu so với mô hình đầy đủ. Nói theo chiều ngược lại, đồ thị giúp F1-score tăng 14,82\%, 24,64\% và 73,8\%. Em kiểm tra lại từ Bảng~\ref{tab:grace_kq_dothi} thì các số khớp trong phạm vi làm tròn, trừ mức giảm F1-score 11,47\% trên FFmpeg+Qemu, vì tính ra là $(66{,}38 - 57{,}82)/66{,}38 \approx 12{,}9\%$. Các tác giả giải thích rằng đồ thị cho mô hình thêm hiểu biết về cấu trúc và quan hệ giữa các thực thể trong chương trình, nên dự đoán chính xác hơn. Kết luận của họ là thông tin đồ thị có tác động đáng kể, cho thấy LLM hiểu được thông tin đồ thị một cách hiệu quả.
 
 \paragraph{Chiến lược chọn ví dụ minh họa.} Thí nghiệm này so sánh ba cấu hình trong khi giữ nguyên prompt và đồ thị (Bảng~\ref{tab:grace_kq_vidu}): không dùng ví dụ, dùng một ví dụ chọn ngẫu nhiên cùng nhãn của nó, và dùng ví dụ do module truy xuất ví dụ chọn, tức GRACE. Cấu hình ngẫu nhiên được chạy hai lần trên mỗi tập test và lấy trung bình.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc \cite{Lu2024GRACE}.}
-\label{tab:grace_kq_vidu}
-\footnotesize
-\begin{tabular}{@{}llcccc@{}}
+{\footnotesize
+\singlespacing
+\begin{longtable}{@{}llcccc@{}}
+\caption{Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_vidu}\\
 \toprule
 Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
 \midrule
-FFmpeg+Qemu & Không ví dụ & 50,61 & 47,61 & 84,50 & 60,91 \\
- & Ví dụ ngẫu nhiên & 52,23 & 48,06 & \textbf{84,93} & 61,38 \\
+\endfirsthead
+\toprule
+Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
+\midrule
+\endhead
+\endfoot
+\bottomrule
+\endlastfoot
+FFmpeg+Qemu & Không ví dụ & 50,61 & 47,61 & 84,50 & 60,91 \\*
+ & Ví dụ ngẫu nhiên & 52,23 & 48,06 & \textbf{84,93} & 61,38 \\*
  & GRACE & \textbf{60,13} & \textbf{54,58} & 84,68 & \textbf{66,38} \\
 \midrule
-ReVeal & Không ví dụ & 81,80 & 17,54 & \textbf{83,33} & 28,98 \\
- & Ví dụ ngẫu nhiên & 76,22 & 20,23 & 41,86 & 27,28 \\
+ReVeal & Không ví dụ & 81,80 & 17,54 & \textbf{83,33} & 28,98 \\*
+ & Ví dụ ngẫu nhiên & 76,22 & 20,23 & 41,86 & 27,28 \\*
  & GRACE & \textbf{88,12} & \textbf{32,05} & 62,01 & \textbf{42,26} \\
 \midrule
-Big-Vul & Không ví dụ & 63,32 & 17,21 & \textbf{50,44} & 25,66 \\
- & Ví dụ ngẫu nhiên & 73,13 & 21,01 & 40,51 & 27,67 \\
+Big-Vul & Không ví dụ & 63,32 & 17,21 & \textbf{50,44} & 25,66 \\*
+ & Ví dụ ngẫu nhiên & 73,13 & 21,01 & 40,51 & 27,67 \\*
  & GRACE & \textbf{91,69} & \textbf{31,85} & 41,21 & \textbf{35,93} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Theo các tác giả, khi không có ví dụ thì hiệu năng của LLM bị hạn chế, cho thấy vai trò của học trong ngữ cảnh. Ví dụ ngẫu nhiên thậm chí có thể làm kết quả thấp hơn không dùng ví dụ, điều mà Bảng~\ref{tab:grace_kq_vidu} cho thấy rõ trên ReVeal. Họ nêu hai nguyên nhân: ví dụ ngẫu nhiên thiếu tính đại diện và đa dạng nên không bao phủ được các lỗ hổng thực tế, làm mô hình học được ít; và ví dụ ngẫu nhiên đưa nhiễu làm lệch phán đoán của mô hình, vì không được sàng lọc nên có thể chứa ví dụ không hợp lệ hoặc sai. Cải thiện rõ nhất xuất hiện khi đưa vào ví dụ giống hàm cần kiểm tra nhất, và F1-score tăng trung bình 31,82\% trên ba bộ dữ liệu. Các tác giả cũng nhận xét rằng phương pháp của họ tốt nhất về accuracy, precision và F1-score nhưng recall thấp hơn; trên bảng, recall của GRACE thấp hơn cấu hình không ví dụ ở ReVeal và Big-Vul. Họ giải thích rằng phương pháp có thể thận trọng hơn khi kết luận một hàm có lỗ hổng, nên recall thấp hơn và precision cao hơn, còn F1-score cân bằng hai giá trị này nên tăng. Kết luận của họ là việc truy xuất ví dụ giống nhất có hiệu quả, vì các gợi ý ngữ cảnh về lỗ hổng cải thiện đáng kể khả năng phát hiện của LLM.
 
 \paragraph{Bỏ từng câu của prompt cơ bản.} Thí nghiệm này so sánh ba phiên bản prompt cơ bản trong khi giữ nguyên đồ thị và ví dụ minh họa (Bảng~\ref{tab:grace_kq_prompt}): bỏ câu lĩnh vực ($P_d$), bỏ câu định danh ($P_i$), và giữ cả hai như GRACE. Các tác giả không so sánh với trường hợp không có prompt cơ bản, vì khi đó mô hình sinh ra nhiều thông tin thừa thay vì chỉ trả lời ``vulnerable'' hoặc ``non-vulnerable'', như ví dụ trong Hình 8 của bài báo.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc \cite{Lu2024GRACE}.}
-\label{tab:grace_kq_prompt}
-\footnotesize
-\begin{tabular}{@{}llcccc@{}}
+{\footnotesize
+\singlespacing
+\begin{longtable}{@{}llcccc@{}}
+\caption{Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_prompt}\\
 \toprule
 Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
 \midrule
-FFmpeg+Qemu & Bỏ câu lĩnh vực ($P_d$) & 55,77 & 47,23 & 76,14 & 58,29 \\
- & Bỏ câu định danh ($P_i$) & 57,13 & 48,23 & 78,11 & 59,63 \\
+\endfirsthead
+\toprule
+Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
+\midrule
+\endhead
+\endfoot
+\bottomrule
+\endlastfoot
+FFmpeg+Qemu & Bỏ câu lĩnh vực ($P_d$) & 55,77 & 47,23 & 76,14 & 58,29 \\*
+ & Bỏ câu định danh ($P_i$) & 57,13 & 48,23 & 78,11 & 59,63 \\*
  & GRACE & \textbf{60,13} & \textbf{54,58} & \textbf{84,68} & \textbf{66,38} \\
 \midrule
-ReVeal & Bỏ câu lĩnh vực ($P_d$) & 76,26 & 21,34 & 60,29 & 31,52 \\
- & Bỏ câu định danh ($P_i$) & 80,41 & 28,94 & \textbf{67,22} & 40,46 \\
+ReVeal & Bỏ câu lĩnh vực ($P_d$) & 76,26 & 21,34 & 60,29 & 31,52 \\*
+ & Bỏ câu định danh ($P_i$) & 80,41 & 28,94 & \textbf{67,22} & 40,46 \\*
  & GRACE & \textbf{88,12} & \textbf{32,05} & 62,01 & \textbf{42,26} \\
 \midrule
-Big-Vul & Bỏ câu lĩnh vực ($P_d$) & 84,35 & 25,02 & 30,86 & 27,63 \\
- & Bỏ câu định danh ($P_i$) & 87,21 & 28,99 & 33,46 & 31,06 \\
+Big-Vul & Bỏ câu lĩnh vực ($P_d$) & 84,35 & 25,02 & 30,86 & 27,63 \\*
+ & Bỏ câu định danh ($P_i$) & 87,21 & 28,99 & 33,46 & 31,06 \\*
  & GRACE & \textbf{91,69} & \textbf{31,85} & \textbf{41,21} & \textbf{35,93} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Lấy FFmpeg+Qemu làm ví dụ, các tác giả báo cáo rằng khi bỏ câu lĩnh vực thì accuracy giảm 7,25\% và F1-score giảm 12,17\% so với GRACE, còn khi bỏ câu định danh thì accuracy giảm 4,98\% và F1-score giảm 10,17\%. Họ kết luận cả hai câu đều quan trọng, tri thức về lĩnh vực giúp mô hình nắm bắt và hiểu tri thức về lỗ hổng, và câu lĩnh vực có tác động lớn hơn câu định danh; thêm thông tin lĩnh vực làm F1-score tăng trung bình 26,33\% trên ba bộ dữ liệu.
 
@@ -340,27 +372,33 @@ Lấy FFmpeg+Qemu làm ví dụ, các tác giả báo cáo rằng khi bỏ câu 
 \]
 với $m$ là số lớp và $w_i$ là tỷ lệ số mẫu của lớp $i$ trong toàn bộ dữ liệu. Baseline là Devign và ReVeal (Bảng~\ref{tab:grace_kq_loai}).
 
-\begin{table}[htbp]
-\centering
-\caption{So sánh GRACE với baseline trên bài toán phân loại kiểu lỗ hổng, theo Bảng 8 của bài báo gốc \cite{Lu2024GRACE}.}
-\label{tab:grace_kq_loai}
-\footnotesize
-\begin{tabular}{@{}lcc@{}}
+{\footnotesize
+\singlespacing
+\begin{longtable}{@{}lcc@{}}
+\caption{So sánh GRACE với baseline trên bài toán phân loại kiểu lỗ hổng, theo Bảng 8 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_loai}\\
 \toprule
 Phương pháp & Accuracy & Weighted F1 \\
 \midrule
+\endfirsthead
+\toprule
+Phương pháp & Accuracy & Weighted F1 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 Devign & 19,69 & 46,71 \\
 ReVeal & 28,36 & 49,22 \\
 GRACE & \textbf{39,62} & \textbf{53,83} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Theo các tác giả, GRACE cải thiện accuracy trung bình 15,59 điểm phần trăm và weighted F1-score trung bình 5,86 điểm phần trăm so với hai baseline. Phân tích theo từng kiểu lỗ hổng (Hình 9 của bài báo) cho thấy đường accuracy của GRACE nhìn chung cao hơn của Devign và ReVeal, nổi bật ở CWE-415 và CWE-79, và GRACE đạt accuracy trên 50\% ở hơn một nửa số kiểu. Với CWE-79 (cross-site scripting), họ cho rằng đồ thị giúp LLM hiểu điểm nhận đầu vào, điểm xuất đầu ra và đường truyền dữ liệu của hàm, còn lượng dữ liệu huấn luyện lớn giúp LLM nắm được nhiều mẫu lỗ hổng hơn; Devign và ReVeal dựa vào thông tin phân tích tĩnh và học tự giám sát nên bị giới hạn bởi chất lượng và độ đa dạng của dữ liệu huấn luyện. Ngược lại, CWE-254 (tính năng bảo mật) chỉ đạt khoảng 10\%; các tác giả phỏng đoán đây là kiểu lỗ hổng phức tạp, gắn với việc sinh số ngẫu nhiên và cấu hình bảo mật, nên LLM gặp giới hạn.
 
 \paragraph{Mối đe dọa đến tính hợp lệ và kết luận của tác giả.} Các tác giả nêu bốn mối đe dọa. Mối đe dọa nội bộ là GPT-4 được huấn luyện trên nhiều dữ liệu mã nguồn mở, nên có thể đã gặp đáp án của tập test; họ cho rằng mục tiêu chính của bài là cho thấy đồ thị và truy xuất ví dụ giúp LLM, và các thí nghiệm bỏ thành phần đã chứng minh điều đó. Mối đe dọa bên ngoài là kết quả phụ thuộc phiên bản ChatGPT, nên họ không bảo đảm tái lập được trên mọi phiên bản và khuyến nghị dùng GPT-4 để tái lập. Mối đe dọa về cấu trúc là các prompt khác nhau cho kết quả khác nhau; họ thiết kế một mẫu prompt mới và cho rằng thí nghiệm đã chứng minh nó hiệu quả. Mối đe dọa về kết luận là mới chỉ thử trên C/C++; về nguyên tắc GRACE có thể áp dụng cho ngôn ngữ khác nhưng cần nghiên cứu thêm.
 
-Trong phần kết luận, các tác giả nhận định rằng các nghiên cứu trước đưa mã nguồn vào LLM như văn bản thuần, thiếu thông tin cấu trúc của mã và tri thức về lỗ hổng. GRACE bổ sung thông tin đồ thị và học trong ngữ cảnh, với chiến lược chọn ví dụ mới và mẫu prompt được tăng cường. Kết quả trên ba bộ dữ liệu C/C++ cho thấy GRACE vượt sáu baseline, cải thiện F1-score ít nhất 28,65\%, và ba thí nghiệm bỏ thành phần xác nhận hiệu quả của thông tin đồ thị, chiến lược chọn ví dụ và mẫu prompt. Về hướng tiếp theo, họ muốn thiết kế mẫu prompt và chiến lược chọn ví dụ hiệu quả hơn, thử nghiệm trên các ngôn ngữ lập trình khác, và nghiên cứu các thách thức khác của lĩnh vực lỗ hổng khi kết hợp LLM với thông tin đồ thị, chẳng hạn sửa lỗ hổng tự động.
+Trong phần kết luận, các tác giả nhận định rằng các nghiên cứu trước đưa mã nguồn vào LLM như văn bản thuần, thiếu thông tin cấu trúc của mã và tri thức về lỗ hổng. Ngược lại, GRACE bổ sung thông tin đồ thị và học trong ngữ cảnh, với chiến lược chọn ví dụ mới và mẫu prompt được tăng cường. Kết quả trên ba bộ dữ liệu C/C++ cho thấy GRACE vượt sáu baseline, cải thiện F1-score ít nhất 28,65\%, và ba thí nghiệm bỏ thành phần xác nhận hiệu quả của thông tin đồ thị, chiến lược chọn ví dụ và mẫu prompt. Về hướng tiếp theo, họ muốn thiết kế mẫu prompt và chiến lược chọn ví dụ hiệu quả hơn, thử nghiệm trên các ngôn ngữ lập trình khác, và nghiên cứu các thách thức khác của lĩnh vực lỗ hổng khi kết hợp LLM với thông tin đồ thị, chẳng hạn sửa lỗ hổng tự động.
 
 % Truy xuất ví dụ, cấu trúc đồ thị, prompt, dùng điểm dự đoán cuối cùng.
 % [CHUYỂN TỪ 1.2 - nguyên văn đoạn đã gỡ, đặt cuối mục này; cần viết lại cho khớp mạch Chương 2]
@@ -377,12 +415,49 @@ Trong phần kết luận, các tác giả nhận định rằng các nghiên c�
 
 \section{Kết hợp điểm số từ nhiều bộ dự đoán}
 
+Khi cùng một bài toán có nhiều bộ dự đoán, mỗi bộ cho một điểm số riêng, cần có một quy tắc để gộp các điểm đó thành một dự đoán cuối cùng. Quy tắc đó có thể cố định, như lấy trung bình hoặc bỏ phiếu đa số, hoặc được học từ dữ liệu có nhãn. Dưới đây là một số quy tắc phổ biến mà em tìm thấy trong các bài báo về phát hiện lỗ hổng.
+
 \subsection{Stacking và meta-learner}
 
-\subsection{Hồi quy logistic có điều chuẩn}
+Stacking, hay stacked generalization, do Wolpert đề xuất \cite{Wolpert1992Stacked} là phương pháp bắt đầu từ các bộ dự đoán cơ sở (level-0) được huấn luyện trên dữ liệu gốc, sau đó một mô hình thứ hai, gọi là meta-learner (level-1), nhận đầu ra của các bộ cơ sở làm đầu vào và học dự đoán nhãn. Breiman xét trường hợp meta-learner là tổ hợp tuyến tính của các bộ cơ sở với hệ số không âm, được ước lượng từ dự đoán thu bằng kiểm tra chéo \cite{Breiman1996Stacked}. Ting và Witten cho thấy meta-learner đơn giản như mô hình tuyến tính thường đủ tốt, và khi đầu vào của meta-learner là xác suất mà các bộ cơ sở dự đoán thì kết quả tốt hơn so với khi đầu vào chỉ là nhãn cứng mà các bộ đó dự đoán \cite{Ting1999Stacking}.
 
-\subsection{Đặc trưng tương tác}
+Điều kiện quan trọng nhất của stacking là meta-learner phải học trên dự đoán của các bộ cơ sở đối với những mẫu mà các bộ đó chưa thấy nhãn. Nếu dùng dự đoán trên chính tập đã huấn luyện, điểm của bộ cơ sở overfitting sẽ trông tốt hơn thực tế và meta-learner đặt trọng số quá lớn cho nó. Cách thường dùng là chia tập huấn luyện thành nhiều fold, lấy dự đoán của mỗi mẫu từ bộ cơ sở được huấn luyện trên các fold còn lại (dự đoán out-of-fold). Nếu các mẫu gần giống nhau, ví dụ hai hàm mã nguồn chỉ khác vài dòng, rơi vào các fold khác nhau thì thông tin vẫn có thể rò rỉ qua lại, vì vậy cách chia fold cũng ảnh hưởng đến độ tin cậy của kết quả.
 
-\section{Điểm riêng của LAVE so với các phương pháp gần nhất}
+Stacking có hai ưu điểm. Đầu vào của meta-learner chỉ có vài biến đầu vào (input variable), mỗi biến ứng với một bộ cơ sở, nên bước gộp huấn luyện nhanh và ít nguy cơ overfitting hơn so với huấn luyện lại một mô hình lớn. Ngoài ra, các bộ cơ sở không cần cùng loại, nên có thể gộp những nguồn khác bản chất như vector biểu diễn của mã, thống kê từ vựng hay đầu ra của một mô hình ngôn ngữ lớn. Trong phát hiện lỗ hổng, EnStack gộp đầu ra của CodeBERT, GraphCodeBERT và UniXcoder bằng các meta-learner như hồi quy logistic, SVM, Random Forest và XGBoost \cite{Ridoy2024EnStack}.
+
+Về hạn chế, stacking không bảo đảm tốt hơn các lựa chọn đơn giản. Džeroski và Ženko báo cáo rằng các phương pháp stacking tiên tiến tốt nhất chỉ ngang với việc chọn bộ cơ sở tốt nhất bằng kiểm tra chéo \cite{Dzeroski2004Stacking}, nên bộ cơ sở tốt nhất cần được dùng làm mốc so sánh. Stacking cũng tốn thêm công sức: phải huấn luyện bộ cơ sở nhiều lần để có dự đoán out-of-fold, và kết quả phụ thuộc vào cả cách chọn meta-learner lẫn cách chia fold.
+
+\subsection{Hồi quy logistic có regularization}
+
+Hồi quy logistic là mô hình xác suất, thường được dùng cho phân loại nhị phân: nó nhân mỗi biến đầu vào với một trọng số, cộng các tích lại, rồi đổi tổng đó thành một xác suất từ 0 đến 1 cho biết mẫu thuộc lớp dương với khả năng bao nhiêu; so xác suất này với một ngưỡng thì ra nhãn. Trọng số được học từ dữ liệu có nhãn. Khi số biến đầu vào lớn so với số mẫu, trọng số dễ khớp theo nhiễu của tập huấn luyện (overfitting), nên người ta thêm điều chuẩn (regularization) để giữ các trọng số nhỏ. Cái giá phải trả là các biến đầu vào cần cùng thang đo, mức phạt phải chọn bằng kiểm tra chéo, và xác suất đầu ra bị lệch so với xác suất thực.
+
+Với một mẫu, mô hình đi qua năm bước ở Hình~\ref{fig:logistic_pipeline}: nhân từng biến đầu vào $x_j$ với trọng số $w_j$, cộng các tích và một hằng số $b$ thành $z$, đưa $z$ qua hàm sigmoid $\sigma(z) = 1/(1+e^{-z})$ để được xác suất $p$, rồi so $p$ với một ngưỡng $\tau$ để ra nhãn \cite{Hastie2009ESL}. Hàm sigmoid chỉ có tác dụng ép $z$ về khoảng từ 0 đến 1. Trọng số $w_j$ dương nghĩa là biến đầu vào $x_j$ càng lớn thì xác suất càng cao, âm thì ngược lại, nên mô hình dễ đọc. Vì nhẹ và cho ra xác suất, hồi quy logistic cũng là lựa chọn phổ biến cho meta-learner.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/logistic_pipeline.pdf}
+\caption{Các bước tính nhãn của hồi quy logistic, kèm một ví dụ số.}
+\label{fig:logistic_pipeline}
+\end{figure}
+
+Quá trình học tìm trọng số làm giảm loss, tức thước đo mức sai của mô hình trên tập huấn luyện, nhưng nếu chỉ giảm loss, khi số biến đầu vào lớn so với số mẫu hoặc các biến đầu vào tương quan mạnh với nhau, các hệ số ước lượng có phương sai lớn và có thể overfitting. Regularization cộng thêm vào loss một số hạng phạt các trọng số lớn. Với bài toán gộp nhiều điểm số tương quan với nhau, dạng phù hợp là phạt L2, hay ridge \cite{Hoerl1970Ridge}:
+\[
+\min_{\mathbf{w},\,b}\ \frac{1}{n}\sum_{i=1}^{n}\ell\bigl(y_i,\ p_i\bigr) + \lambda\sum_{j} w_j^2,
+\]
+trong đó $\ell$ là loss của hồi quy logistic, $p_i$ là xác suất mô hình gán cho mẫu $i$, và $\lambda$ điều khiển mức phạt. L2 phù hợp vì nó co các hệ số của những biến đầu vào tương quan về gần nhau mà vẫn giữ mọi biến \cite{Hastie2009ESL}, trong khi phạt L1 (lasso) có xu hướng chỉ giữ một biến trong nhóm biến đầu vào tương quan \cite{Zou2005ElasticNet} và bỏ mất tín hiệu của các biến còn lại.
+
+Regularization có một số điều kiện và cái giá đi kèm. Mức phạt phụ thuộc độ lớn của hệ số, nên các biến đầu vào phải được đưa về cùng thang đo trước khi huấn luyện. Hệ số $\lambda$ không tự suy ra được mà phải chọn bằng kiểm tra chéo. Các hệ số bị co về 0 nên xác suất dự đoán bị lệch so với xác suất thực, và các hệ số không còn dùng được cho suy diễn thống kê theo cách của hồi quy không có regularization \cite{Hastie2009ESL}. Ngoài ra, mô hình vẫn tuyến tính theo các biến đầu vào, nên không biểu diễn được quan hệ phi tuyến giữa chúng nếu không thêm biến mới.
+
+\subsection{Biến tương tác}
+
+Trong hồi quy logistic, mỗi biến đầu vào tác động lên kết quả theo một mức cố định, không phụ thuộc giá trị của các biến khác, nên mô hình không học được trường hợp tác động của một biến thay đổi theo biến khác. Để khắc phục, người ta thêm các biến tương tác, thường là tích của hai biến đầu vào, vào mô hình như một biến mới. Mô hình vẫn là hồi quy logistic nên cách huấn luyện không đổi, còn cái giá là số biến tăng nhanh và dễ overfitting.
+
+Cụ thể, với hai biến đầu vào $x_1$ và $x_2$, tổng $z$ ở Hình~\ref{fig:logistic_pipeline} khi thêm biến tích trở thành $z = b + w_1 x_1 + w_2 x_2 + w_{12} x_1 x_2$. Khi đó mức thay đổi của $z$ theo $x_1$ bằng $w_1 + w_{12} x_2$, tức phụ thuộc vào giá trị của $x_2$ \cite{Aiken1991Interactions}. Vì mô hình vẫn tuyến tính theo các trọng số, cách huấn luyện, regularization và cách đọc trọng số không đổi.
+
+Ưu điểm của cách này là giữ được tính đơn giản và khả năng diễn giải của mô hình tuyến tính trong khi biểu diễn được một dạng phụ thuộc giữa các biến đầu vào, ví dụ cùng một điểm số có thể đáng tin hơn hoặc kém hơn tùy hàm đang xét. Các mô hình học tương tác tự động như cây quyết định hay mạng nơ-ron linh hoạt hơn, nhưng thường khó đọc hơn và cần nhiều dữ liệu hơn để huấn luyện ổn định.
+
+Hạn chế chính là số biến đầu vào tăng nhanh: nếu tạo tích giữa mọi cặp trong $m$ biến thì có $m(m-1)/2$ biến mới, còn nếu tạo tích giữa hai nhóm có $p$ và $q$ biến thì có $p \cdot q$ biến mới. Nhiều biến hơn làm tăng nguy cơ overfitting, đặc biệt khi số mẫu có nhãn hạn chế, và là lý do tương tác thường đi cùng regularization. Biến tích cũng tương quan mạnh với hai biến gốc, và Aiken và West khuyến nghị căn giữa các biến trước khi nhân để giảm hiện tượng này \cite{Aiken1991Interactions}. Cuối cùng, tích chỉ biểu diễn một dạng tương tác duy nhất, dạng nhân; các quan hệ phi tuyến khác vẫn không được mô hình hóa, và việc chọn cặp biến nào để nhân là quyết định của người thiết kế, có thể thêm nhiễu nếu không có cơ sở.
+
+\section{Điểm khác biệt của LAVE}
 % LAVE chủ động thay đổi một thành phần của prompt, đo cùng một mô hình đổi điểm như thế nào trên cùng một hàm,
 % rồi dùng chính độ thay đổi đó làm tín hiệu dự đoán. Hồi quy logistic chỉ là công cụ để thực hiện ý tưởng này.

@@ -16,6 +16,10 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array,longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{float}
+\floatplacement{figure}{H}
+\floatplacement{table}{H}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{bookmark}
@@ -153,8 +157,13 @@ Cấp hàm & Function-level \\
 Học sâu & Deep learning \\
 Học trong ngữ cảnh & In-context learning \\
 Tiền huấn luyện & Pre-training \\
+Tinh chỉnh & Fine-tuning \\
+Chưng cất tri thức & Knowledge distillation \\
 Mô hình ngôn ngữ lớn & Large language model \\
 Hồi quy logistic & Logistic regression \\
+Điều chuẩn & Regularization \\
+Biến đầu vào & Input variable \\
+Hàm mất mát & Loss \\
 Hộp đen & Black box \\
 Lượng tử hóa & Quantization \\
 Nhãn nhiễu & Label noise \\
@@ -167,6 +176,7 @@ Truy xuất & Retrieval \\
 Độ tương đồng cú pháp & Syntactic similarity \\
 Độ tương đồng từ vựng & Lexical similarity \\
 Phép biến đổi tuyến tính đưa các vector về trung bình 0, các chiều không tương quan và có phương sai bằng 1; có thể kèm giảm số chiều & Whitening \\
+Hiện tượng mô hình khớp quá sát dữ liệu huấn luyện, kể cả nhiễu, nên kém trên dữ liệu mới & Overfitting \\
 Ví dụ minh họa & Demonstration \\
 Bộ dữ liệu & Dataset \\
 Phần của bộ dữ liệu phục vụ một mục đích xác định (train, validation, test) & Split \\

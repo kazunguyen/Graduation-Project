@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Các bước của hồi quy logistic</title>
+<style>body{margin:0;background:#fff}.wrap{overflow-x:auto}svg{display:block;min-width:1040px}</style></head><body>
+<div class="wrap">
+<svg id="logistic-pipeline" viewBox="0 0 1040 272" width="1040" height="272" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="logistic-title logistic-desc" font-family="Arial, Helvetica, sans-serif">
+<title id="logistic-title">Các bước của hồi quy logistic</title>
+<desc id="logistic-desc">Năm bước từ các biến đầu vào, nhân trọng số, cộng hằng số, hàm sigmoid đến so với ngưỡng, kèm một ví dụ số.</desc>
+<defs><marker id="logistic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2d3142"/></marker></defs>
+<rect width="1040" height="272" fill="#ffffff"/>
+
+<!-- arrows (drawn first) -->
+<g stroke="#2d3142" stroke-width="1.5" fill="none" marker-end="url(#logistic-arrow)">
+<line x1="232" y1="104" x2="268" y2="104"/><line x1="420" y1="104" x2="456" y2="104"/>
+<line x1="608" y1="104" x2="644" y2="104"/><line x1="796" y1="104" x2="832" y2="104"/>
+</g>
+
+<!-- step tags -->
+<g font-size="11" fill="#6b7080" letter-spacing="1">
+<text x="80" y="52">BƯỚC 1</text><text x="268" y="52">BƯỚC 2</text><text x="456" y="52">BƯỚC 3</text><text x="644" y="52">BƯỚC 4</text><text x="832" y="52">BƯỚC 5</text>
+</g>
+
+<!-- boxes -->
+<g stroke="#2d3142" stroke-width="1.5" fill="#ffffff">
+<rect x="80" y="60" width="152" height="88" rx="6"/>
+<rect x="268" y="60" width="152" height="88" rx="6"/>
+<rect x="456" y="60" width="152" height="88" rx="6"/>
+<rect x="644" y="60" width="152" height="88" rx="6" stroke-width="3" fill="#ececec"/>
+<rect x="832" y="60" width="152" height="88" rx="6"/>
+</g>
+
+<g text-anchor="middle" fill="#2d3142">
+<g font-size="14" font-weight="700">
+<text x="156" y="94">Các biến đầu vào</text><text x="344" y="94">Nhân trọng số</text><text x="532" y="94">Cộng và thêm b</text><text x="720" y="94">Hàm sigmoid</text><text x="908" y="94">So với ngưỡng</text>
+</g>
+<g font-size="14" font-family="'Courier New', monospace">
+<text x="156" y="122">x<tspan font-size="10" dy="4">1</tspan><tspan dy="-4">, …, x</tspan><tspan font-size="10" dy="4">m</tspan></text>
+<text x="344" y="122">w<tspan font-size="10" dy="4">j</tspan><tspan dy="-4"> · x</tspan><tspan font-size="10" dy="4">j</tspan></text>
+<text x="532" y="122">z = Σ w<tspan font-size="10" dy="4">j</tspan><tspan dy="-4">x</tspan><tspan font-size="10" dy="4">j</tspan><tspan dy="-4"> + b</tspan></text>
+<text x="720" y="122">p = σ(z)</text>
+<text x="908" y="122">p ≥ τ → nhãn 1</text>
+</g>
+</g>
+
+<!-- example row -->
+<line x1="80" y1="172" x2="984" y2="172" stroke="#c9ccd6" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="80" y="196" font-size="11" fill="#6b7080" letter-spacing="1">VÍ DỤ SỐ</text>
+<g text-anchor="middle" font-size="13" fill="#2d3142" font-family="'Courier New', monospace">
+<text x="156" y="224">x = (3; 1)</text>
+<text x="344" y="224">0,8·3 = 2,4</text><text x="344" y="244">−0,5·1 = −0,5</text>
+<text x="532" y="224">z = 2,4 − 0,5 − 1</text><text x="532" y="244">= 0,9</text>
+<text x="720" y="224">p = σ(0,9)</text><text x="720" y="244">≈ 0,71</text>
+<text x="908" y="224">0,71 ≥ 0,5</text><text x="908" y="244">→ nhãn 1</text>
+</g>
+<text x="1040" y="268" text-anchor="end" font-size="10" fill="#6b7080" dx="-56">w = (0,8; −0,5), b = −1, τ = 0,5</text>
+</svg></div></body></html>
