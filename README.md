@@ -503,6 +503,13 @@ SUP-LR: hồi quy logistic trên embedding CodeT5 đóng băng (cột đầu tro
 | SUP-LR − B2 | devign | +0,1476 [+0,1088; +0,1857] | +0,1258 [+0,0867; +0,1672] | +0,1425 [+0,0787; +0,2102] |
 | SUP-LR − B2 | reveal | +0,1458 [+0,0925; +0,2080] | +0,1771 [+0,1220; +0,2317] | +0,1752 [+0,1077; +0,2414] |
 
+SUP-LR − B2 trên Devign, tách theo commit ([evaluating/model_comparison/sup_lr_vs_b2_by_commit.py](evaluating/model_comparison/sup_lr_vs_b2_by_commit.py), kết quả ở [evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json](evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json)). Split chính thức của Devign chia ngẫu nhiên theo hàm, nên 1.777/2.732 hàm test (65,0%) có commit cũng nằm trong train. ReVeal không có `commit_id` trong manifest freeze nên không kiểm tra được.
+
+| Nhóm hàm test | n (commit) | AUROC SUP-LR / B2 | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
+|---|---|---|---|---|---|
+| Commit đã có trong train | 1.777 (1.135) | 0,6841 / 0,5128 | +0,1810 [+0,1282; +0,2297] | +0,1713 [+0,1185; +0,2255] | +0,2019 [+0,1193; +0,2881] |
+| Commit chưa có trong train | 955 (933) | 0,5880 / 0,5453 | +0,0862 [+0,0408; +0,1287] | +0,0427 [−0,0037; +0,0899] | +0,0080 [−0,0748; +0,0899] |
+
 ### 4.2. Đóng góp của từng thành phần LAVE (bỏ từng thành phần, và so với PQVE)
 
 | So sánh (A − B) | Dataset | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |

@@ -1,0 +1,109 @@
+{
+  "comparison": "sup_lr_vs_b2_by_commit",
+  "title": "SUP-LR - B2 by commit overlap with train",
+  "A": "SUP_LR",
+  "B": "B2",
+  "definition": "delta = M(A) - M(B) within each subset; MCC of each model at its own validation-selected threshold",
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 20261117,
+    "unit": "commit, paired"
+  },
+  "predictions_sha256": "ea03929bdcb37c6b25570e89c632ccd4fa142f09c692c4d438de4dfb08cd7d62",
+  "datasets": {
+    "devign": {
+      "checkable": true,
+      "n": 2732,
+      "seen_n": 1777,
+      "seen_share": 0.6504392386530015,
+      "tau": {
+        "A": 0.35,
+        "B": 0.7
+      },
+      "subsets": {
+        "seen": {
+          "A": {
+            "AP": 0.6095921406899618,
+            "AUROC": 0.6840974212034384,
+            "MCC": 0.24345594975287904
+          },
+          "B": {
+            "AP": 0.42861203296320194,
+            "AUROC": 0.5127840797582133,
+            "MCC": 0.041588616459889885
+          },
+          "valid_bootstrap_draws": 5000,
+          "delta": {
+            "AP": {
+              "value": 0.18098010772675988,
+              "ci95": [
+                0.12817767246369507,
+                0.2296895380562347
+              ]
+            },
+            "AUROC": {
+              "value": 0.17131334144522514,
+              "ci95": [
+                0.1185354062098881,
+                0.2254722827534674
+              ]
+            },
+            "MCC": {
+              "value": 0.20186733329298917,
+              "ci95": [
+                0.11928005573386223,
+                0.28814721100675533
+              ]
+            }
+          },
+          "n": 1777,
+          "groups": 1135,
+          "positive_rate": 0.4108047270680923
+        },
+        "unseen": {
+          "A": {
+            "AP": 0.6682986824119541,
+            "AUROC": 0.5879911406423035,
+            "MCC": 0.07417194720982115
+          },
+          "B": {
+            "AP": 0.5821237382912862,
+            "AUROC": 0.5452978959025471,
+            "MCC": 0.06617775917650112
+          },
+          "valid_bootstrap_draws": 5000,
+          "delta": {
+            "AP": {
+              "value": 0.08617494412066795,
+              "ci95": [
+                0.04083636753561185,
+                0.12865767102225814
+              ]
+            },
+            "AUROC": {
+              "value": 0.04269324473975644,
+              "ci95": [
+                -0.003682375598208148,
+                0.08994041973205873
+              ]
+            },
+            "MCC": {
+              "value": 0.007994188033320027,
+              "ci95": [
+                -0.07483900352302107,
+                0.0899284944710241
+              ]
+            }
+          },
+          "n": 955,
+          "groups": 933,
+          "positive_rate": 0.5497382198952879
+        }
+      }
+    },
+    "reveal": {
+      "checkable": false,
+      "reason": "frozen manifests carry no commit_id"
+    }
+  }
+}
