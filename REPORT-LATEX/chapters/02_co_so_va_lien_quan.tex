@@ -460,6 +460,12 @@ Cụ thể, với hai biến đầu vào $x_1$ và $x_2$, tổng $z$ ở Hình~\
 
 Hạn chế chính là số biến đầu vào tăng nhanh: nếu tạo tích giữa mọi cặp trong $m$ biến thì có $m(m-1)/2$ biến mới, còn nếu tạo tích giữa hai nhóm có $p$ và $q$ biến thì có $p \cdot q$ biến mới. Nhiều biến hơn làm tăng nguy cơ overfitting, đặc biệt khi số mẫu có nhãn hạn chế, và là lý do tương tác thường đi cùng regularization. Biến tích cũng tương quan mạnh với hai biến gốc, và Aiken và West khuyến nghị căn giữa các biến trước khi nhân để giảm hiện tượng này \cite{Aiken1991Interactions}. Cuối cùng, tích chỉ biểu diễn một dạng tương tác duy nhất, dạng nhân; các quan hệ phi tuyến khác vẫn không được mô hình hóa, và việc chọn cặp biến nào để nhân là quyết định của người thiết kế, có thể thêm nhiễu nếu không có cơ sở.
 
-\section{Điểm khác biệt của LAVE}
-% LAVE chủ động thay đổi một thành phần của prompt, đo cùng một mô hình đổi điểm như thế nào trên cùng một hàm,
-% rồi dùng chính độ thay đổi đó làm tín hiệu dự đoán. Hồi quy logistic chỉ là công cụ để thực hiện ý tưởng này.
+% \section{Điểm khác biệt của LAVE}
+
+% LAVE, giải pháp em đề xuất ở Chương 4, dựa trên cả ba hướng ở trên, nhưng khác các phương pháp gần nhất ở cách dùng LLM.
+
+% So với các phương pháp dùng đặc trưng của mã nguồn ở Mục 2.1, LAVE giữ nguyên các đặc trưng đó làm nền, gồm chỉ số tĩnh và các bộ phân loại có giám sát trên vector CodeT5, rồi bổ sung thêm thông tin từ LLM. Vì vậy, mô hình đối chứng tự nhiên của LAVE là chính mô hình chỉ dùng các đặc trưng này.
+
+% So với GRACE và các phương pháp học trong ngữ cảnh ở Mục 2.2, LAVE không tìm cách dựng một prompt tốt hơn. GRACE chỉ dùng câu trả lời của LLM trên một prompt duy nhất cho mỗi hàm. LAVE chủ động thay đổi một thành phần của prompt, chẳng hạn đảo hoặc bỏ nhãn của ví dụ minh họa, đo xem cùng một mô hình thay đổi điểm như thế nào trên cùng một hàm, rồi dùng chính mức thay đổi đó làm tín hiệu dự đoán. Các nghiên cứu của Min và cộng sự hay Wei và cộng sự \cite{Min2022Rethinking,Wei2023Larger} xem phản ứng của mô hình với nhãn của ví dụ là một tính chất cần giải thích, hoặc một điểm yếu cần tránh. LAVE xem phản ứng đó là một nguồn thông tin về hàm đang xét.
+
+% So với các phương pháp kết hợp điểm ở Mục 2.3 như EnStack \cite{Ridoy2024EnStack}, vốn gộp đầu ra của nhiều mô hình khác nhau trên cùng một đầu vào, LAVE gộp phản ứng của cùng một mô hình trước nhiều phiên bản prompt có kiểm soát của cùng một hàm. LAVE cũng thêm các tích tương tác giữa tín hiệu của LLM và đặc trưng của mã, để cùng một mức thay đổi điểm có thể được đánh giá khác nhau tùy theo hàm. Hồi quy logistic có regularization chỉ là công cụ để hiện thực ý tưởng này, không phải đóng góp của khóa luận. Theo các tài liệu em tìm được, em chưa thấy công trình phát hiện lỗ hổng nào dùng độ nhạy của điểm LLM trước các thay đổi của prompt làm đặc trưng dự đoán.

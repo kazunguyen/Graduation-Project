@@ -67,10 +67,10 @@
 
 Do tài nguyên có hạn, em thực hiện tái lập GRACE chỉ trên hai bộ dữ liệu Devign \cite{Zhou2019Devign} và ReVeal \cite{Chakraborty2022ReVeal}, với phiên bản cố định \cite{DetectVulDevignHF,ClaudiosReVealHF}. Cả hai bộ dữ liệu đều đã được chia sẵn 3 split: train, validation và test, với tỷ lệ gần bằng 8:1:1. Số hàm và tỷ lệ hàm có lỗ hổng của từng tập được nêu ở Bảng~\ref{tab:thongke}: Devign gần cân bằng giữa hai lớp, còn ReVeal lệch lớp mạnh. Tập validation và tập test được giữ nguyên.
 
-{\small
+{\footnotesize
 \singlespacing
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{llrrrrrr}
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}llrrrrrr@{}}
 \caption{Số hàm của hai bộ dữ liệu theo từng tập, trước và sau khi làm sạch.}\label{tab:thongke}\\
 \toprule
  &  & \multicolumn{2}{c}{Số hàm} & \multicolumn{2}{c}{Có lỗ hổng} & \multicolumn{2}{c}{Tỷ lệ có lỗ hổng} \\
@@ -88,12 +88,12 @@ Bộ dữ liệu & Tập & Gốc & Sau khi làm sạch & Gốc & Sau khi làm s�
 \endfoot
 \bottomrule
 \endlastfoot
-Devign & Train & 21.854 & 21.691 & 10.018 & 9.933 & 45,8\% & 45,8\% \\
-       & Validation & 2.732 & 2.732 & 1.187 & 1.187 & 43,4\% & 43,4\% \\
+Devign & Train & 21.854 & 21.691 & 10.018 & 9.933 & 45,8\% & 45,8\% \\*
+       & Validation & 2.732 & 2.732 & 1.187 & 1.187 & 43,4\% & 43,4\% \\*
        & Test & 2.732 & 2.732 & 1.255 & 1.255 & 45,9\% & 45,9\% \\
-\midrule
-ReVeal & Train & 18.187 & 17.636 & 1.800 & 1.522 & 9,9\% & 8,6\% \\
-       & Validation & 2.273 & 2.273 & 210 & 210 & 9,2\% & 9,2\% \\
+\addlinespace[4pt]
+ReVeal & Train & 18.187 & 17.636 & 1.800 & 1.522 & 9,9\% & 8,6\% \\*
+       & Validation & 2.273 & 2.273 & 210 & 210 & 9,2\% & 9,2\% \\*
        & Test & 2.274 & 2.274 & 230 & 230 & 10,1\% & 10,1\% \\
 \end{longtable}
 }
@@ -159,14 +159,22 @@ Sau khi dựng xong, các cặp ứng viên được duyệt bởi hai người 
 
 % Kết quả của việc dựng và duyệt được tóm tắt ở Bảng~\ref{tab:contrastive_pool}. Với Devign, trong 219 cặp ứng viên, người duyệt thứ nhất chấp thuận 188 cặp, người duyệt thứ hai chấp thuận 106 cặp, và 91 cặp (41,6\%) được cả hai chấp thuận. Với ReVeal, trong 1.522 cặp ứng viên, hai người duyệt chấp thuận lần lượt 859 và 401 cặp, 241 cặp được cả hai chấp thuận, và sau khi loại cặp dùng lại cùng một hàm không có lỗ hổng còn 237 cặp (15,6\%). Sau đó, em loại các cặp mà hai hàm hoặc key difference vượt giới hạn độ dài của prompt (mỗi hàm không quá 1.500 token và key difference không quá 500 token), nên pool cuối cùng có 84 cặp với Devign và 201 cặp với ReVeal.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả dựng và duyệt bộ cặp ví dụ đối lập.}
-\label{tab:contrastive_pool}
-\begin{tabular}{lrr}
+{\small
+\singlespacing
+\begin{longtable}{@{}lrr@{}}
+\caption{Kết quả dựng và duyệt bộ cặp ví dụ đối lập.}\label{tab:contrastive_pool}\\
 \toprule
  & Devign & ReVeal \\
 \midrule
+\endfirsthead
+\toprule
+ & Devign & ReVeal \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 Hàm có lỗ hổng trong tập train & 9.933 & 1.522 \\
 Hàm có lỗ hổng dựng lại được bản sau vá & 7.061 & -- \\
 Cặp ứng viên & 219 & 1.522 \\
@@ -178,9 +186,8 @@ Cặp trong pool sau khi lọc độ dài prompt & 84 & 201 \\
 \midrule
 Số cặp được dùng ở validation & 81 & 152 \\
 Số cặp được dùng ở test & 79 & 145 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 \begin{figure}[H]
 \centering
@@ -250,40 +257,50 @@ B3-flip & Như B3, nhưng đảo nhãn hiển thị của cả hai demo và các
 }
 
 \section{Kết quả tái lập GRACE}
-Dựa trên kết quả tổng hợp của các arm thí nghiệm \cite{KQBenchmarkGRACE}, với ngưỡng phân loại của từng arm lấy từ \cite{KQThresholdsGRACE}, Bảng~\ref{tab:ketqua_arm} nêu AP, AUROC và MCC trên tập test của tất cả các arm; riêng B2-nocpg lấy từ bản ghi và ngưỡng khóa trên validation của chính arm này \cite{KQConstantNocpg}. Mỗi arm dùng ngưỡng riêng được chọn trên tập validation để MCC lớn nhất, và AP, AUROC không phụ thuộc ngưỡng. Các arm có nhiều seed (B1-shuf và B2-rand) được ghi riêng từng seed 42, 43 và 44. Các arm của nhóm B3 chưa chạy xong nên để trống.
+Dựa trên kết quả tổng hợp của các arm thí nghiệm \cite{KQBenchmarkGRACE}, với ngưỡng phân loại của từng arm lấy từ \cite{KQThresholdsGRACE}, Bảng~\ref{tab:ketqua_arm} nêu AP, AUROC và MCC trên tập test của tất cả các arm; riêng B2-nocpg lấy từ bản ghi và ngưỡng khóa trên validation của chính arm này \cite{KQConstantNocpg}. Mỗi arm dùng ngưỡng riêng được chọn trên tập validation để MCC lớn nhất, và AP, AUROC không phụ thuộc ngưỡng. Các arm có nhiều seed (B1-shuf và B2-rand) được ghi riêng từng seed 42, 43 và 44. Các arm của nhóm B3 được chạy lại trên bộ cặp đối lập mới; ngưỡng của B3 và B3-nodiff được khóa trên validation, B3-swap và B3-flip dùng lại ngưỡng của B3, và bản ghi dự đoán cùng ngưỡng khóa của các arm này lấy từ \cite{KQB3Evidence}.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả tái lập các arm GRACE trên tập test.}
-\label{tab:ketqua_arm}
-\begin{tabular}{llcccccc}
+{\small
+\singlespacing
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}llcccccc@{}}
+\caption{Kết quả tái lập các arm GRACE trên tập test.}\label{tab:ketqua_arm}\\
 \toprule
  & & \multicolumn{3}{c}{Devign} & \multicolumn{3}{c}{ReVeal} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 Arm & Seed & AP & AUROC & MCC & AP & AUROC & MCC \\
 \midrule
+\endfirsthead
+\toprule
+ & & \multicolumn{3}{c}{Devign} & \multicolumn{3}{c}{ReVeal} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Arm & Seed & AP & AUROC & MCC & AP & AUROC & MCC \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 B0 &  & 0,5153 & 0,5405 & 0,0922 & 0,1260 & 0,5740 & 0,0874 \\
 B1 &  & 0,5023 & 0,5335 & 0,0788 & 0,1238 & 0,5841 & 0,0523 \\
 B1-full &  & 0,4979 & 0,5311 & 0,0696 & 0,1227 & 0,5782 & 0,0849 \\
-B1-shuf & 42 & 0,5079 & 0,5431 & 0,0847 & 0,1238 & 0,5777 & 0,0378 \\
- & 43 & 0,4988 & 0,5343 & 0,0497 & 0,1228 & 0,5798 & 0,0945 \\
+B1-shuf & 42 & 0,5079 & 0,5431 & 0,0847 & 0,1238 & 0,5777 & 0,0378 \\*
+ & 43 & 0,4988 & 0,5343 & 0,0497 & 0,1228 & 0,5798 & 0,0945 \\*
  & 44 & 0,5002 & 0,5351 & 0,0661 & 0,1185 & 0,5683 & 0,0604 \\
 B2 &  & 0,4856 & 0,5305 & 0,0597 & 0,1221 & 0,5662 & 0,0645 \\
 B2-flip &  & 0,4857 & 0,5240 & 0,0337 & 0,1051 & 0,5261 & 0,0372 \\
 B2-rep &  & 0,4856 & 0,5305 & 0,0597 & 0,1221 & 0,5662 & 0,0645 \\
-B2-rand & 42 & 0,4961 & 0,5318 & 0,0343 & 0,1227 & 0,5805 & 0,0453 \\
- & 43 & 0,4980 & 0,5336 & 0,0664 & 0,1235 & 0,5747 & 0,0596 \\
+B2-rand & 42 & 0,4961 & 0,5318 & 0,0343 & 0,1227 & 0,5805 & 0,0453 \\*
+ & 43 & 0,4980 & 0,5336 & 0,0664 & 0,1235 & 0,5747 & 0,0596 \\*
  & 44 & 0,5006 & 0,5327 & 0,0589 & 0,1235 & 0,5748 & 0,0665 \\
 B2-nolabel &  & 0,4856 & 0,5269 & 0,0518 & 0,1219 & 0,5721 & 0,0835 \\
 B2-labelonly &  & 0,5132 & 0,5462 & 0,0849 & 0,1308 & 0,6005 & 0,1199 \\
 B2-nocpg &  & 0,4773 & 0,5332 & 0,0653 & 0,1267 & 0,5660 & 0,0492 \\
-B3 &  &  &  &  &  &  &  \\
-B3-nodiff &  &  &  &  &  &  &  \\
-B3-swap &  &  &  &  &  &  &  \\
-B3-flip &  &  &  &  &  &  &  \\
-\bottomrule
-\end{tabular}
-\end{table}
+B3 &  & 0,4832 & 0,5281 & 0,0051 & 0,1319 & 0,5936 & 0,0852 \\
+B3-nodiff &  & 0,4809 & 0,5235 & $-0{,}0018$ & 0,1220 & 0,5766 & 0,0764 \\
+B3-swap &  & 0,4836 & 0,5307 & 0,0174 & 0,1348 & 0,6059 & 0,0460 \\
+B3-flip &  & 0,4893 & 0,5312 & 0,0227 & 0,1330 & 0,6073 & 0,0463 \\
+\end{longtable}
+}
 
 
 \section{Kết quả theo từng câu hỏi nghiên cứu}\label{sec:ketqua_rq}
@@ -294,22 +311,28 @@ Bootstrap là phương pháp ước lượng độ bất định của một ch�
 
 Tiêu chuẩn chung để đọc kết quả ở mọi mục nhỏ bên dưới là Bảng~\ref{tab:tieuchi}, áp dụng cho $\Delta$AUROC (khả năng xếp hạng) và $\Delta$MCC (phân loại tại ngưỡng đã chọn). Trong bảng, $A$ là arm có thêm thành phần cần kiểm tra so với $B$, nên $\Delta$ dương nghĩa là thành phần đó có lợi. Biên $\delta$ là mức lợi ích nhỏ nhất đáng kể, được đặt trước khi xem CI và không điều chỉnh sau đó: $\delta = 0{,}02$ với AUROC và $\delta = 0{,}03$ với MCC.
 
-\begin{table}[htbp]
-\centering
-\caption{Tiêu chuẩn đọc kết quả của $\Delta_M(A, B)$ theo CI 95\% và biên $\delta$.}
-\label{tab:tieuchi}
-\footnotesize
-\begin{tabular}{p{0.42\textwidth}p{0.48\textwidth}}
+{\footnotesize
+\singlespacing
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\caption{Tiêu chuẩn đọc kết quả của $\Delta_M(A, B)$ theo CI 95\% và biên $\delta$.}\label{tab:tieuchi}\\
 \toprule
 Kết quả của $\Delta$ & Kết luận \\
 \midrule
+\endfirsthead
+\toprule
+Kết quả của $\Delta$ & Kết luận \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
 CI nằm hoàn toàn trên 0 và $\Delta \geq \delta$ & Có bằng chứng lợi ích \\
 Cận trên của CI $< \delta$ & Có bằng chứng loại trừ lợi ích $\geq \delta$, ủng hộ ``không tác dụng'' \\
 CI nằm hoàn toàn dưới 0 & Có bằng chứng bất lợi \\
 CI chứa 0 và còn chứa mức $\geq \delta$ & Chưa đủ bằng chứng, không kết luận tương đương \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Biên 0,02 của AUROC là mức tăng nhỏ nhất mà em xem là đáng kể: khi cận trên của CI nhỏ hơn biên này, ngay cả đầu lạc quan nhất của khoảng tin cậy cũng chưa tới mức đó, nên có thể kết luận $A$ không cải thiện đáng kể so với $B$, mạnh hơn là chỉ nói chưa đủ bằng chứng. Nếu CI nằm hoàn toàn trên 0 nhưng $\Delta < \delta$ mà cận trên vẫn không nhỏ hơn $\delta$, kết quả không thuộc dòng nào của Bảng~\ref{tab:tieuchi}, và em ghi là có khác biệt nhưng chưa tới biên $\delta$. $\Delta$AP và $\Delta$F1 được nêu trong các bảng để tham khảo, không dùng làm tiêu chí. Các mục nhỏ dưới đây đi thẳng vào kết quả bootstrap của từng câu hỏi nghiên cứu.
 
@@ -327,36 +350,44 @@ Do đó kết quả của hai thí nghiệm bỏ đồ thị và chiến lược
 
 Vế thứ hai hỏi GRACE tái lập có lợi thế so với phiên bản chỉ dùng prompt cơ sở và so với bộ phân loại hằng hay không. Với phiên bản chỉ dùng prompt cơ sở, ta so sánh B2 với B0, tức prompt chỉ có mã nguồn hàm đích, bằng $\Delta$AUROC. Bài báo không có phép so sánh này nên cột ``Bài báo gốc'' để trống. Với kết quả ở Bảng~\ref{tab:rq1}, không có CI nào của $\Delta$AUROC hay $\Delta$MCC nằm hoàn toàn trên 0, tức không có bằng chứng lợi ích.
 
-Với tập dữ liệu Devign: $\Delta$AUROC có CI $[-0{,}0280;\ +0{,}0078]$, cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI $[-0{,}0750;\ +0{,}0106]$, cận trên nhỏ hơn $+0{,}03$.
+Với tập dữ liệu Devign: $\Delta$AUROC có CI [$-0{,}0280$; $+0{,}0078$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0750$; $+0{,}0106$], cận trên nhỏ hơn $+0{,}03$.
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC có CI $[-0{,}0357;\ +0{,}0183]$, cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI $[-0{,}0630;\ +0{,}0153]$, cận trên nhỏ hơn $+0{,}03$.
+Với tập dữ liệu ReVeal: $\Delta$AUROC có CI [$-0{,}0357$; $+0{,}0183$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0630$; $+0{,}0153$], cận trên nhỏ hơn $+0{,}03$.
 
 Do đó có bằng chứng loại trừ lợi ích của GRACE so với chỉ dùng prompt cơ sở ở cả AUROC và MCC trên cả hai bộ.
 
-\begin{table}[htbp]
-\centering
-\caption{Kết quả của bài báo gốc \cite{Lu2024GRACE} và kết quả tái lập trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas, KQConstantNocpg}.}
-\label{tab:rq1}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llcccc}
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}lc>{\centering\arraybackslash}p{3.05cm}>{\centering\arraybackslash}p{3.05cm}>{\centering\arraybackslash}p{3.05cm}@{}}
+\caption{Kết quả của bài báo gốc \cite{Lu2024GRACE} và kết quả tái lập trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas, KQConstantNocpg}.}\label{tab:rq1}\\
 \toprule
- & & Bài báo gốc & \multicolumn{3}{c}{Tái lập} \\
+ & & \multicolumn{1}{c}{\begin{tabular}{@{}c@{}}Bài báo\\gốc\end{tabular}} & \multicolumn{3}{c}{Tái lập} \\
 \cmidrule(lr){3-3}\cmidrule(lr){4-6}
-So sánh & Bộ dữ liệu & $\Delta$F1 & $\Delta$AP [CI 95\%] & $\Delta$AUROC [CI 95\%] & $\Delta$MCC [CI 95\%] \\
+So sánh & Bộ dữ liệu & $\Delta$F1 & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
-GRACE $-$ bỏ đồ thị (B2 $-$ B2-nocpg) & Devign & $+0{,}0856$ & $+0{,}0083$ [$-0{,}0056$; $+0{,}0228$] & $-0{,}0027$ [$-0{,}0166$; $+0{,}0114$] & $-0{,}0056$ [$-0{,}0399$; $+0{,}0282$] \\
- & ReVeal & $+0{,}0835$ & $-0{,}0046$ [$-0{,}0178$; $+0{,}0076$] & $+0{,}0001$ [$-0{,}0208$; $+0{,}0210$] & $+0{,}0153$ [$-0{,}0287$; $+0{,}0610$] \\
-GRACE $-$ không ví dụ (B2 $-$ B1) & Devign & $+0{,}0547$ & $-0{,}0167$ [$-0{,}0328$; $-0{,}0006$] & $-0{,}0030$ [$-0{,}0186$; $+0{,}0122$] & $-0{,}0191$ [$-0{,}0605$; $+0{,}0227$] \\
- & ReVeal & $+0{,}1328$ & $-0{,}0018$ [$-0{,}0139$; $+0{,}0103$] & $-0{,}0179$ [$-0{,}0400$; $+0{,}0041$] & $+0{,}0121$ [$-0{,}0339$; $+0{,}0568$] \\
-GRACE $-$ ví dụ ngẫu nhiên (B2 $-$ B2-rand) & Devign & $+0{,}0500$ & $-0{,}0105$ [$-0{,}0256$; $+0{,}0054$] & $-0{,}0013$ [$-0{,}0158$; $+0{,}0140$] & $+0{,}0254$ [$-0{,}0152$; $+0{,}0673$] \\
- & ReVeal & $+0{,}1498$ & $-0{,}0006$ [$-0{,}0126$; $+0{,}0106$] & $-0{,}0143$ [$-0{,}0352$; $+0{,}0064$] & $+0{,}0192$ [$-0{,}0299$; $+0{,}0675$] \\
+\endfirsthead
+\toprule
+ & & \multicolumn{1}{c}{\begin{tabular}{@{}c@{}}Bài báo\\gốc\end{tabular}} & \multicolumn{3}{c}{Tái lập} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}
+So sánh & Bộ dữ liệu & $\Delta$F1 & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
-GRACE $-$ prompt cơ sở (B2 $-$ B0) & Devign & & $-0{,}0297$ [$-0{,}0489$; $-0{,}0101$] & $-0{,}0100$ [$-0{,}0280$; $+0{,}0078$] & $-0{,}0325$ [$-0{,}0750$; $+0{,}0106$] \\
- & ReVeal & & $-0{,}0039$ [$-0{,}0188$; $+0{,}0089$] & $-0{,}0079$ [$-0{,}0357$; $+0{,}0183$] & $-0{,}0229$ [$-0{,}0630$; $+0{,}0153$] \\
+\endhead
 \bottomrule
-\end{tabular}}
-\end{table}
+\endfoot
+\bottomrule
+\endlastfoot
+GRACE $-$ bỏ đồ thị (B2 $-$ B2-nocpg) & Devign & $+0{,}0856$ & $+0{,}0083$\newline[$-0{,}0056$; $+0{,}0228$] & $-0{,}0027$\newline[$-0{,}0166$; $+0{,}0114$] & $-0{,}0056$\newline[$-0{,}0399$; $+0{,}0282$] \\*
+ & ReVeal & $+0{,}0835$ & $-0{,}0046$\newline[$-0{,}0178$; $+0{,}0076$] & $+0{,}0001$\newline[$-0{,}0208$; $+0{,}0210$] & $+0{,}0153$\newline[$-0{,}0287$; $+0{,}0610$] \\
+GRACE $-$ không ví dụ (B2 $-$ B1) & Devign & $+0{,}0547$ & $-0{,}0167$\newline[$-0{,}0328$; $-0{,}0006$] & $-0{,}0030$\newline[$-0{,}0186$; $+0{,}0122$] & $-0{,}0191$\newline[$-0{,}0605$; $+0{,}0227$] \\*
+ & ReVeal & $+0{,}1328$ & $-0{,}0018$\newline[$-0{,}0139$; $+0{,}0103$] & $-0{,}0179$\newline[$-0{,}0400$; $+0{,}0041$] & $+0{,}0121$\newline[$-0{,}0339$; $+0{,}0568$] \\
+GRACE $-$ ví dụ ngẫu nhiên (B2 $-$ B2-rand) & Devign & $+0{,}0500$ & $-0{,}0105$\newline[$-0{,}0256$; $+0{,}0054$] & $-0{,}0013$\newline[$-0{,}0158$; $+0{,}0140$] & $+0{,}0254$\newline[$-0{,}0152$; $+0{,}0673$] \\*
+ & ReVeal & $+0{,}1498$ & $-0{,}0006$\newline[$-0{,}0126$; $+0{,}0106$] & $-0{,}0143$\newline[$-0{,}0352$; $+0{,}0064$] & $+0{,}0192$\newline[$-0{,}0299$; $+0{,}0675$] \\
+\midrule
+GRACE $-$ prompt cơ sở (B2 $-$ B0) & Devign & & $-0{,}0297$\newline[$-0{,}0489$; $-0{,}0101$] & $-0{,}0100$\newline[$-0{,}0280$; $+0{,}0078$] & $-0{,}0325$\newline[$-0{,}0750$; $+0{,}0106$] \\*
+ & ReVeal & & $-0{,}0039$\newline[$-0{,}0188$; $+0{,}0089$] & $-0{,}0079$\newline[$-0{,}0357$; $+0{,}0183$] & $-0{,}0229$\newline[$-0{,}0630$; $+0{,}0153$] \\
+\end{longtable}
+}
 
 Với bộ phân loại hằng, ta cần so sánh B2 với bộ phân loại luôn dự đoán có lỗ hổng và bộ luôn dự đoán không có lỗ hổng, bằng $\Delta$AP, $\Delta$AUROC, $\Delta$MCC và $\Delta$F1, vì F1-score là chỉ số mà bài báo gốc dùng. Các bộ này không đọc mã nên AUROC luôn bằng 0,5 và MCC luôn bằng 0. Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq1_hang}, so với cả hai bộ phân loại hằng, $\Delta$AUROC và $\Delta$MCC của B2 đều có CI nằm hoàn toàn trên 0 ở cả hai bộ dữ liệu.
 
@@ -366,62 +397,74 @@ Với tập dữ liệu ReVeal: $\Delta$AUROC là $+0{,}0662$ ($\Delta \geq 0{,}
 
 Do đó có bằng chứng lợi ích của GRACE tái lập so với bộ phân loại hằng về AUROC và MCC trên cả hai bộ, nhưng F1-score của B2 trên Devign thấp hơn F1-score của bộ luôn dự đoán có lỗ hổng.
 
-\begin{table}[htbp]
-\centering
-\caption{Hiệu số giữa B2 và các bộ phân loại hằng trên tập test, kèm CI 95\% bằng bootstrap \cite{KQConstantNocpg,KQConstantNocpgCode}.}
-\label{tab:rq1_hang}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llcccc}
+{\fontsize{8.5}{10.5}\selectfont
+\singlespacing
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}@{}}
+\caption{Hiệu số giữa B2 và các bộ phân loại hằng trên tập test, kèm CI 95\% bằng bootstrap \cite{KQConstantNocpg,KQConstantNocpgCode}.}\label{tab:rq1_hang}\\
 \toprule
-So sánh & Bộ dữ liệu & $\Delta$AP [CI 95\%] & $\Delta$AUROC [CI 95\%] & $\Delta$MCC [CI 95\%] & $\Delta$F1 [CI 95\%] \\
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] & $\Delta$F1\newline[CI 95\%] \\
 \midrule
-B2 $-$ luôn dự đoán có lỗ hổng & Devign & $+0{,}0262$ [$+0{,}0052$; $+0{,}0506$] & $+0{,}0305$ [$+0{,}0040$; $+0{,}0568$] & $+0{,}0597$ [$+0{,}0153$; $+0{,}1036$] & $-0{,}0811$ [$-0{,}1047$; $-0{,}0576$] \\
- & ReVeal & $+0{,}0209$ [$+0{,}0063$; $+0{,}0449$] & $+0{,}0662$ [$+0{,}0161$; $+0{,}1169$] & $+0{,}0645$ [$+0{,}0132$; $+0{,}1116$] & $+0{,}0168$ [$-0{,}0072$; $+0{,}0387$] \\
-B2 $-$ luôn dự đoán không có lỗ hổng & Devign & $+0{,}0262$ [$+0{,}0052$; $+0{,}0506$] & $+0{,}0305$ [$+0{,}0040$; $+0{,}0568$] & $+0{,}0597$ [$+0{,}0153$; $+0{,}1036$] & $+0{,}5485$ [$+0{,}5182$; $+0{,}5768$] \\
- & ReVeal & $+0{,}0209$ [$+0{,}0063$; $+0{,}0449$] & $+0{,}0662$ [$+0{,}0161$; $+0{,}1169$] & $+0{,}0645$ [$+0{,}0132$; $+0{,}1116$] & $+0{,}2005$ [$+0{,}1698$; $+0{,}2320$] \\
+\endfirsthead
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] & $\Delta$F1\newline[CI 95\%] \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}}
-\end{table}
+\endfoot
+\bottomrule
+\endlastfoot
+B2 $-$ luôn dự đoán có lỗ hổng & Devign & $+0{,}0262$\newline[$+0{,}0052$; $+0{,}0506$] & $+0{,}0305$\newline[$+0{,}0040$; $+0{,}0568$] & $+0{,}0597$\newline[$+0{,}0153$; $+0{,}1036$] & $-0{,}0811$\newline[$-0{,}1047$; $-0{,}0576$] \\*
+ & ReVeal & $+0{,}0209$\newline[$+0{,}0063$; $+0{,}0449$] & $+0{,}0662$\newline[$+0{,}0161$; $+0{,}1169$] & $+0{,}0645$\newline[$+0{,}0132$; $+0{,}1116$] & $+0{,}0168$\newline[$-0{,}0072$; $+0{,}0387$] \\
+B2 $-$ luôn dự đoán không có lỗ hổng & Devign & $+0{,}0262$\newline[$+0{,}0052$; $+0{,}0506$] & $+0{,}0305$\newline[$+0{,}0040$; $+0{,}0568$] & $+0{,}0597$\newline[$+0{,}0153$; $+0{,}1036$] & $+0{,}5485$\newline[$+0{,}5182$; $+0{,}5768$] \\*
+ & ReVeal & $+0{,}0209$\newline[$+0{,}0063$; $+0{,}0449$] & $+0{,}0662$\newline[$+0{,}0161$; $+0{,}1169$] & $+0{,}0645$\newline[$+0{,}0132$; $+0{,}1116$] & $+0{,}2005$\newline[$+0{,}1698$; $+0{,}2320$] \\
+\end{longtable}
+}
 
 \subsection{Câu hỏi RQ2 về cơ chế của ví dụ minh họa}
 Để trả lời câu hỏi này, trước hết ta cần so sánh dự đoán của B2-flip, tức B2 chỉ đảo nhãn hiển thị trong khối demo, với dự đoán của B2 tại ngưỡng của B2, và lấy dự đoán của B2-rep, tức gọi lại cùng prompt của B2, làm mức tham chiếu cho độ ngẫu nhiên của LLM. B2-rep không đổi dự đoán nào trong tổng 5.006 hàm của hai tập test \cite{KQArmDeltas}, nên sự thay đổi ở B2-flip không do tính ngẫu nhiên của LLM.
 
-Với tập dữ liệu Devign: B2-flip đổi dự đoán ở 554 hàm (20,28\% [18,75\%; 21,76\%]). CI nằm hoàn toàn trên 0 và cận dưới vượt mốc độ nhạy ròng 15 điểm phần trăm.
+Với tập dữ liệu Devign: B2-flip đổi dự đoán ở 554 hàm (20,28\% [$18{,}75\%$; $21{,}76\%$]). CI nằm hoàn toàn trên 0 và cận dưới vượt mốc độ nhạy ròng 15 điểm phần trăm.
 
-Với tập dữ liệu ReVeal: B2-flip đổi dự đoán ở 243 hàm (10,69\% [9,15\%; 12,25\%]). CI nằm hoàn toàn trên 0 nhưng cận trên thấp hơn mốc 15 điểm phần trăm.
+Với tập dữ liệu ReVeal: B2-flip đổi dự đoán ở 243 hàm (10,69\% [$9{,}15\%$; $12{,}25\%$]). CI nằm hoàn toàn trên 0 nhưng cận trên thấp hơn mốc 15 điểm phần trăm.
 
 Do đó dự đoán của LLM nhạy với nhãn của ví dụ trên cả hai bộ dữ liệu, và chỉ Devign vượt mốc 15 điểm phần trăm.
 
 Tiếp theo, để biết ảnh hưởng đến khả năng xếp hạng đến từ mã nguồn hay từ nhãn của ví dụ, ta cần so sánh ba cặp: B2 với B2-rand (ví dụ truy hồi so với ví dụ ngẫu nhiên), B2-nolabel với B1 (ví dụ có mã nguồn nhưng bỏ nhãn so với không có ví dụ), và B2-labelonly với B1 (ví dụ chỉ có nhãn so với không có ví dụ). Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq2}, ta đọc $\Delta$AUROC của từng cặp theo Bảng~\ref{tab:tieuchi}.
 
-Với tập dữ liệu Devign: B2 $-$ B2-rand có CI $[-0{,}0158;\ +0{,}0140]$ và B2-nolabel $-$ B1 có CI $[-0{,}0183;\ +0{,}0052]$, cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0128$ $[+0{,}0050;\ +0{,}0204]$, CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chỉ có thể nói AUROC tăng mà chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0158$ $[-0{,}0024;\ +0{,}0345]$, CI chứa 0 và còn chứa mức từ 0,02 trở lên nên chưa đủ bằng chứng.
+Với tập dữ liệu Devign: B2 $-$ B2-rand có CI [$-0{,}0158$; $+0{,}0140$] và B2-nolabel $-$ B1 có CI [$-0{,}0183$; $+0{,}0052$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0128$ [$+0{,}0050$; $+0{,}0204$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chỉ có thể nói AUROC tăng mà chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0158$ [$-0{,}0024$; $+0{,}0345$], CI chứa 0 và còn chứa mức từ 0,02 trở lên nên chưa đủ bằng chứng.
 
-Với tập dữ liệu ReVeal: B2 $-$ B2-rand có CI $[-0{,}0352;\ +0{,}0064]$ và B2-nolabel $-$ B1 có CI $[-0{,}0288;\ +0{,}0049]$, cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0165$ $[+0{,}0041;\ +0{,}0294]$, CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0344$ $[+0{,}0103;\ +0{,}0588]$, CI nằm hoàn toàn trên 0 và $\Delta \geq 0{,}02$ nên có bằng chứng lợi ích.
+Với tập dữ liệu ReVeal: B2 $-$ B2-rand có CI [$-0{,}0352$; $+0{,}0064$] và B2-nolabel $-$ B1 có CI [$-0{,}0288$; $+0{,}0049$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0165$ [$+0{,}0041$; $+0{,}0294$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0344$ [$+0{,}0103$; $+0{,}0588$], CI nằm hoàn toàn trên 0 và $\Delta \geq 0{,}02$ nên có bằng chứng lợi ích.
 
 Do đó mã nguồn của ví dụ không giúp xếp hạng tốt hơn, còn nhãn có thể là phần mang tác động, nhưng mức tăng so với không ví dụ nhỏ hơn biên $\delta$ và em chưa xác lập được B2-labelonly tương đương B2.
 
-\begin{table}[htbp]
-\centering
-\caption{Hiệu số giữa các arm của nhóm B2 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}
-\label{tab:rq2}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccc}
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
+\caption{Hiệu số giữa các arm của nhóm B2 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq2}\\
 \toprule
-So sánh & Bộ dữ liệu & $\Delta$AP [CI 95\%] & $\Delta$AUROC [CI 95\%] & $\Delta$MCC [CI 95\%] \\
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
-B2 $-$ B2-rand & Devign & $-0{,}0105$ [$-0{,}0256$; $+0{,}0054$] & $-0{,}0013$ [$-0{,}0158$; $+0{,}0140$] & $+0{,}0254$ [$-0{,}0152$; $+0{,}0673$] \\
-B2 $-$ B2-rand & ReVeal & $-0{,}0006$ [$-0{,}0126$; $+0{,}0106$] & $-0{,}0143$ [$-0{,}0352$; $+0{,}0064$] & $+0{,}0192$ [$-0{,}0299$; $+0{,}0675$] \\
-B2-nolabel $-$ B1 & Devign & $-0{,}0167$ [$-0{,}0298$; $-0{,}0033$] & $-0{,}0066$ [$-0{,}0183$; $+0{,}0052$] & $-0{,}0270$ [$-0{,}0587$; $+0{,}0058$] \\
-B2-nolabel $-$ B1 & ReVeal & $-0{,}0020$ [$-0{,}0111$; $+0{,}0077$] & $-0{,}0120$ [$-0{,}0288$; $+0{,}0049$] & $+0{,}0312$ [$-0{,}0130$; $+0{,}0755$] \\
-B2-labelonly $-$ B1 & Devign & $+0{,}0109$ [$+0{,}0028$; $+0{,}0185$] & $+0{,}0128$ [$+0{,}0050$; $+0{,}0204$] & $+0{,}0061$ [$-0{,}0235$; $+0{,}0366$] \\
-B2-labelonly $-$ B1 & ReVeal & $+0{,}0070$ [$+0{,}0008$; $+0{,}0138$] & $+0{,}0165$ [$+0{,}0041$; $+0{,}0294$] & $+0{,}0676$ [$+0{,}0251$; $+0{,}1085$] \\
-B2-labelonly $-$ B2 & Devign & $+0{,}0276$ [$+0{,}0078$; $+0{,}0466$] & $+0{,}0158$ [$-0{,}0024$; $+0{,}0345$] & $+0{,}0251$ [$-0{,}0229$; $+0{,}0738$] \\
-B2-labelonly $-$ B2 & ReVeal & $+0{,}0087$ [$-0{,}0051$; $+0{,}0231$] & $+0{,}0344$ [$+0{,}0103$; $+0{,}0588$] & $+0{,}0554$ [$+0{,}0209$; $+0{,}0911$] \\
+\endfirsthead
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}}
-\end{table}
+\endfoot
+\bottomrule
+\endlastfoot
+B2 $-$ B2-rand & Devign & $-0{,}0105$\newline[$-0{,}0256$; $+0{,}0054$] & $-0{,}0013$\newline[$-0{,}0158$; $+0{,}0140$] & $+0{,}0254$\newline[$-0{,}0152$; $+0{,}0673$] \\*
+B2 $-$ B2-rand & ReVeal & $-0{,}0006$\newline[$-0{,}0126$; $+0{,}0106$] & $-0{,}0143$\newline[$-0{,}0352$; $+0{,}0064$] & $+0{,}0192$\newline[$-0{,}0299$; $+0{,}0675$] \\
+B2-nolabel $-$ B1 & Devign & $-0{,}0167$\newline[$-0{,}0298$; $-0{,}0033$] & $-0{,}0066$\newline[$-0{,}0183$; $+0{,}0052$] & $-0{,}0270$\newline[$-0{,}0587$; $+0{,}0058$] \\*
+B2-nolabel $-$ B1 & ReVeal & $-0{,}0020$\newline[$-0{,}0111$; $+0{,}0077$] & $-0{,}0120$\newline[$-0{,}0288$; $+0{,}0049$] & $+0{,}0312$\newline[$-0{,}0130$; $+0{,}0755$] \\
+B2-labelonly $-$ B1 & Devign & $+0{,}0109$\newline[$+0{,}0028$; $+0{,}0185$] & $+0{,}0128$\newline[$+0{,}0050$; $+0{,}0204$] & $+0{,}0061$\newline[$-0{,}0235$; $+0{,}0366$] \\*
+B2-labelonly $-$ B1 & ReVeal & $+0{,}0070$\newline[$+0{,}0008$; $+0{,}0138$] & $+0{,}0165$\newline[$+0{,}0041$; $+0{,}0294$] & $+0{,}0676$\newline[$+0{,}0251$; $+0{,}1085$] \\
+B2-labelonly $-$ B2 & Devign & $+0{,}0276$\newline[$+0{,}0078$; $+0{,}0466$] & $+0{,}0158$\newline[$-0{,}0024$; $+0{,}0345$] & $+0{,}0251$\newline[$-0{,}0229$; $+0{,}0738$] \\*
+B2-labelonly $-$ B2 & ReVeal & $+0{,}0087$\newline[$-0{,}0051$; $+0{,}0231$] & $+0{,}0344$\newline[$+0{,}0103$; $+0{,}0588$] & $+0{,}0554$\newline[$+0{,}0209$; $+0{,}0911$] \\
+\end{longtable}
+}
 
 % \subsubsection{Chiều của thay đổi}
 % Phân tích thăm dò: 92,8\% (Devign), 77,0\% (ReVeal) số dự đoán đổi đi ngược nhãn mới;
@@ -437,59 +480,120 @@ Với tập dữ liệu ReVeal: B1 $-$ B0 và B1 $-$ B1-shuf có cận trên l�
 
 Do đó đồ thị không cải thiện khả năng xếp hạng của LLM trên Devign, còn trên ReVeal chưa đủ bằng chứng để kết luận.
 
-\begin{table}[htbp]
-\centering
-\caption{Hiệu số giữa các arm của nhóm B1 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}
-\label{tab:rq3}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccc}
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
+\caption{Hiệu số giữa các arm của nhóm B1 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq3}\\
 \toprule
-So sánh & Bộ dữ liệu & $\Delta$AP [CI 95\%] & $\Delta$AUROC [CI 95\%] & $\Delta$MCC [CI 95\%] \\
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
-B1 $-$ B0 & Devign & $-0{,}0130$ [$-0{,}0277$; $+0{,}0023$] & $-0{,}0070$ [$-0{,}0197$; $+0{,}0057$] & $-0{,}0134$ [$-0{,}0459$; $+0{,}0183$] \\
-B1 $-$ B0 & ReVeal & $-0{,}0021$ [$-0{,}0121$; $+0{,}0059$] & $+0{,}0101$ [$-0{,}0092$; $+0{,}0287$] & $-0{,}0351$ [$-0{,}0743$; $+0{,}0014$] \\
-B1 $-$ B1-shuf & Devign & $-0{,}0056$ [$-0{,}0223$; $+0{,}0114$] & $-0{,}0096$ [$-0{,}0233$; $+0{,}0041$] & $-0{,}0060$ [$-0{,}0426$; $+0{,}0322$] \\
-B1 $-$ B1-shuf & ReVeal & $+0{,}0000$ [$-0{,}0122$; $+0{,}0141$] & $+0{,}0064$ [$-0{,}0161$; $+0{,}0296$] & $+0{,}0145$ [$-0{,}0250$; $+0{,}0559$] \\
-B1-full $-$ B1 & Devign & $-0{,}0044$ [$-0{,}0115$; $+0{,}0028$] & $-0{,}0024$ [$-0{,}0087$; $+0{,}0039$] & $-0{,}0092$ [$-0{,}0329$; $+0{,}0146$] \\
-B1-full $-$ B1 & ReVeal & $-0{,}0011$ [$-0{,}0065$; $+0{,}0041$] & $-0{,}0059$ [$-0{,}0146$; $+0{,}0033$] & $+0{,}0326$ [$-0{,}0109$; $+0{,}0772$] \\
+\endfirsthead
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}}
-\end{table}
+\endfoot
+\bottomrule
+\endlastfoot
+B1 $-$ B0 & Devign & $-0{,}0130$\newline[$-0{,}0277$; $+0{,}0023$] & $-0{,}0070$\newline[$-0{,}0197$; $+0{,}0057$] & $-0{,}0134$\newline[$-0{,}0459$; $+0{,}0183$] \\*
+B1 $-$ B0 & ReVeal & $-0{,}0021$\newline[$-0{,}0121$; $+0{,}0059$] & $+0{,}0101$\newline[$-0{,}0092$; $+0{,}0287$] & $-0{,}0351$\newline[$-0{,}0743$; $+0{,}0014$] \\
+B1 $-$ B1-shuf & Devign & $-0{,}0056$\newline[$-0{,}0223$; $+0{,}0114$] & $-0{,}0096$\newline[$-0{,}0233$; $+0{,}0041$] & $-0{,}0060$\newline[$-0{,}0426$; $+0{,}0322$] \\*
+B1 $-$ B1-shuf & ReVeal & $+0{,}0000$\newline[$-0{,}0122$; $+0{,}0141$] & $+0{,}0064$\newline[$-0{,}0161$; $+0{,}0296$] & $+0{,}0145$\newline[$-0{,}0250$; $+0{,}0559$] \\
+B1-full $-$ B1 & Devign & $-0{,}0044$\newline[$-0{,}0115$; $+0{,}0028$] & $-0{,}0024$\newline[$-0{,}0087$; $+0{,}0039$] & $-0{,}0092$\newline[$-0{,}0329$; $+0{,}0146$] \\*
+B1-full $-$ B1 & ReVeal & $-0{,}0011$\newline[$-0{,}0065$; $+0{,}0041$] & $-0{,}0059$\newline[$-0{,}0146$; $+0{,}0033$] & $+0{,}0326$\newline[$-0{,}0109$; $+0{,}0772$] \\
+\end{longtable}
+}
 
 \subsection{Câu hỏi RQ4 về phân biệt hay dịch chuyển}
 
 Để trả lời câu hỏi này, ta cần so sánh B2 với B1, tức prompt có thêm ví dụ so với prompt đã có đồ thị nhưng không có ví dụ, theo hai khía cạnh: khả năng phân biệt, đo bằng $\Delta$AUROC và $\Delta$MCC, và mức dịch chuyển điểm, đo bằng tỷ lệ hàm bị dự đoán có lỗ hổng tại ngưỡng 0,5. Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq4}, ta đọc $\Delta$AUROC và $\Delta$MCC của B2 $-$ B1 theo Bảng~\ref{tab:tieuchi}, và đọc mức dịch chuyển từ tỷ lệ hàm bị dự đoán có lỗ hổng của hai arm \cite{KQBenchmarkGRACE}.
 
-Với tập dữ liệu Devign: $\Delta$AUROC là $-0{,}0030$ $[-0{,}0186;\ +0{,}0122]$, cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng của ví dụ. $\Delta$MCC là $-0{,}0191$ $[-0{,}0605;\ +0{,}0227]$, cận trên nhỏ hơn $+0{,}03$ nên cũng loại trừ được lợi ích. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 46,63\% (B1) lên 65,08\% (B2).
+Với tập dữ liệu Devign: $\Delta$AUROC là $-0{,}0030$ [$-0{,}0186$; $+0{,}0122$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng của ví dụ. $\Delta$MCC là $-0{,}0191$ [$-0{,}0605$; $+0{,}0227$], cận trên nhỏ hơn $+0{,}03$ nên cũng loại trừ được lợi ích. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 46,63\% (B1) lên 65,08\% (B2).
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC là $-0{,}0179$ $[-0{,}0400;\ +0{,}0041]$, cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng. $\Delta$MCC là $+0{,}0121$ $[-0{,}0339;\ +0{,}0568]$, cận trên vượt $+0{,}03$ nên chưa đủ bằng chứng. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 27,13\% lên 46,00\%.
+Với tập dữ liệu ReVeal: $\Delta$AUROC là $-0{,}0179$ [$-0{,}0400$; $+0{,}0041$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng. $\Delta$MCC là $+0{,}0121$ [$-0{,}0339$; $+0{,}0568$], cận trên vượt $+0{,}03$ nên chưa đủ bằng chứng. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 27,13\% lên 46,00\%.
 
 Do đó ví dụ làm LLM dự đoán có lỗ hổng nhiều hơn nhưng không làm xếp hạng tốt hơn, tức tác động của ví dụ là dịch chuyển điểm chứ không phải tăng khả năng phân biệt.
 
-\begin{table}[htbp]
-\centering
-\caption{Hiệu số B2 $-$ B1 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}
-\label{tab:rq4}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccc}
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
+\caption{Hiệu số B2 $-$ B1 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq4}\\
 \toprule
-So sánh & Bộ dữ liệu & $\Delta$AP [CI 95\%] & $\Delta$AUROC [CI 95\%] & $\Delta$MCC [CI 95\%] \\
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
-B2 $-$ B1 & Devign & $-0{,}0167$ [$-0{,}0328$; $-0{,}0006$] & $-0{,}0030$ [$-0{,}0186$; $+0{,}0122$] & $-0{,}0191$ [$-0{,}0605$; $+0{,}0227$] \\
-B2 $-$ B1 & ReVeal & $-0{,}0018$ [$-0{,}0139$; $+0{,}0103$] & $-0{,}0179$ [$-0{,}0400$; $+0{,}0041$] & $+0{,}0121$ [$-0{,}0339$; $+0{,}0568$] \\
+\endfirsthead
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}}
-\end{table}
+\endfoot
+\bottomrule
+\endlastfoot
+B2 $-$ B1 & Devign & $-0{,}0167$\newline[$-0{,}0328$; $-0{,}0006$] & $-0{,}0030$\newline[$-0{,}0186$; $+0{,}0122$] & $-0{,}0191$\newline[$-0{,}0605$; $+0{,}0227$] \\*
+B2 $-$ B1 & ReVeal & $-0{,}0018$\newline[$-0{,}0139$; $+0{,}0103$] & $-0{,}0179$\newline[$-0{,}0400$; $+0{,}0041$] & $+0{,}0121$\newline[$-0{,}0339$; $+0{,}0568$] \\
+\end{longtable}
+}
 
-\subsection{RQ5: ví dụ tương phản}
-% Kết quả B3 và các biến thể B3-nodiff, B3-swap, B3-flip (chưa có, đang chạy).
+\subsection{Câu hỏi RQ5 về ví dụ tương phản}
 
-\section{Ý tưởng cải tiến}
-% Điểm B2 đứng riêng không xếp hạng tốt hơn B0, nhưng điểm thay đổi có hệ thống khi prompt đổi;
-% nên dùng cả điểm dự đoán lẫn độ nhạy của điểm với nội dung prompt. Tính hữu ích được kiểm chứng ở Chương 5.
+Để trả lời câu hỏi này, ta cần so sánh B3 với B2 và B0 để biết cặp đối lập có làm xếp hạng tốt hơn không, rồi so B3 với từng biến thể để tách nguồn tác động: B3 với B3-nodiff (có và không có key difference), B3 với B3-swap (hai thứ tự của cặp) và B3 với B3-flip (nhãn đúng và nhãn bị đảo). Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq5} \cite{KQB3Deltas,KQB3DeltasCode}, em rút ra được những kết luận theo tiêu chí của ~\ref{tab:tieuchi}.
 
-\section{Các kết quả chẩn đoán khác}
-% Mỗi ý 1--2 câu, chi tiết ở phụ lục: SUP-LR so với B2 (\(\Delta\)MCC $+0{,}1425$ Devign, $+0{,}1752$ ReVeal);
-% Step 6; chấm mù 30 ca (H6.1 để giai đoạn sau); C2, B1-H2, v5 trong quá trình chọn hướng.
+Với tập dữ liệu Devign: B3 $-$ B2 có $\Delta$AUROC $-0{,}0023$ [$-0{,}0201$; $+0{,}0151$], cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích về xếp hạng, và $\Delta$MCC $-0{,}0546$ [$-0{,}0971$; $-0{,}0116$] nằm hoàn toàn dưới 0 nên B3 phân loại kém hơn B2 tại ngưỡng đã khóa. B3 $-$ B0 có $\Delta$AUROC $-0{,}0124$ [$-0{,}0285$; $+0{,}0035$] nên cũng loại trừ lợi ích, và $\Delta$MCC $-0{,}0871$ [$-0{,}1369$; $-0{,}0357$] là bất lợi. Về nguồn tác động, cả ba cặp B3 $-$ B3-nodiff ($+0{,}0047$), B3 $-$ B3-swap ($-0{,}0026$) và B3 $-$ B3-flip ($-0{,}0030$) đều có cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích từ 0,02 trở lên của key difference, của thứ tự và của nhãn đúng.
+
+Với tập dữ liệu ReVeal: B3 $-$ B2 có $\Delta$AUROC $+0{,}0274$ [$-0{,}0001$; $+0{,}0545$] và $\Delta$MCC $+0{,}0207$ [$-0{,}0206$; $+0{,}0638$], cả hai khoảng chứa 0 và còn chứa mức vượt biên $\delta$ nên chưa đủ bằng chứng. B3 $-$ B0 có $\Delta$AUROC $+0{,}0196$ [$-0{,}0090$; $+0{,}0476$] và $\Delta$MCC $-0{,}0022$ [$-0{,}0415$; $+0{,}0382$], cũng chưa đủ bằng chứng. B3 $-$ B3-nodiff có $\Delta$AUROC $+0{,}0170$ [$+0{,}0014$; $+0{,}0335$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên key difference chỉ cho thấy AUROC tăng mà chưa tới biên $\delta$. B3 $-$ B3-swap có $\Delta$AUROC $-0{,}0123$ [$-0{,}0252$; $+0{,}0003$] nên loại trừ lợi ích của thứ tự. B3 $-$ B3-flip có $\Delta$AUROC $-0{,}0137$ [$-0{,}0261$; $-0{,}0010$] nằm hoàn toàn dưới 0, tức B3-flip với nhãn bị đảo có AUROC cao hơn B3 chứ không thấp hơn.
+
+Về mức dịch chuyển, tại ngưỡng 0,5 như ở RQ4, tỷ lệ hàm bị dự đoán có lỗ hổng của B3 là 78,66\% trên Devign và 53,74\% trên ReVeal, so với 65,08\% và 46,00\% của B2. Đảo nhãn hoặc đổi thứ tự cặp làm đổi nhãn dự đoán của 10,80\% [$9{,}58$; $12{,}02$] (B3-flip) và 10,94\% [$9{,}76$; $12{,}14$] (B3-swap) số hàm Devign, và 15,48\% [$13{,}63$; $17{,}36$] và 14,56\% [$12{,}88$; $16{,}32$] số hàm ReVeal, tại ngưỡng đã khóa của B3. Hai tỷ lệ này gần nhau, nên đảo nhãn không làm dự đoán đổi nhiều hơn so với đổi thứ tự.
+
+Do đó cặp đối lập không làm LLM xếp hạng tốt hơn một ví dụ truy hồi: trên Devign có bằng chứng loại trừ lợi ích và MCC còn giảm, trên ReVeal chưa đủ bằng chứng. Vì đảo nhãn của cặp không làm AUROC giảm, em không thấy bằng chứng rằng LLM dùng nhãn đối lập của cặp để phân biệt. Riêng key difference có tác động khác nhau trên hai bộ dữ liệu. Trên Devign, key difference không mang lại lợi ích xếp hạng từ 0,02 trở lên. Trên ReVeal, key difference làm AUROC tăng thật, vì CI của $\Delta$AUROC(B3, B3-nodiff) nằm hoàn toàn trên 0, nhưng mức tăng ước lượng là 0,017, nhỏ hơn biên $\delta$, và cận trên 0,0335 vượt biên nên chưa kết luận được mức tăng này có đáng kể hay không. Nói cách khác, key difference giúp LLM xếp hạng tốt hơn một chút trên ReVeal, nhưng chưa đủ để xem là một cải thiện có ý nghĩa.
+
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
+\caption{Hiệu số giữa các arm B3 và B2, B0 và các biến thể của B3 trên tập test, kèm CI 95\% bằng bootstrap \cite{KQB3Deltas}.}\label{tab:rq5}\\
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endfirsthead
+\toprule
+So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+B3 $-$ B2 & Devign & $-0{,}0023$\newline[$-0{,}0205$; $+0{,}0150$] & $-0{,}0023$\newline[$-0{,}0201$; $+0{,}0151$] & $-0{,}0546$\newline[$-0{,}0971$; $-0{,}0116$] \\*
+B3 $-$ B2 & ReVeal & $+0{,}0098$\newline[$-0{,}0052$; $+0{,}0275$] & $+0{,}0274$\newline[$-0{,}0001$; $+0{,}0545$] & $+0{,}0207$\newline[$-0{,}0206$; $+0{,}0638$] \\
+B3 $-$ B0 & Devign & $-0{,}0321$\newline[$-0{,}0494$; $-0{,}0137$] & $-0{,}0124$\newline[$-0{,}0285$; $+0{,}0035$] & $-0{,}0871$\newline[$-0{,}1369$; $-0{,}0357$] \\*
+B3 $-$ B0 & ReVeal & $+0{,}0060$\newline[$-0{,}0074$; $+0{,}0191$] & $+0{,}0196$\newline[$-0{,}0090$; $+0{,}0476$] & $-0{,}0022$\newline[$-0{,}0415$; $+0{,}0382$] \\
+B3 $-$ B3-nodiff & Devign & $+0{,}0023$\newline[$-0{,}0107$; $+0{,}0151$] & $+0{,}0047$\newline[$-0{,}0078$; $+0{,}0167$] & $+0{,}0069$\newline[$-0{,}0219$; $+0{,}0349$] \\*
+B3 $-$ B3-nodiff & ReVeal & $+0{,}0099$\newline[$+0{,}0010$; $+0{,}0214$] & $+0{,}0170$\newline[$+0{,}0014$; $+0{,}0335$] & $+0{,}0088$\newline[$-0{,}0269$; $+0{,}0442$] \\
+B3 $-$ B3-swap & Devign & $-0{,}0004$\newline[$-0{,}0098$; $+0{,}0092$] & $-0{,}0026$\newline[$-0{,}0116$; $+0{,}0069$] & $-0{,}0123$\newline[$-0{,}0442$; $+0{,}0195$] \\*
+B3 $-$ B3-swap & ReVeal & $-0{,}0029$\newline[$-0{,}0119$; $+0{,}0067$] & $-0{,}0123$\newline[$-0{,}0252$; $+0{,}0003$] & $+0{,}0392$\newline[$+0{,}0037$; $+0{,}0773$] \\
+B3 $-$ B3-flip & Devign & $-0{,}0061$\newline[$-0{,}0163$; $+0{,}0035$] & $-0{,}0030$\newline[$-0{,}0121$; $+0{,}0059$] & $-0{,}0176$\newline[$-0{,}0485$; $+0{,}0130$] \\*
+B3 $-$ B3-flip & ReVeal & $-0{,}0011$\newline[$-0{,}0080$; $+0{,}0071$] & $-0{,}0137$\newline[$-0{,}0261$; $-0{,}0010$] & $+0{,}0389$\newline[$-0{,}0003$; $+0{,}0810$] \\
+\end{longtable}
+}
+
+% Mục "Ý tưởng cải tiến" đã chuyển sang Mục 4.1 (Từ kết quả chẩn đoán đến ý tưởng cải tiến) để Chương 4 mở đầu bằng mạch đề xuất.
+
+\section{Các kết quả chẩn đoán khác}\label{sec:chandoan_khac}
+Ngoài các câu hỏi nghiên cứu, quá trình chẩn đoán còn cho một kết quả phụ, là phép so sánh GRACE với một bộ phân loại có giám sát đơn giản. Kết quả này không trực tiếp trả lời RQ1 đến RQ6, nhưng giúp đặt kết quả của GRACE vào bối cảnh và giải thích vì sao em chọn hướng cải tiến ở Chương 4.
+
+\textbf{Bộ phân loại có giám sát trên vector CodeT5.} SUP-LR (Supervised Logistic Regression, mục~2.1.2) là mô hình hồi quy logistic trên vector CodeT5 của mã, được huấn luyện trên cùng tập train đã được làm sạch mà các arm dùng làm kho demo. Đầu ra của mô hình là xác suất hàm có lỗ hổng, cùng dạng với điểm $p$ của các arm, và được đổi thành nhãn bằng ngưỡng cho MCC cao nhất trên tập validation.
+
+Về kết quả khi cho SUP-LR và GRACE kiểm thử trên tập test, tính MCC trên ngưỡng riêng của mỗi mô hình, SUP-LR cao hơn B2 với $\Delta$MCC $+0{,}1425$ [$+0{,}0787$; $+0{,}2102$] trên Devign và $+0{,}1752$ [$+0{,}1077$; $+0{,}2414$] trên ReVeal, $\Delta$AUROC lần lượt là $+0{,}1258$ [$+0{,}0867$; $+0{,}1672$] và $+0{,}1771$ [$+0{,}1220$; $+0{,}2317$] \cite{KQSupLrB2}. AUROC của SUP-LR là 0,6563 trên Devign và 0,7433 trên ReVeal, trong khi AUROC cao nhất của mọi arm Qwen chỉ là 0,6005. Như vậy, trong thiết lập này, một bộ phân loại rẻ trên đặc trưng của mã vượt rõ cách dùng Qwen của GRACE.
+
+Tuy nhiên, lợi thế của SUP-LR phụ thuộc mạnh vào việc hàm cần dự đoán có giống dữ liệu của tập train hay không, đúng với hạn chế của các bộ phân loại có giám sát đã nêu ở Mục~2.1.2. Bộ Devign được chia ngẫu nhiên theo hàm chứ không theo commit, nên 1.777 trong 2.732 hàm test (65,0\%) thuộc một commit cũng có hàm nằm trong tập train. Các hàm cùng commit thường giống nhau về từ vựng, tên biến, API và hay có cùng nhãn. Trên nhóm hàm này, SUP-LR hơn B2 với $\Delta$AUROC $+0{,}1713$ [$+0{,}1185$; $+0{,}2255$]. Trên 955 hàm còn lại, thuộc các commit chưa xuất hiện trong tập train, $\Delta$AUROC chỉ còn $+0{,}0427$ [$-0{,}0037$; $+0{,}0899$] và $\Delta$MCC $+0{,}0080$ [$-0{,}0748$; $+0{,}0899$], cả hai khoảng đều chứa 0 \cite{KQSupLrB2Commit}. AUROC của SUP-LR giảm từ 0,6841 trên nhóm commit đã thấy xuống 0,5880 trên nhóm commit chưa thấy, trong khi AUROC của B2 gần như không đổi (0,513 và 0,545). Dữ liệu ReVeal không có thông tin commit nên em chưa kiểm tra được hiện tượng này trên ReVeal. Như vậy, phần lớn lợi thế của SUP-LR trên Devign đến từ sự gần gũi giữa tập test và tập train, còn trên những hàm khác với tập train, SUP-LR không còn hơn GRACE rõ rệt. Hai kết quả trên là lý do LAVE giữ đặc trưng của mã làm nền, nhưng không dùng riêng các bộ phân loại trên mã mà thêm tín hiệu từ GRACE để bổ sung. GRACE phụ thuộc ít vào tập train hơn, vì mỗi prompt chỉ nhận một hoặc hai ví dụ lấy từ tập train.
+
+% \textbf{Chấm mù độ liên quan của ví dụ.} Để kiểm tra module truy xuất có tìm được ví dụ liên quan đến hàm đích hay không, hai thành viên trong nhóm chấm độc lập 30 ca, gồm 15 ca Devign và 15 ca ReVeal. Mỗi ca gồm mã của một hàm và hai ví dụ A, B, một ví dụ do module truy xuất chọn và một ví dụ chọn ngẫu nhiên, người chấm không biết ví dụ nào là ví dụ nào và không xem dự đoán của mô hình. Ở cả 30 ca, cả hai người đều chọn ví dụ do module truy xuất, với lý do chủ yếu là hai hàm có chức năng tương tự, dùng cùng API hoặc thuộc cùng họ hàm. Kết quả này cho thấy module truy xuất tìm được ví dụ gần với hàm đích hơn ví dụ ngẫu nhiên. Tuy nhiên, hai hàm dùng cùng API vẫn có thể có những lỗi khác nhau, nên kết quả chưa cho biết ví dụ có liên quan đến nguyên nhân gây lỗi hay không. Đây là phân tích thăm dò, và giả thuyết về mức liên quan đến nguyên nhân gây lỗi được để lại cho giai đoạn sau.
+
+% \textbf{Các hướng cải tiến đã thử trước LAVE.} Trước khi chọn LAVE, em đã thử ba hướng khác. Hướng C2 thay một ví dụ bằng bốn ví dụ, hai ví dụ cho mỗi nhãn, và cho MCC tăng trên cả hai bộ dữ liệu, nhưng vì thay đổi cùng lúc số ví dụ và cách cân bằng nhãn nên chưa tách được tác dụng riêng của việc cân bằng nhãn. Hướng B1-H2 thay danh sách nút của đồ thị bằng các cụm thao tác kèm điều kiện kiểm tra liên quan, cho MCC tăng trên ReVeal ($+0{,}0569$ $[+0{,}0158;\ +0{,}0990]$ so với B1), nhưng sau khi loại các hàm test trùng hoặc gần trùng với tập train thì khoảng tin cậy chứa 0 ($+0{,}0375$ $[-0{,}0051;\ +0{,}0802]$), và khoảng 74\% prompt không có cụm nào. Hướng v5 huấn luyện mô hình kết hợp theo xếp hạng cặp, cho AP tăng trên cả hai bộ dữ liệu, nhưng trên ReVeal ở ngưỡng đã khóa chỉ phát hiện thêm 7 hàm có lỗ hổng trong khi sinh thêm 34 cảnh báo sai. Các kết quả này cho thấy việc sửa từng thành phần của prompt khó mang lại cải thiện rõ ràng, nên em chuyển sang khai thác chính phản ứng của Qwen trước các thay đổi của prompt.
+
+% Ghi chú soạn thảo: chưa đưa "Step 6" (ghép điểm B2 vào mô hình nền, B2 sửa 400 lỗi và gây thêm 716 lỗi, định tuyến ở ngân sách 10%)
+% vì mã và số liệu của phép thử này không có trong repo Graduation-Project nên chưa tái tạo được. Số C2, v5 lấy từ báo cáo cũ (19/11) và thư của thầy, chưa có CI ghép cặp theo quy trình mới.
