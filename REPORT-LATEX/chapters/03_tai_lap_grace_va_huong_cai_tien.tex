@@ -71,7 +71,7 @@ Do tài nguyên có hạn, em thực hiện tái lập GRACE chỉ trên hai b�
 \singlespacing
 \setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{@{}llrrrrrr@{}}
-\caption{Số hàm của hai bộ dữ liệu theo từng tập, trước và sau khi làm sạch.}\label{tab:thongke}\\
+\caption{Số hàm của hai bộ dữ liệu theo từng tập, trước và sau khi làm sạch \cite{KQReportFacts}.}\label{tab:thongke}\\
 \toprule
  &  & \multicolumn{2}{c}{Số hàm} & \multicolumn{2}{c}{Có lỗ hổng} & \multicolumn{2}{c}{Tỷ lệ có lỗ hổng} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
@@ -108,7 +108,7 @@ Do một số khác biệt về phương thức, công thức toán học và th
 {\footnotesize
 \singlespacing
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
-\caption{Từng module của GRACE được tái lập theo bài báo, theo mã nguồn hay dựng bổ sung.}\label{tab:taplap}\\
+\caption{Từng module của GRACE được tái lập theo bài báo, theo mã nguồn hay dựng bổ sung \cite{KQGraceConfig,KQPromptBuilder}.}\label{tab:taplap}\\
 \toprule
 Module & Bài báo & Mã nguồn tác giả & Tái lập của em \\
 \midrule
@@ -148,7 +148,7 @@ Với ReVeal, metadata không có commit sửa lỗi nên không dựng lại đ
 
 Key difference của mỗi cặp được dựng bằng một thuật toán sau: tách hai hàm thành chuỗi token rồi so sánh để có danh sách các đoạn thay đổi giữa hai hàm. Mỗi đoạn thay đổi được xếp vào một loại sửa lỗi bằng các luật trên token bị xóa và token được thêm, ví dụ thêm kiểm tra biên khi một điều kiện so sánh có biến kích thước hay chỉ số được thêm vào, thêm kiểm tra con trỏ rỗng, giải phóng tài nguyên, khởi tạo bằng không, đổi kiểu số nguyên hay giới hạn một giá trị kích thước; các thay đổi chỉ đổi tên biến hoặc thêm từ khóa kiểu không được tính là thay đổi thực chất. Loại có độ ưu tiên cao nhất theo thứ tự cố định được chọn làm thay đổi chính, và mỗi loại gắn với một mô tả yếu điểm tương ứng. Kết quả, ta có key difference là một đoạn văn bản theo mẫu cố định gồm bốn phần: các dòng mã trước khi sửa, các dòng mã sau khi sửa (mỗi bên trích tối đa ba dòng), câu nêu thay đổi chính cùng yếu điểm mà nó gợi ra, và các loại thay đổi phụ nếu có. Với Devign, đoạn văn bản có thêm tiêu đề của commit sửa lỗi, ReVeal không có commit nên không có phần này.
 
-Sau khi dựng xong, các cặp ứng viên được duyệt bởi hai người duyệt theo hai nhóm tiêu chí khác nhau, và chỉ cặp được cả hai chấp thuận mới vào pool. Người duyệt thứ nhất kiểm tra hai hàm có đúng là cùng một hàm và chỉ khác nhau tối thiểu hay không (cùng tên hàm, độ giống token từ 0,85 trở lên, không quá sáu thay đổi) và key difference có chỉ trích dẫn đúng các dòng mã đã thay đổi hay không. Người duyệt thứ hai kiểm tra thay đổi có thuộc một loại sửa lỗi an ninh nhận ra được hay không và không có điều kiện bảo vệ nào bị xóa đi; loại thay đổi mơ hồ như đổi đối số hay thêm lời gọi hàm chỉ được chấp nhận khi tiêu đề commit nêu tên một yếu điểm. Cuối cùng, nếu nhiều hàm có lỗ hổng cùng được ghép với một hàm không có lỗ hổng duy nhất, em chỉ giữ cặp được chấp thuận đầu tiên và loại các cặp còn lại, để bộ không chứa nhiều cặp có chung mã không có lỗ hổng. Để đảm báo tính khách quan, em dùng trợ lý AI duyệt theo các tiêu chí trên để ra được bộ các cặp ứng viên chính thức.
+Sau khi dựng xong, các cặp ứng viên được duyệt bởi hai người duyệt theo hai nhóm tiêu chí khác nhau, và chỉ cặp được cả hai chấp thuận mới vào pool. Người duyệt thứ nhất kiểm tra hai hàm có đúng là cùng một hàm và chỉ khác nhau tối thiểu hay không (cùng tên hàm, độ giống token từ 0,85 trở lên, không quá sáu thay đổi \cite{KQB3Review}) và key difference có chỉ trích dẫn đúng các dòng mã đã thay đổi hay không. Người duyệt thứ hai kiểm tra thay đổi có thuộc một loại sửa lỗi an ninh nhận ra được hay không và không có điều kiện bảo vệ nào bị xóa đi; loại thay đổi mơ hồ như đổi đối số hay thêm lời gọi hàm chỉ được chấp nhận khi tiêu đề commit nêu tên một yếu điểm. Cuối cùng, nếu nhiều hàm có lỗ hổng cùng được ghép với một hàm không có lỗ hổng duy nhất, em chỉ giữ cặp được chấp thuận đầu tiên và loại các cặp còn lại, để bộ không chứa nhiều cặp có chung mã không có lỗ hổng. Để đảm báo tính khách quan, em dùng trợ lý AI duyệt theo các tiêu chí trên để ra được bộ các cặp ứng viên chính thức.
 
 \begin{figure}[H]
 \centering
@@ -162,7 +162,7 @@ Sau khi dựng xong, các cặp ứng viên được duyệt bởi hai người 
 {\small
 \singlespacing
 \begin{longtable}{@{}lrr@{}}
-\caption{Kết quả dựng và duyệt bộ cặp ví dụ đối lập.}\label{tab:contrastive_pool}\\
+\caption{Kết quả dựng và duyệt bộ cặp ví dụ đối lập \cite{KQReportFacts}.}\label{tab:contrastive_pool}\\
 \toprule
  & Devign & ReVeal \\
 \midrule
@@ -222,7 +222,7 @@ Bảng~\ref{tab:arm} liệt kê từng arm theo bốn nhóm: B0 (chỉ giữ mã
 {\small
 \singlespacing
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{11.6cm}@{}}
-\caption{Các arm và điểm khác nhau của chúng.}\label{tab:arm}\\
+\caption{Các arm và điểm khác nhau của chúng \cite{KQPromptBuilder}.}\label{tab:arm}\\
 \toprule
 Arm & Nội dung prompt \\
 \midrule
@@ -263,7 +263,7 @@ Dựa trên kết quả tổng hợp của các arm thí nghiệm \cite{KQBenchm
 \singlespacing
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{@{}llcccccc@{}}
-\caption{Kết quả tái lập các arm GRACE trên tập test.}\label{tab:ketqua_arm}\\
+\caption{Kết quả tái lập các arm GRACE trên tập test \cite{KQBenchmarkGRACE,KQThresholdsGRACE}.}\label{tab:ketqua_arm}\\
 \toprule
  & & \multicolumn{3}{c}{Devign} & \multicolumn{3}{c}{ReVeal} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
@@ -342,17 +342,17 @@ Câu hỏi này có hai vế. Vế thứ nhất hỏi kết quả mà bài báo 
 
 Để trả lời vế thứ nhất, ta cần so sánh B2, tức GRACE đầy đủ, với các arm tương ứng với biến thể của bài báo: B2-nocpg, tức prompt bỏ danh sách nút và cạnh nhưng giữ ví dụ, B1, tức prompt không có ví dụ, và B2-rand, tức prompt có một ví dụ ngẫu nhiên, bằng $\Delta$AUROC. Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq1}, bài báo cho $\Delta$F1 dương ở cả ba cặp trên cả hai bộ dữ liệu, còn ở kết quả tái lập không cặp nào có CI của $\Delta$AUROC hoặc $\Delta$MCC nằm hoàn toàn trên 0, tức không có bằng chứng lợi ích.
 
-Với tập dữ liệu Devign: $\Delta$AUROC của cả ba cặp có cận trên nhỏ hơn $+0{,}02$ ($+0{,}0114$, $+0{,}0122$ và $+0{,}0140$), nên có bằng chứng loại trừ lợi ích từ 0,02 trở lên. $\Delta$MCC của B2 $-$ B2-nocpg và B2 $-$ B1 có cận trên nhỏ hơn $+0{,}03$ ($+0{,}0282$ và $+0{,}0227$), nên loại trừ được lợi ích; B2 $-$ B2-rand có cận trên $+0{,}0673$ nên chưa đủ bằng chứng.
+Với tập dữ liệu Devign: $\Delta$AUROC của cả ba cặp có cận trên nhỏ hơn $+0{,}02$ ($+0{,}0114$, $+0{,}0122$ và $+0{,}0140$), nên có bằng chứng loại trừ lợi ích từ 0,02 trở lên. $\Delta$MCC của B2 $-$ B2-nocpg và B2 $-$ B1 có cận trên nhỏ hơn $+0{,}03$ ($+0{,}0282$ và $+0{,}0227$), nên loại trừ được lợi ích; B2 $-$ B2-rand có cận trên $+0{,}0673$ nên chưa đủ bằng chứng \cite{KQArmDeltas,KQConstantNocpg}.
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC của B2 $-$ B1 và B2 $-$ B2-rand có cận trên nhỏ hơn $+0{,}02$ ($+0{,}0041$ và $+0{,}0064$), nên loại trừ được lợi ích; B2 $-$ B2-nocpg có cận trên $+0{,}0210$ nên chưa đủ bằng chứng. $\Delta$MCC của cả ba cặp có cận trên vượt $+0{,}03$ ($+0{,}0610$, $+0{,}0568$ và $+0{,}0675$), nên chưa đủ bằng chứng.
+Với tập dữ liệu ReVeal: $\Delta$AUROC của B2 $-$ B1 và B2 $-$ B2-rand có cận trên nhỏ hơn $+0{,}02$ ($+0{,}0041$ và $+0{,}0064$), nên loại trừ được lợi ích; B2 $-$ B2-nocpg có cận trên $+0{,}0210$ nên chưa đủ bằng chứng. $\Delta$MCC của cả ba cặp có cận trên vượt $+0{,}03$ ($+0{,}0610$, $+0{,}0568$ và $+0{,}0675$), nên chưa đủ bằng chứng \cite{KQArmDeltas,KQConstantNocpg}.
 
 Do đó kết quả của hai thí nghiệm bỏ đồ thị và chiến lược chọn ví dụ không được tái lập: không có bằng chứng rằng đồ thị, ví dụ truy hồi so với không ví dụ hay ví dụ ngẫu nhiên giúp GRACE xếp hạng tốt hơn.
 
 Vế thứ hai hỏi GRACE tái lập có lợi thế so với phiên bản chỉ dùng prompt cơ sở và so với bộ phân loại hằng hay không. Với phiên bản chỉ dùng prompt cơ sở, ta so sánh B2 với B0, tức prompt chỉ có mã nguồn hàm đích, bằng $\Delta$AUROC. Bài báo không có phép so sánh này nên cột ``Bài báo gốc'' để trống. Với kết quả ở Bảng~\ref{tab:rq1}, không có CI nào của $\Delta$AUROC hay $\Delta$MCC nằm hoàn toàn trên 0, tức không có bằng chứng lợi ích.
 
-Với tập dữ liệu Devign: $\Delta$AUROC có CI [$-0{,}0280$; $+0{,}0078$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0750$; $+0{,}0106$], cận trên nhỏ hơn $+0{,}03$.
+Với tập dữ liệu Devign: $\Delta$AUROC có CI [$-0{,}0280$; $+0{,}0078$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0750$; $+0{,}0106$], cận trên nhỏ hơn $+0{,}03$ \cite{KQArmDeltas}.
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC có CI [$-0{,}0357$; $+0{,}0183$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0630$; $+0{,}0153$], cận trên nhỏ hơn $+0{,}03$.
+Với tập dữ liệu ReVeal: $\Delta$AUROC có CI [$-0{,}0357$; $+0{,}0183$], cận trên nhỏ hơn $+0{,}02$; $\Delta$MCC có CI [$-0{,}0630$; $+0{,}0153$], cận trên nhỏ hơn $+0{,}03$ \cite{KQArmDeltas}.
 
 Do đó có bằng chứng loại trừ lợi ích của GRACE so với chỉ dùng prompt cơ sở ở cả AUROC và MCC trên cả hai bộ.
 
@@ -391,9 +391,9 @@ GRACE $-$ prompt cơ sở (B2 $-$ B0) & Devign & & $-0{,}0297$\newline[$-0{,}048
 
 Với bộ phân loại hằng, ta cần so sánh B2 với bộ phân loại luôn dự đoán có lỗ hổng và bộ luôn dự đoán không có lỗ hổng, bằng $\Delta$AP, $\Delta$AUROC, $\Delta$MCC và $\Delta$F1, vì F1-score là chỉ số mà bài báo gốc dùng. Các bộ này không đọc mã nên AUROC luôn bằng 0,5 và MCC luôn bằng 0. Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq1_hang}, so với cả hai bộ phân loại hằng, $\Delta$AUROC và $\Delta$MCC của B2 đều có CI nằm hoàn toàn trên 0 ở cả hai bộ dữ liệu.
 
-Với tập dữ liệu Devign: $\Delta$AUROC là $+0{,}0305$ ($\Delta \geq 0{,}02$) và $\Delta$MCC là $+0{,}0597$ ($\Delta \geq 0{,}03$). Về F1-score, B2 cao hơn bộ luôn dự đoán không có lỗ hổng, nhưng so với bộ luôn dự đoán có lỗ hổng thì $\Delta$F1 là $-0{,}0811$ [$-0{,}1047$; $-0{,}0576$], tức B2 thấp hơn.
+Với tập dữ liệu Devign: $\Delta$AUROC là $+0{,}0305$ ($\Delta \geq 0{,}02$) và $\Delta$MCC là $+0{,}0597$ ($\Delta \geq 0{,}03$). Về F1-score, B2 cao hơn bộ luôn dự đoán không có lỗ hổng, nhưng so với bộ luôn dự đoán có lỗ hổng thì $\Delta$F1 là $-0{,}0811$ [$-0{,}1047$; $-0{,}0576$], tức B2 thấp hơn \cite{KQConstantNocpg}.
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC là $+0{,}0662$ ($\Delta \geq 0{,}02$) và $\Delta$MCC là $+0{,}0645$ ($\Delta \geq 0{,}03$). Về F1-score, B2 cao hơn bộ luôn dự đoán không có lỗ hổng, còn so với bộ luôn dự đoán có lỗ hổng thì CI của $\Delta$F1 chứa 0.
+Với tập dữ liệu ReVeal: $\Delta$AUROC là $+0{,}0662$ ($\Delta \geq 0{,}02$) và $\Delta$MCC là $+0{,}0645$ ($\Delta \geq 0{,}03$). Về F1-score, B2 cao hơn bộ luôn dự đoán không có lỗ hổng, còn so với bộ luôn dự đoán có lỗ hổng thì CI của $\Delta$F1 chứa 0 \cite{KQConstantNocpg}.
 
 Do đó có bằng chứng lợi ích của GRACE tái lập so với bộ phân loại hằng về AUROC và MCC trên cả hai bộ, nhưng F1-score của B2 trên Devign thấp hơn F1-score của bộ luôn dự đoán có lỗ hổng.
 
@@ -424,17 +424,17 @@ B2 $-$ luôn dự đoán không có lỗ hổng & Devign & $+0{,}0262$\newline[$
 \subsection{Câu hỏi RQ2 về cơ chế của ví dụ minh họa}
 Để trả lời câu hỏi này, trước hết ta cần so sánh dự đoán của B2-flip, tức B2 chỉ đảo nhãn hiển thị trong khối demo, với dự đoán của B2 tại ngưỡng của B2, và lấy dự đoán của B2-rep, tức gọi lại cùng prompt của B2, làm mức tham chiếu cho độ ngẫu nhiên của LLM. B2-rep không đổi dự đoán nào trong tổng 5.006 hàm của hai tập test \cite{KQArmDeltas}, nên sự thay đổi ở B2-flip không do tính ngẫu nhiên của LLM.
 
-Với tập dữ liệu Devign: B2-flip đổi dự đoán ở 554 hàm (20,28\% [$18{,}75\%$; $21{,}76\%$]). CI nằm hoàn toàn trên 0 và cận dưới vượt mốc độ nhạy ròng 15 điểm phần trăm.
+Với tập dữ liệu Devign: B2-flip đổi dự đoán ở 554 hàm (20,28\% [$18{,}75\%$; $21{,}76\%$]). CI nằm hoàn toàn trên 0 và cận dưới vượt mốc độ nhạy ròng 15 điểm phần trăm \cite{KQArmDeltas}.
 
-Với tập dữ liệu ReVeal: B2-flip đổi dự đoán ở 243 hàm (10,69\% [$9{,}15\%$; $12{,}25\%$]). CI nằm hoàn toàn trên 0 nhưng cận trên thấp hơn mốc 15 điểm phần trăm.
+Với tập dữ liệu ReVeal: B2-flip đổi dự đoán ở 243 hàm (10,69\% [$9{,}15\%$; $12{,}25\%$]). CI nằm hoàn toàn trên 0 nhưng cận trên thấp hơn mốc 15 điểm phần trăm \cite{KQArmDeltas}.
 
 Do đó dự đoán của LLM nhạy với nhãn của ví dụ trên cả hai bộ dữ liệu, và chỉ Devign vượt mốc 15 điểm phần trăm.
 
 Tiếp theo, để biết ảnh hưởng đến khả năng xếp hạng đến từ mã nguồn hay từ nhãn của ví dụ, ta cần so sánh ba cặp: B2 với B2-rand (ví dụ truy hồi so với ví dụ ngẫu nhiên), B2-nolabel với B1 (ví dụ có mã nguồn nhưng bỏ nhãn so với không có ví dụ), và B2-labelonly với B1 (ví dụ chỉ có nhãn so với không có ví dụ). Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq2}, ta đọc $\Delta$AUROC của từng cặp theo Bảng~\ref{tab:tieuchi}.
 
-Với tập dữ liệu Devign: B2 $-$ B2-rand có CI [$-0{,}0158$; $+0{,}0140$] và B2-nolabel $-$ B1 có CI [$-0{,}0183$; $+0{,}0052$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0128$ [$+0{,}0050$; $+0{,}0204$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chỉ có thể nói AUROC tăng mà chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0158$ [$-0{,}0024$; $+0{,}0345$], CI chứa 0 và còn chứa mức từ 0,02 trở lên nên chưa đủ bằng chứng.
+Với tập dữ liệu Devign: B2 $-$ B2-rand có CI [$-0{,}0158$; $+0{,}0140$] và B2-nolabel $-$ B1 có CI [$-0{,}0183$; $+0{,}0052$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0128$ [$+0{,}0050$; $+0{,}0204$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chỉ có thể nói AUROC tăng mà chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0158$ [$-0{,}0024$; $+0{,}0345$], CI chứa 0 và còn chứa mức từ 0,02 trở lên nên chưa đủ bằng chứng \cite{KQArmDeltas}.
 
-Với tập dữ liệu ReVeal: B2 $-$ B2-rand có CI [$-0{,}0352$; $+0{,}0064$] và B2-nolabel $-$ B1 có CI [$-0{,}0288$; $+0{,}0049$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0165$ [$+0{,}0041$; $+0{,}0294$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0344$ [$+0{,}0103$; $+0{,}0588$], CI nằm hoàn toàn trên 0 và $\Delta \geq 0{,}02$ nên có bằng chứng lợi ích.
+Với tập dữ liệu ReVeal: B2 $-$ B2-rand có CI [$-0{,}0352$; $+0{,}0064$] và B2-nolabel $-$ B1 có CI [$-0{,}0288$; $+0{,}0049$], cận trên đều nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích. B2-labelonly $-$ B1 là $+0{,}0165$ [$+0{,}0041$; $+0{,}0294$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên chưa tới biên $\delta$. B2-labelonly $-$ B2 là $+0{,}0344$ [$+0{,}0103$; $+0{,}0588$], CI nằm hoàn toàn trên 0 và $\Delta \geq 0{,}02$ nên có bằng chứng lợi ích \cite{KQArmDeltas}.
 
 Do đó mã nguồn của ví dụ không giúp xếp hạng tốt hơn, còn nhãn có thể là phần mang tác động, nhưng mức tăng so với không ví dụ nhỏ hơn biên $\delta$ và em chưa xác lập được B2-labelonly tương đương B2.
 
@@ -474,9 +474,9 @@ B2-labelonly $-$ B2 & ReVeal & $+0{,}0087$\newline[$-0{,}0051$; $+0{,}0231$] & $
 
 Để trả lời câu hỏi này, ta cần so sánh ba cặp arm: B1 với B0 (có đồ thị so với không có đồ thị), B1 với B1-shuf (đồ thị của chính hàm đích so với đồ thị của một hàm khác, seed 42), và B1-full với B1 (đồ thị đầy đủ so với đồ thị đã cắt). Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq3}, không cặp nào có CI của $\Delta$AUROC nằm hoàn toàn trên 0, tức không có bằng chứng lợi ích.
 
-Với tập dữ liệu Devign: cả ba cận trên đều nhỏ hơn $+0{,}02$ (B1 $-$ B0: $+0{,}0057$; B1 $-$ B1-shuf: $+0{,}0041$; B1-full $-$ B1: $+0{,}0039$), nên có bằng chứng loại trừ lợi ích từ 0,02 trở lên.
+Với tập dữ liệu Devign: cả ba cận trên đều nhỏ hơn $+0{,}02$ (B1 $-$ B0: $+0{,}0057$; B1 $-$ B1-shuf: $+0{,}0041$; B1-full $-$ B1: $+0{,}0039$), nên có bằng chứng loại trừ lợi ích từ 0,02 trở lên \cite{KQArmDeltas}.
 
-Với tập dữ liệu ReVeal: B1 $-$ B0 và B1 $-$ B1-shuf có cận trên lần lượt là $+0{,}0287$ và $+0{,}0296$, vượt 0,02, nên chưa đủ bằng chứng; B1-full $-$ B1 có cận trên $+0{,}0033$ nên loại trừ được lợi ích.
+Với tập dữ liệu ReVeal: B1 $-$ B0 và B1 $-$ B1-shuf có cận trên lần lượt là $+0{,}0287$ và $+0{,}0296$, vượt 0,02, nên chưa đủ bằng chứng; B1-full $-$ B1 có cận trên $+0{,}0033$ nên loại trừ được lợi ích \cite{KQArmDeltas}.
 
 Do đó đồ thị không cải thiện khả năng xếp hạng của LLM trên Devign, còn trên ReVeal chưa đủ bằng chứng để kết luận.
 
@@ -510,9 +510,9 @@ B1-full $-$ B1 & ReVeal & $-0{,}0011$\newline[$-0{,}0065$; $+0{,}0041$] & $-0{,}
 
 Để trả lời câu hỏi này, ta cần so sánh B2 với B1, tức prompt có thêm ví dụ so với prompt đã có đồ thị nhưng không có ví dụ, theo hai khía cạnh: khả năng phân biệt, đo bằng $\Delta$AUROC và $\Delta$MCC, và mức dịch chuyển điểm, đo bằng tỷ lệ hàm bị dự đoán có lỗ hổng tại ngưỡng 0,5. Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq4}, ta đọc $\Delta$AUROC và $\Delta$MCC của B2 $-$ B1 theo Bảng~\ref{tab:tieuchi}, và đọc mức dịch chuyển từ tỷ lệ hàm bị dự đoán có lỗ hổng của hai arm \cite{KQBenchmarkGRACE}.
 
-Với tập dữ liệu Devign: $\Delta$AUROC là $-0{,}0030$ [$-0{,}0186$; $+0{,}0122$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng của ví dụ. $\Delta$MCC là $-0{,}0191$ [$-0{,}0605$; $+0{,}0227$], cận trên nhỏ hơn $+0{,}03$ nên cũng loại trừ được lợi ích. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 46,63\% (B1) lên 65,08\% (B2).
+Với tập dữ liệu Devign: $\Delta$AUROC là $-0{,}0030$ [$-0{,}0186$; $+0{,}0122$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng của ví dụ. $\Delta$MCC là $-0{,}0191$ [$-0{,}0605$; $+0{,}0227$], cận trên nhỏ hơn $+0{,}03$ nên cũng loại trừ được lợi ích. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 46,63\% (B1) lên 65,08\% (B2) \cite{KQReportFacts}.
 
-Với tập dữ liệu ReVeal: $\Delta$AUROC là $-0{,}0179$ [$-0{,}0400$; $+0{,}0041$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng. $\Delta$MCC là $+0{,}0121$ [$-0{,}0339$; $+0{,}0568$], cận trên vượt $+0{,}03$ nên chưa đủ bằng chứng. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 27,13\% lên 46,00\%.
+Với tập dữ liệu ReVeal: $\Delta$AUROC là $-0{,}0179$ [$-0{,}0400$; $+0{,}0041$], cận trên nhỏ hơn $+0{,}02$ nên có bằng chứng loại trừ lợi ích về xếp hạng. $\Delta$MCC là $+0{,}0121$ [$-0{,}0339$; $+0{,}0568$], cận trên vượt $+0{,}03$ nên chưa đủ bằng chứng. Tỷ lệ hàm bị dự đoán có lỗ hổng tăng từ 27,13\% lên 46,00\% \cite{KQArmDeltas,KQReportFacts}.
 
 Do đó ví dụ làm LLM dự đoán có lỗ hổng nhiều hơn nhưng không làm xếp hạng tốt hơn, tức tác động của ví dụ là dịch chuyển điểm chứ không phải tăng khả năng phân biệt.
 
@@ -542,13 +542,13 @@ B2 $-$ B1 & ReVeal & $-0{,}0018$\newline[$-0{,}0139$; $+0{,}0103$] & $-0{,}0179$
 
 Để trả lời câu hỏi này, ta cần so sánh B3 với B2 và B0 để biết cặp đối lập có làm xếp hạng tốt hơn không, rồi so B3 với từng biến thể để tách nguồn tác động: B3 với B3-nodiff (có và không có key difference), B3 với B3-swap (hai thứ tự của cặp) và B3 với B3-flip (nhãn đúng và nhãn bị đảo). Với kết quả sau khi thực hiện so sánh bootstrap được thể hiện ở Bảng~\ref{tab:rq5} \cite{KQB3Deltas,KQB3DeltasCode}, em rút ra được những kết luận theo tiêu chí của ~\ref{tab:tieuchi}.
 
-Với tập dữ liệu Devign: B3 $-$ B2 có $\Delta$AUROC $-0{,}0023$ [$-0{,}0201$; $+0{,}0151$], cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích về xếp hạng, và $\Delta$MCC $-0{,}0546$ [$-0{,}0971$; $-0{,}0116$] nằm hoàn toàn dưới 0 nên B3 phân loại kém hơn B2 tại ngưỡng đã khóa. B3 $-$ B0 có $\Delta$AUROC $-0{,}0124$ [$-0{,}0285$; $+0{,}0035$] nên cũng loại trừ lợi ích, và $\Delta$MCC $-0{,}0871$ [$-0{,}1369$; $-0{,}0357$] là bất lợi. Về nguồn tác động, cả ba cặp B3 $-$ B3-nodiff ($+0{,}0047$), B3 $-$ B3-swap ($-0{,}0026$) và B3 $-$ B3-flip ($-0{,}0030$) đều có cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích từ 0,02 trở lên của key difference, của thứ tự và của nhãn đúng.
+Với tập dữ liệu Devign: B3 $-$ B2 có $\Delta$AUROC $-0{,}0023$ [$-0{,}0201$; $+0{,}0151$], cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích về xếp hạng, và $\Delta$MCC $-0{,}0546$ [$-0{,}0971$; $-0{,}0116$] nằm hoàn toàn dưới 0 nên B3 phân loại kém hơn B2 tại ngưỡng đã khóa. B3 $-$ B0 có $\Delta$AUROC $-0{,}0124$ [$-0{,}0285$; $+0{,}0035$] nên cũng loại trừ lợi ích, và $\Delta$MCC $-0{,}0871$ [$-0{,}1369$; $-0{,}0357$] là bất lợi. Về nguồn tác động, cả ba cặp B3 $-$ B3-nodiff ($+0{,}0047$), B3 $-$ B3-swap ($-0{,}0026$) và B3 $-$ B3-flip ($-0{,}0030$) đều có cận trên nhỏ hơn $+0{,}02$ nên loại trừ được lợi ích từ 0,02 trở lên của key difference, của thứ tự và của nhãn đúng \cite{KQB3Deltas}.
 
-Với tập dữ liệu ReVeal: B3 $-$ B2 có $\Delta$AUROC $+0{,}0274$ [$-0{,}0001$; $+0{,}0545$] và $\Delta$MCC $+0{,}0207$ [$-0{,}0206$; $+0{,}0638$], cả hai khoảng chứa 0 và còn chứa mức vượt biên $\delta$ nên chưa đủ bằng chứng. B3 $-$ B0 có $\Delta$AUROC $+0{,}0196$ [$-0{,}0090$; $+0{,}0476$] và $\Delta$MCC $-0{,}0022$ [$-0{,}0415$; $+0{,}0382$], cũng chưa đủ bằng chứng. B3 $-$ B3-nodiff có $\Delta$AUROC $+0{,}0170$ [$+0{,}0014$; $+0{,}0335$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên key difference chỉ cho thấy AUROC tăng mà chưa tới biên $\delta$. B3 $-$ B3-swap có $\Delta$AUROC $-0{,}0123$ [$-0{,}0252$; $+0{,}0003$] nên loại trừ lợi ích của thứ tự. B3 $-$ B3-flip có $\Delta$AUROC $-0{,}0137$ [$-0{,}0261$; $-0{,}0010$] nằm hoàn toàn dưới 0, tức B3-flip với nhãn bị đảo có AUROC cao hơn B3 chứ không thấp hơn.
+Với tập dữ liệu ReVeal: B3 $-$ B2 có $\Delta$AUROC $+0{,}0274$ [$-0{,}0001$; $+0{,}0545$] và $\Delta$MCC $+0{,}0207$ [$-0{,}0206$; $+0{,}0638$], cả hai khoảng chứa 0 và còn chứa mức vượt biên $\delta$ nên chưa đủ bằng chứng. B3 $-$ B0 có $\Delta$AUROC $+0{,}0196$ [$-0{,}0090$; $+0{,}0476$] và $\Delta$MCC $-0{,}0022$ [$-0{,}0415$; $+0{,}0382$], cũng chưa đủ bằng chứng. B3 $-$ B3-nodiff có $\Delta$AUROC $+0{,}0170$ [$+0{,}0014$; $+0{,}0335$], CI nằm hoàn toàn trên 0 nhưng $\Delta < 0{,}02$ và cận trên vượt 0,02, nên key difference chỉ cho thấy AUROC tăng mà chưa tới biên $\delta$. B3 $-$ B3-swap có $\Delta$AUROC $-0{,}0123$ [$-0{,}0252$; $+0{,}0003$] nên loại trừ lợi ích của thứ tự. B3 $-$ B3-flip có $\Delta$AUROC $-0{,}0137$ [$-0{,}0261$; $-0{,}0010$] nằm hoàn toàn dưới 0, tức B3-flip với nhãn bị đảo có AUROC cao hơn B3 chứ không thấp hơn \cite{KQB3Deltas}.
 
-Về mức dịch chuyển, tại ngưỡng 0,5 như ở RQ4, tỷ lệ hàm bị dự đoán có lỗ hổng của B3 là 78,66\% trên Devign và 53,74\% trên ReVeal, so với 65,08\% và 46,00\% của B2. Đảo nhãn hoặc đổi thứ tự cặp làm đổi nhãn dự đoán của 10,80\% [$9{,}58$; $12{,}02$] (B3-flip) và 10,94\% [$9{,}76$; $12{,}14$] (B3-swap) số hàm Devign, và 15,48\% [$13{,}63$; $17{,}36$] và 14,56\% [$12{,}88$; $16{,}32$] số hàm ReVeal, tại ngưỡng đã khóa của B3. Hai tỷ lệ này gần nhau, nên đảo nhãn không làm dự đoán đổi nhiều hơn so với đổi thứ tự.
+Về mức dịch chuyển, tại ngưỡng 0,5 như ở RQ4, tỷ lệ hàm bị dự đoán có lỗ hổng của B3 là 78,66\% trên Devign và 53,74\% trên ReVeal, so với 65,08\% và 46,00\% của B2 \cite{KQReportFacts}. Đảo nhãn hoặc đổi thứ tự cặp làm đổi nhãn dự đoán của 10,80\% [$9{,}58$; $12{,}02$] (B3-flip) và 10,94\% [$9{,}76$; $12{,}14$] (B3-swap) số hàm Devign, và 15,48\% [$13{,}63$; $17{,}36$] và 14,56\% [$12{,}88$; $16{,}32$] số hàm ReVeal, tại ngưỡng đã khóa của B3 \cite{KQB3Deltas}. Hai tỷ lệ này gần nhau, nên đảo nhãn không làm dự đoán đổi nhiều hơn so với đổi thứ tự.
 
-Do đó cặp đối lập không làm LLM xếp hạng tốt hơn một ví dụ truy hồi: trên Devign có bằng chứng loại trừ lợi ích và MCC còn giảm, trên ReVeal chưa đủ bằng chứng. Vì đảo nhãn của cặp không làm AUROC giảm, em không thấy bằng chứng rằng LLM dùng nhãn đối lập của cặp để phân biệt. Riêng key difference có tác động khác nhau trên hai bộ dữ liệu. Trên Devign, key difference không mang lại lợi ích xếp hạng từ 0,02 trở lên. Trên ReVeal, key difference làm AUROC tăng thật, vì CI của $\Delta$AUROC(B3, B3-nodiff) nằm hoàn toàn trên 0, nhưng mức tăng ước lượng là 0,017, nhỏ hơn biên $\delta$, và cận trên 0,0335 vượt biên nên chưa kết luận được mức tăng này có đáng kể hay không. Nói cách khác, key difference giúp LLM xếp hạng tốt hơn một chút trên ReVeal, nhưng chưa đủ để xem là một cải thiện có ý nghĩa.
+Do đó cặp đối lập không làm LLM xếp hạng tốt hơn một ví dụ truy hồi: trên Devign có bằng chứng loại trừ lợi ích và MCC còn giảm, trên ReVeal chưa đủ bằng chứng. Vì đảo nhãn của cặp không làm AUROC giảm, em không thấy bằng chứng rằng LLM dùng nhãn đối lập của cặp để phân biệt. Riêng key difference có tác động khác nhau trên hai bộ dữ liệu. Trên Devign, key difference không mang lại lợi ích xếp hạng từ 0,02 trở lên. Trên ReVeal, key difference làm AUROC tăng thật, vì CI của $\Delta$AUROC(B3, B3-nodiff) nằm hoàn toàn trên 0, nhưng mức tăng ước lượng là 0,017, nhỏ hơn biên $\delta$, và cận trên 0,0335 vượt biên \cite{KQB3Deltas} nên chưa kết luận được mức tăng này có đáng kể hay không. Nói cách khác, key difference giúp LLM xếp hạng tốt hơn một chút trên ReVeal, nhưng chưa đủ để xem là một cải thiện có ý nghĩa.
 
 {\footnotesize
 \singlespacing
@@ -583,7 +583,7 @@ B3 $-$ B3-flip & ReVeal & $-0{,}0011$\newline[$-0{,}0080$; $+0{,}0071$] & $-0{,}
 % Mục "Ý tưởng cải tiến" đã chuyển sang Mục 4.1 (Từ kết quả chẩn đoán đến ý tưởng cải tiến) để Chương 4 mở đầu bằng mạch đề xuất.
 
 \section{Các kết quả chẩn đoán khác}\label{sec:chandoan_khac}
-Ngoài các câu hỏi nghiên cứu, quá trình chẩn đoán còn cho một kết quả phụ, là phép so sánh GRACE với một bộ phân loại có giám sát đơn giản. Kết quả này không trực tiếp trả lời RQ1 đến RQ6, nhưng giúp đặt kết quả của GRACE vào bối cảnh và giải thích vì sao em chọn hướng cải tiến ở Chương 4.
+Ngoài các câu hỏi nghiên cứu, quá trình chẩn đoán còn cho một kết quả phụ, là phép so sánh GRACE với một bộ phân loại có giám sát đơn giản. Kết quả này không trực tiếp trả lời các câu hỏi nghiên cứu, nhưng giúp đặt kết quả của GRACE vào bối cảnh và giải thích vì sao em chọn hướng cải tiến ở Chương 4.
 
 \textbf{Bộ phân loại có giám sát trên vector CodeT5.} SUP-LR (Supervised Logistic Regression, mục~2.1.2) là mô hình hồi quy logistic trên vector CodeT5 của mã, được huấn luyện trên cùng tập train đã được làm sạch mà các arm dùng làm kho demo. Đầu ra của mô hình là xác suất hàm có lỗ hổng, cùng dạng với điểm $p$ của các arm, và được đổi thành nhãn bằng ngưỡng cho MCC cao nhất trên tập validation.
 

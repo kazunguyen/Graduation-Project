@@ -48,9 +48,12 @@ Em xin cam đoan khóa luận này là kết quả nghiên cứu do em thực hi
 
 \vspace{1cm}
 \begin{flushright}
-Hà Nội, ngày \hspace{1cm} tháng \hspace{1cm} năm 2026\\
+\begin{minipage}{0.45\textwidth}
+\centering
+Hà Nội, ngày 6 tháng 12 năm 2026\\
 Sinh viên\\[1.3cm]
 Nguyễn Quang Dũng
+\end{minipage}
 \end{flushright}
 
 \chapter*{Lời cảm ơn}
@@ -63,17 +66,27 @@ Cuối cùng, em xin gửi lời cảm ơn tới gia đình và những người
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-% Hoàn thiện sau khi chốt câu hỏi nghiên cứu, kết quả và kết luận.
-[Tóm tắt tiếng Việt sẽ được viết sau khi hoàn tất phần thực nghiệm.]
+Mô hình ngôn ngữ lớn (LLM) với học trong ngữ cảnh là một hướng phát hiện lỗ hổng mã nguồn không cần huấn luyện lại mô hình. GRACE là một phương pháp tiêu biểu của hướng này, đưa đồ thị thuộc tính mã và ví dụ minh họa được truy xuất vào prompt, và báo cáo kết quả vượt các phương pháp học sâu trên GPT-4. Tuy nhiên, chưa rõ những kết quả này có lặp lại được trên các LLM khác hay không, cũng như thành phần nào của prompt thực sự giúp LLM phân biệt hàm có lỗ hổng.
 
-\noindent\textbf{Từ khóa:} GRACE; phát hiện lỗ hổng phần mềm; LLM; ngữ cảnh mã.
+Khóa luận tái lập GRACE trên LLM mã nguồn mở Qwen3-Coder với hai bộ dữ liệu Devign và ReVeal, rồi chẩn đoán vai trò của từng thành phần prompt qua 15 cấu hình prompt có kiểm soát, đánh giá bằng khoảng tin cậy bootstrap ghép cặp và biên lợi ích đặt trước. Kết quả của bài báo gốc không được tái lập: prompt GRACE đầy đủ không xếp hạng tốt hơn prompt chỉ có mã nguồn, với cận trên khoảng tin cậy 95\% của chênh lệch AUROC nhỏ hơn 0,02 trên cả hai bộ dữ liệu, còn đồ thị và ví dụ chủ yếu làm dịch chuyển điểm dự đoán. Ngược lại, chỉ đảo nhãn của ví dụ đã làm thay đổi dự đoán ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lặp cùng một prompt không làm thay đổi dự đoán nào.
+
+Từ quan sát này, khóa luận đề xuất LAVE (LLM-Augmented Vulnerability Evaluator), một meta-learner hồi quy logistic kết hợp đặc trưng của mã nguồn với điểm dự đoán của LLM trên nhiều cấu hình prompt và mức biến đổi của điểm khi nhãn của ví dụ thay đổi. So với mô hình đối chứng chỉ dùng đặc trưng của mã nguồn, LAVE tăng AUROC thêm 0,0230 trên Devign và 0,0267 trên ReVeal, tăng MCC thêm 0,0613 và 0,0701, với khoảng tin cậy nằm hoàn toàn trên 0 và vượt biên đã đặt trước. LAVE đạt AUROC 0,7353 trên Devign và 0,8107 trên ReVeal, cao nhất trong các mô hình được so sánh.
+
+Kết quả cho thấy phản ứng của LLM trước những thay đổi của prompt, vốn bị GRACE bỏ qua, là một nguồn tín hiệu có ích cho việc phát hiện lỗ hổng. Các kết luận được giới hạn trong checkpoint Qwen3-Coder, cách dựng prompt và hai bộ dữ liệu đã thử nghiệm.
+
+\noindent\textbf{Từ khóa:} phát hiện lỗ hổng phần mềm; mô hình ngôn ngữ lớn; học trong ngữ cảnh; tái lập nghiên cứu; GRACE; meta-learner.
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-% Complete after the research questions, results, and conclusions are finalized.
-[The English abstract will be written after the experiments are complete.]
+Large language models (LLMs) with in-context learning offer a way to detect source code vulnerabilities without retraining a model. GRACE is a representative method of this approach: it adds a code property graph and retrieved demonstrations to the prompt, and reports results that surpass deep learning methods on GPT-4. However, it remains unclear whether these results hold for other LLMs, and which part of the prompt actually helps the LLM distinguish vulnerable functions.
 
-\noindent\textbf{Keywords:} GRACE; software vulnerability detection; LLM; code context.
+This thesis reproduces GRACE on the open-source LLM Qwen3-Coder with the Devign and ReVeal datasets, and diagnoses the role of each prompt component through 15 controlled prompt configurations, evaluated with paired bootstrap confidence intervals and pre-specified margins. The results of the original paper are not reproduced: the full GRACE prompt does not rank functions better than a code-only prompt, with the upper bound of the 95\% confidence interval of the AUROC difference below 0.02 on both datasets, while the graph and the demonstrations mainly shift the predicted scores. In contrast, flipping only the label of the demonstration changes the prediction for 20.28\% of Devign functions and 10.69\% of ReVeal functions, whereas repeating the same prompt changes no prediction.
+
+Building on this observation, the thesis proposes LAVE (LLM-Augmented Vulnerability Evaluator), a logistic regression meta-learner that combines source code features with the LLM scores under several prompt configurations and with the change of the score when the label of the demonstration changes. Compared with a baseline that uses only source code features, LAVE increases AUROC by 0.0230 on Devign and 0.0267 on ReVeal, and MCC by 0.0613 and 0.0701, with confidence intervals entirely above zero and beyond the pre-specified margins. LAVE reaches an AUROC of 0.7353 on Devign and 0.8107 on ReVeal, the highest among the compared models.
+
+These results show that the reaction of an LLM to changes in the prompt, which GRACE discards, is a useful signal for vulnerability detection. The conclusions are limited to the Qwen3-Coder checkpoint, the prompt construction and the two datasets studied.
+
+\noindent\textbf{Keywords:} software vulnerability detection; large language models; in-context learning; reproducibility; GRACE; meta-learner.
 
 \tableofcontents
 \clearpage
