@@ -74,9 +74,9 @@ Nghiên cứu không xét các LLM khác, không xét bộ dữ liệu Big-Vul, 
 
 \section{Câu hỏi nghiên cứu}
 
-Từ những vấn đề nghiên cứu phát sinh ở mục 1.2, em rút ra bốn câu hỏi nghiên cứu sau:
+Từ những vấn đề nghiên cứu phát sinh ở mục 1.2, em rút ra năm câu hỏi nghiên cứu sau:
 
-\emph{RQ1. Tái lập:} với một LLM mã nguồn mở, GRACE có tốt hơn khi chỉ dùng mã nguồn và tốt hơn bộ phân loại hằng hay không, và có đạt mức mà bài báo gốc công bố hay không?
+\emph{RQ1. Tái lập:} với một LLM mã nguồn mở, kết quả bài báo gốc công bố ở các thí nghiệm bỏ đồ thị và chiến lược chọn ví dụ minh họa có được tái lập hay không, và GRACE tái lập có đạt lợi thế so với bộ phân loại hằng và so với phiên bản GRACE chỉ dùng prompt cơ sở hay không?
 % Để trả lời, em so sánh kết quả của GRACE với hai mốc: prompt cơ sở chỉ đưa mã của hàm vào, và các bộ phân loại hằng, tức các bộ phân loại không đọc mã của hàm mà luôn dự đoán cùng một nhãn cho mọi hàm (luôn có lỗ hổng, hoặc luôn không có lỗ hổng). Chỉ số gồm các chỉ số mà bài gốc dùng (Accuracy, Precision, Recall, F1-score), cùng với MCC và AUROC.
 
 \emph{RQ2. Cơ chế của ví dụ minh họa:} ví dụ tác động đến dự đoán của LLM qua nội dung mã nguồn hay qua nhãn đi kèm? 
@@ -88,26 +88,31 @@ Từ những vấn đề nghiên cứu phát sinh ở mục 1.2, em rút ra bố
 \emph{RQ4. Phân biệt hay dịch chuyển:} việc thay đổi các thông tin được đưa vào LLM qua prompt làm thay đổi khả năng phân biệt hàm có lỗ hổng với không có lỗ hổng của LLM hay chỉ thay đổi điểm dự đoán của cả hai nhóm hàm theo cùng một mức?
 % Câu hỏi này trả lời câu hỏi thứ tư của mục 1.2. Để trả lời, em dùng điểm dự đoán liên tục của mọi cấu hình, đo bằng AUROC và AP, là các chỉ số xét thứ tự các hàm nên không bị ảnh hưởng khi chỉ số lượng dự đoán dương thay đổi, và đặt cạnh MCC tại một ngưỡng chọn trên tập validation. Nếu một cấu hình chỉ làm F1 hoặc Recall tăng mà AUROC không đổi thì cải thiện đó là dịch chuyển điểm hoạt động, không phải phân biệt tốt hơn.
 
+\emph{RQ5. Ví dụ tương phản:} thay một ví dụ truy xuất bằng một cặp ví dụ có nhãn đối lập, gồm hàm có lỗ hổng và phiên bản đã vá hoặc mã không lỗ hổng có độ tương đồng cao của nó, có làm tăng khả năng phân biệt của LLM hay không, và nếu có thì do nhãn đối lập, do phần khác nhau giữa hai hàm, hay do thứ tự sắp xếp giữa hai hàm ví dụ?
+% Câu hỏi này gắn với đóng góp bổ sung thứ hai ở mục 1.6, và mở rộng RQ2 từ ví dụ đơn sang cặp ví dụ. Để trả lời, em so cấu hình cặp tương phản (B3) với cấu hình một ví dụ truy xuất (B2) và với prompt chỉ có mã (B0) trên cùng các hàm, bằng AUROC, AP và MCC kèm khoảng tin cậy ghép cặp. Để tách nguồn tác động, em chạy thêm ba biến thể: bỏ phần mô tả điểm khác nhau (B3-nodiff), hoán đổi thứ tự hai ví dụ (B3-swap) và đảo nhãn của cả hai ví dụ (B3-flip).
+
 % Câu hỏi thứ hai của mục 1.2, về điểm dự đoán liên tục, không thành một câu hỏi riêng vì đó là lựa chọn phương pháp: điểm này là công cụ đo cho cả bốn câu hỏi trên. Vấn đề nghiên cứu ở cuối mục 1.2, tức việc khai thác độ nhạy của điểm với nội dung prompt, được kiểm chứng ở khâu đánh giá giải pháp tại Chương 5, bằng cách so sánh phương pháp đề xuất với mô hình đối chứng chỉ dùng đặc trưng của mã nguồn trên cùng dữ liệu. Về cách kết luận, mọi khác biệt giữa hai cấu hình được tính theo từng cặp trên cùng các hàm kèm khoảng tin cậy 95\%; một khác biệt chỉ được coi là có bằng chứng khi khoảng tin cậy không chứa 0.
 
 \section{Đóng góp}
 
 Em đề xuất giải pháp LAVE (LLM-Augmented Vulnerability Evaluator), một phương pháp khai thác sự thay đổi trong điểm dự đoán của LLM khi ngữ cảnh đầu vào thay đổi. LAVE là mô hình hồi quy logistic nhận vào các đặc trưng của mã nguồn, các điểm dự đoán của LLM ở nhiều cấu hình prompt, các tín hiệu dẫn xuất từ chênh lệch giữa những điểm đó, và các tích tương tác giữa tín hiệu của LLM với đặc trưng của mã. Trên Devign và ReVeal, việc kết hợp các tín hiệu này với đặc trưng của mã nguồn cải thiện AUROC và MCC so với mô hình đối chứng chỉ dùng đặc trưng của mã nguồn, và AP tăng rõ trên ReVeal.
 
-Ngoài ra, nghiên cứu của em có thêm hai đóng góp bổ sung nữa:
+Ngoài ra, nghiên cứu của em có thêm ba đóng góp bổ sung nữa:
 \begin{enumerate}
 \item Tái lập và chẩn đoán GRACE trên một LLM mã nguồn mở, lấy điểm dự đoán liên tục, bổ sung các đối chứng và chỉ số mà bài báo gốc chưa có.
+\item Đề xuất phương pháp thay ví dụ minh họa của GRACE bằng một cặp ví dụ minh họa có nhãn đối lập, và nghiên cứu tác động của phương pháp này đến kết quả của GRACE.
 \item Đánh giá LAVE bằng khoảng tin cậy ghép cặp trên hai bộ dữ liệu, kèm phân tích phần nào của LAVE tạo ra mức cải thiện và hồ sơ đầy đủ để tái lập kết quả.
 \end{enumerate}
 
 \section{Bố cục}
 
-Khóa luận gồm năm chương. Chương 1 là phần mở đầu, giới thiệu bối cảnh, lý do chọn hướng nghiên cứu, vấn đề nghiên cứu, mục tiêu, phạm vi, câu hỏi nghiên cứu và đóng góp. Chương 2 trình bày cơ sở lý thuyết và các nghiên cứu liên quan, gồm ba cách tiếp cận: phát hiện lỗ hổng từ đặc trưng của mã nguồn, đưa đồ thị và ví dụ vào prompt như GRACE, và kết hợp điểm số từ nhiều bộ dự đoán; chương này kết thúc bằng điểm khác biệt của LAVE so với các phương pháp gần nhất. Chương 3 trình bày việc tái lập GRACE và hai phát hiện dẫn tới đề xuất. Chương 4 mô tả phương pháp LAVE. Chương 5 đánh giá LAVE, phân tích phần nào tạo ra mức cải thiện, nêu hạn chế, kết luận và hướng phát triển.
+Khóa luận gồm năm chương. Chương 1 là phần mở đầu, giới thiệu bối cảnh, lý do chọn hướng nghiên cứu, vấn đề nghiên cứu, mục tiêu, phạm vi, câu hỏi nghiên cứu và đóng góp. Chương 2 trình bày cơ sở lý thuyết và các nghiên cứu liên quan, gồm ba cách tiếp cận: phát hiện lỗ hổng từ đặc trưng của mã nguồn, đưa đồ thị và ví dụ vào prompt như GRACE, và kết hợp điểm số từ nhiều bộ dự đoán; chương này kết thúc bằng điểm khác biệt của LAVE so với các phương pháp gần nhất. Chương 3 nêu những vấn đề của GRACE và hướng cải tiến, gồm thiết lập thí nghiệm (dữ liệu, bản tái lập GRACE, cải tiến dùng cặp ví dụ đối lập và các thí nghiệm chẩn đoán), kết quả tái lập, kết quả theo từng câu hỏi nghiên cứu và ý tưởng cải tiến dẫn tới LAVE. Chương 4 mô tả phương pháp LAVE. Chương 5 đánh giá LAVE, phân tích phần nào tạo ra mức cải thiện, nêu hạn chế, kết luận và hướng phát triển.
 
 % Ghi chú soạn thảo (cho tác giả):
 % - Theo góp ý của thầy, Chương 1 được đổi tên thành Mở đầu thay vì tách thêm phần Mở đầu riêng (chapters/00_mo_dau.tex nay không dùng); mục Bố cục đặt lại ở đây.
 % - 1.5 chỉ nêu câu hỏi, phép so sánh và chỉ số ở mức khái quát; ΔAUROC/ΔAP/ΔMCC và khoảng tin cậy cụ thể để Chương 3 và 5.
-% - 4 RQ lấy theo 4 RQ đầu của đề cương Option 1 (RQ1 tái lập, RQ2 cơ chế ví dụ, RQ3 đồ thị, RQ4 phân biệt/dịch chuyển); RQ5, RQ6 của đề cương không đưa vào.
+% - RQ1--RQ4 lấy theo 4 RQ đầu của đề cương Option 1 (RQ1 tái lập, RQ2 cơ chế ví dụ, RQ3 đồ thị, RQ4 phân biệt/dịch chuyển); RQ5, RQ6 của đề cương không đưa vào. RQ5 của khóa luận (ví dụ tương phản) là câu hỏi em thêm, không có trong đề cương của thầy, và 1.2 chưa có vấn đề tương ứng.
+% - Trong 4 RQ đầu, không RQ nào bắt buộc dùng kết quả B3. RQ2 dùng B2-flip, B2-nolabel, B2-labelonly, B2-rand; RQ4 là câu hỏi chung về mọi cấu hình nên B3 chỉ là một cấu hình trong số đó.
 % - Ánh xạ 1.2 -> RQ: hỏi 1 -> RQ1; hỏi 3 -> RQ2 và RQ3; hỏi 4 -> RQ4; hỏi 2 (điểm liên tục) là công cụ đo. Vấn đề chốt (LAVE so với PQVE) kiểm chứng ở Chương 5, không thành RQ.
 % - Câu "AUROC và MCC cải thiện, AP tăng rõ trên ReVeal" lấy theo tin nhắn của thầy; số liệu: xem Chương 5 (ΔAP Devign có khoảng tin cậy chứa 0).
 % - Đoạn nhắc giới hạn chỉ một LLM (góc nhìn ngoài GPT-4) đã để comment ở Chương 5, mục Hạn chế.

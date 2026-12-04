@@ -1,19 +1,43 @@
-\chapter{Đánh giá giải pháp và kết luận}
+\chapter{Đánh giá và kết luận}
 
 \section{Thiết lập đánh giá}
-% AP, AUROC, MCC tại ngưỡng đã khóa; bootstrap ghép cặp theo cụm (commit trên Devign, file trên ReVeal), 5.000 lượt.
 
-\section{Kết quả chính: PQVE và LAVE}
+Mục này mô tả cách em chọn tham số và ngưỡng trên tập validation, rồi chấm điểm trên tập test. Dữ liệu, kho demo, cách chạy lại GRACE và các arm đã được trình bày ở Mục~3.1. Nguyên tắc chung là mọi lựa chọn được cố định trên train và validation, còn test chỉ dùng để chấm điểm sau khi mô hình và ngưỡng đã khóa. Hai mô hình được so sánh luôn chạy trên đúng các hàm giống nhau.
+
+\subsection{Chọn tham số và ngưỡng trên validation}
+
+Các mô hình LAVE và PQVE được huấn luyện trên tập validation của từng bộ dữ liệu, còn tập train chỉ dùng để tạo kho demo và huấn luyện các mô hình nền của SRC-34. Hình~\ref{fig:eval_lock} tóm tắt các bước; hai mô hình đi qua cùng quy trình, cùng nhãn validation và cùng cách chia fold, nhưng mỗi mô hình chọn $C$ và ngưỡng riêng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/eval_lock.pdf}
+\caption{Từ train đến test: chọn $C$ và ngưỡng trên validation, khóa mô hình rồi mới chấm test.}
+\label{fig:eval_lock}
+\end{figure}
+
+Hệ số phạt $C$ được chọn trong tập $\{0{,}001;\ 0{,}01;\ 0{,}05;\ 0{,}1;\ 1{,}0\}$. Em chia validation thành ba fold theo nhóm, nhóm là commit trên Devign và tệp trên ReVeal, để các hàm cùng nhóm không rơi vào cả hai phía. Với mỗi $C$, em chuẩn hóa và huấn luyện trên hai fold, dự đoán fold còn lại, rồi gộp dự đoán OOF của cả ba fold để tính một giá trị AP. $C$ cho AP cao nhất được chọn, và nếu hòa thì chọn $C$ nhỏ hơn. Sau đó em huấn luyện lại bước chuẩn hóa và hồi quy logistic trên toàn bộ validation với $C$ đã chọn.
+
+Ngưỡng $\tau$ được chọn trên các dự đoán OOF ứng với $C$ đó: em thử các ngưỡng từ 0,01 đến 0,99, bước 0,01, và lấy ngưỡng cho MCC cao nhất; khi hòa thì ưu tiên ngưỡng gần 0,5, rồi ưu tiên ngưỡng nhỏ hơn. B0 và B2 dùng ngưỡng đã khóa riêng của chúng, chọn bằng quy tắc MCC trên validation như trên. Mỗi mô hình dùng ngưỡng của chính nó, không mượn ngưỡng của mô hình khác.
+
+Khi chấm test, em dùng mô hình đã khóa để tạo dự đoán, kiểm tra mã băm của tệp dự đoán trước khi đọc nhãn test, rồi mới tính chỉ số.
+
+\subsection{Chỉ số và khoảng tin cậy}
+
+Em dùng ba chỉ số. AUROC đo khả năng xếp hạng như đã nêu ở Mục~1.2, và không phụ thuộc ngưỡng. AP, độ chính xác trung bình, cũng chỉ phụ thuộc thứ tự các hàm, nhưng thưởng nhiều hơn khi hàm có lỗ hổng nằm ở đầu danh sách. MCC đo tương quan giữa nhãn dự đoán và nhãn thật tại ngưỡng đã khóa, tính từ cả bốn ô của ma trận nhầm lẫn.
+
+Để so hai mô hình, em dùng lại hiệu số $\Delta_M(A,B)$ và khoảng tin cậy 95\% (CI) bằng bootstrap ghép cặp theo nhóm đã định nghĩa ở Mục~\ref{sec:ketqua_rq}, với cùng 5.000 lượt và seed 20261117. Tập test có 2.732 hàm Devign và 2.274 hàm ReVeal.
+
+\section{Kết quả chính}
 % Bảng đặt PQVE cạnh LAVE, kèm B0 và B2. LAVE $-$ PQVE (KTC 95\% ghép cặp):
 % Devign: \(\Delta\)AP $+0{,}0149$ [$-0{,}0027$; $+0{,}0327$], \(\Delta\)AUROC $+0{,}0230$ [$+0{,}0099$; $+0{,}0367$], \(\Delta\)MCC $+0{,}0613$ [$+0{,}0275$; $+0{,}0941$].
 % ReVeal: \(\Delta\)AP $+0{,}1295$ [$+0{,}0833$; $+0{,}1713$], \(\Delta\)AUROC $+0{,}0267$ [$+0{,}0066$; $+0{,}0467$], \(\Delta\)MCC $+0{,}0701$ [$+0{,}0227$; $+0{,}1174$].
 
-\section{Phần nào của LAVE tạo ra mức tăng}
+\section{Phân tích đóng góp của các thành phần}
 
-\subsection{Gói tín hiệu Qwen khi chưa có tương tác}
+\subsection{Tín hiệu Qwen khi chưa có tương tác}
 % LAVE 47 cột so với PQVE.
 
-\subsection{Đóng góp của một trăm lẻ hai tích tương tác}
+\subsection{Đóng góp của các tích tương tác}
 % LAVE so với LAVE 47 cột: ReVeal \(\Delta\)AP $+0{,}0794$ [$+0{,}0390$; $+0{,}1142$]; Devign khoảng tin cậy chứa 0.
 
 \subsection{Bỏ từng nhóm tín hiệu}
@@ -23,6 +47,7 @@
 
 \section{Hạn chế}
 % Hai tập test đã được xem trong quá trình phát triển; một checkpoint, một cách dựng prompt; 14 lượt chấm Qwen cho mỗi hàm.
+% B3 chọn cặp theo từng hàm đích từ pool (84 cặp Devign, 201 cặp ReVeal), nhưng hai người duyệt là AI mô phỏng và cặp ReVeal chỉ dựa trên độ tương đồng, không phải bản vá đã xác minh; cần ghi rõ hai điểm này ở phần Hạn chế khi có kết quả.
 % [CHUYỂN TỪ 1.2, trả lời câu hỏi thứ nhất "kết quả của GRACE có tái lập được trên các LLM khác, nhất là LLM mã nguồn mở không"]:
 % Em thử lại GRACE trên một mô hình mã nguồn mở là Qwen3-Coder. Một mô hình đơn lẻ chưa đủ để khẳng định kết quả của GRACE
 % có phải là điển hình hay không, nhưng ít nhất nó cho thêm một góc nhìn ngoài GPT-4.

@@ -1,6 +1,6 @@
 \chapter{Phương pháp đề xuất LAVE}
 
-\section{Minh họa đường đi của một hàm}
+\section{Tổng quan và ví dụ minh họa}
 % Hình mở đầu: một hàm thật. Nhánh nền tạo 34 đặc trưng SRC-34; nhánh Qwen chấm cùng hàm qua nhiều prompt
 % (điểm khi giữ nhãn ví dụ, khi đảo nhãn, khi bỏ nhãn), rồi tính độ chênh lệch; hai nhánh cùng vào hồi quy logistic.
 
@@ -28,7 +28,7 @@
 %
 % Ba cột còn lại được tính từ năm bộ trên. Em ghép các bộ thành sáu phương án (bốn bộ đầu, cùng hai cách kết hợp điểm của chúng), chọn phương án tốt nhất bằng kiểm tra chéo trên tập huấn luyện của từng bộ dữ liệu, và gọi bộ được chọn là \emph{cổng}. Cột thứ nhất là xác suất mà cổng dự đoán. Cột thứ hai là độ lệch của xác suất đó so với 0,5, cho biết cổng tự tin đến đâu. Cột thứ ba là chênh lệch tuyệt đối giữa xác suất của bộ MLP và của bộ dựa trên từ vựng, cho biết hai góc nhìn ngữ nghĩa và từ vựng bất đồng đến đâu. Tám cột này cùng 26 chỉ số tĩnh tạo thành SRC-34.
 
-\section{Nhánh Qwen: 10 cột điểm}
+\section{Nhánh điểm dự đoán của Qwen}
 % B0, B1, B1-full, B2, B2-flip, B2-labelonly, B2-nolabel, B3; trung bình 3 seed của B1-shuf và của B2-rand.
 % Tổng cộng 14 lượt chấm Qwen cho một hàm mới.
 
@@ -37,16 +37,16 @@
 
 \section{Mô hình hồi quy logistic}
 
-\subsection{Một trăm lẻ hai tích tương tác}
+\subsection{Các tích tương tác}
 % [CHUYỂN TỪ 1.3 - nguyên văn đoạn đã gỡ khỏi mục tiêu, vì là lý do thiết kế chứ không phải mục tiêu; cần viết lại cho khớp mạch Chương 4]
 % Em kết hợp với đặc trưng của mã nguồn vì điểm và độ nhạy của LLM chỉ phản ánh phản ứng của mô hình, còn đặc trưng của mã
 % cho biết hàm có những đặc điểm gì; nhờ đó, cùng một mức thay đổi của điểm có thể được diễn giải khác nhau tùy theo hàm.
 
 % 3 tín hiệu $\times$ 34 đặc trưng nền = 102. Cùng một mức thay đổi điểm Qwen có thể có giá trị khác nhau tùy đặc điểm của hàm.
 
-\subsection{Chuẩn hóa và điều chuẩn}
+\subsection{Chuẩn hóa và regularization}
 % 149 cột = 34 + 10 + 3 + 102; một hệ số phạt chung cho mọi cột.
 
-\section{Dữ liệu cho huấn luyện, chọn cấu hình, khóa ngưỡng và đánh giá}
+\section{Dữ liệu và quy trình huấn luyện, đánh giá}
 % Bảng: tập nào dùng cho việc nào; OOF, fold, nhóm; ngưỡng MCC theo OOF; test chỉ chấm sau khi khóa trọng số và ngưỡng.
 % PQVE (mô hình đối chứng): cùng SRC-34, cùng ID, fold và quy tắc.
