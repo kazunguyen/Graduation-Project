@@ -1,0 +1,15 @@
+{
+  "arm": "B3-flip",
+  "bundle_manifest_sha256": "6a2e2f933e4760cf5bbe5f45b2f6e85c01dc7e409561e588d495fc2dc642527c",
+  "count": 2274,
+  "dataset": "reveal",
+  "model_sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
+  "prompt_set_sha256": "c7b1a6eea65ec856608e4cc1cb146e1e8ed1975eb2bda0c6ab7c61aa0ad511e8",
+  "records_sha256": "890e9bbdc36f32464b8ef3e84ce53e87df1a98337df6cf4c70c3dd31ae662063",
+  "runtime_contract_sha256": "4c9c3bcff5e9fd32532d7edf85df7a961e45ec9c64bee3df8833d986a2eb276e",
+  "scoring_policy": "unconstrained_first_token_logits_v1",
+  "seed": 42,
+  "split": "test",
+  "threshold_lock_sha256": "be578a305a23828affec45584c21ab193c86fc78fa688d5126d3a157b2cd774b",
+  "tokenizer_revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+}

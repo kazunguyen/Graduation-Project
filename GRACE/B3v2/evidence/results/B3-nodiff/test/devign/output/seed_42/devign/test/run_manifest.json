@@ -1,0 +1,15 @@
+{
+  "arm": "B3-nodiff",
+  "bundle_manifest_sha256": "811a7d3ee890c982313eab619522c59343cc16d5111033b941d99bc8e42ec4dc",
+  "count": 2732,
+  "dataset": "devign",
+  "model_sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
+  "prompt_set_sha256": "059dcc903a17f3e164544ccebd1ac0746ee8566eaa7584800f4d3fbab2796a31",
+  "records_sha256": "296564367bf84864653213fbb68a27b3dd454dd6b45aee5b5b66120d5abb51c3",
+  "runtime_contract_sha256": "4c9c3bcff5e9fd32532d7edf85df7a961e45ec9c64bee3df8833d986a2eb276e",
+  "scoring_policy": "unconstrained_first_token_logits_v1",
+  "seed": 42,
+  "split": "test",
+  "threshold_lock_sha256": "632a0746f287c486c5e6f9833de20d7c6e23f426d7e255024cdccfed1ffdcecd",
+  "tokenizer_revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+}
