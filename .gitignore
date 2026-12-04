@@ -291,3 +291,7 @@ step4_sbt.pkl
 /LAVE/input/
 /worklogs-kltn/
 /outside-docs/
+/.vscode/
+# /REPORT-LATEX/
+# Exploratory LLM-input ablations for the journal (run at Hieu's request); never commit.
+/ext20-input-ablations/

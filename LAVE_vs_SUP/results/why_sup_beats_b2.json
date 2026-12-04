@@ -1,0 +1,89 @@
+{
+  "devign": {
+    "n": 2732,
+    "pos_rate": 0.45937042459736455,
+    "AUROC": {
+      "B2": 0.530472827714194,
+      "SUP-LR": 0.656295872704173,
+      "donor_label": 0.54816266417067,
+      "project_prior": 0.5469089114092041
+    },
+    "spearman_B2_SUP": 0.09650491167607708,
+    "corr_B2_with_donor_label": -0.12801468234653576,
+    "corr_SUP_with_donor_label": 0.23904346075002808,
+    "per_project": {
+      "FFmpeg": {
+        "n": 976,
+        "pos_rate": 0.5245901639344263,
+        "AUROC_B2": 0.5485040072737069,
+        "AUROC_SUP": 0.6412669214709052
+      },
+      "qemu": {
+        "n": 1756,
+        "pos_rate": 0.42312072892938496,
+        "AUROC_B2": 0.5072549454666722,
+        "AUROC_SUP": 0.6522495579007226
+      }
+    },
+    "share_test_commit_seen_in_train": 0.6504392386530015,
+    "train_commits": {
+      "n": 10533,
+      "label_pure_share": 1.0,
+      "share_of_rows_in_multi_row_commits": 0.6575912876361307
+    },
+    "AUROC_commit_prior_on_seen": 1.0,
+    "strata": {
+      "commit_seen_in_train": {
+        "n": 1777,
+        "pos_rate": 0.4108047270680923,
+        "AUROC_B2": 0.5127840797582133,
+        "AUROC_SUP": 0.6840974212034384,
+        "dAUROC_SUP_minus_B2": 0.17131334144522514,
+        "ci95": [
+          0.11846781128355086,
+          0.22753793084705287
+        ],
+        "AUROC_donor_label": 0.6160595831534325
+      },
+      "commit_unseen": {
+        "n": 955,
+        "pos_rate": 0.5497382198952879,
+        "AUROC_B2": 0.5452978959025471,
+        "AUROC_SUP": 0.5879911406423035,
+        "dAUROC_SUP_minus_B2": 0.04269324473975644,
+        "ci95": [
+          -0.004300067965698459,
+          0.09058344294537425
+        ],
+        "AUROC_donor_label": 0.4237873754152824
+      }
+    }
+  },
+  "reveal": {
+    "n": 2274,
+    "pos_rate": 0.1011433597185576,
+    "AUROC": {
+      "B2": 0.566157576788905,
+      "SUP-LR": 0.7432985195269293,
+      "donor_label": 0.5464838764570747,
+      "project_prior": 0.5955798519526929
+    },
+    "spearman_B2_SUP": 0.23258562881116335,
+    "corr_B2_with_donor_label": 0.013826815963321531,
+    "corr_SUP_with_donor_label": 0.3526297253094029,
+    "per_project": {
+      "chrome": {
+        "n": 420,
+        "pos_rate": 0.19523809523809524,
+        "AUROC_B2": 0.5596767210275654,
+        "AUROC_SUP": 0.7377327175638619
+      },
+      "debian": {
+        "n": 1854,
+        "pos_rate": 0.07982740021574973,
+        "AUROC_B2": 0.5970976838503216,
+        "AUROC_SUP": 0.719390624504927
+      }
+    }
+  }
+}

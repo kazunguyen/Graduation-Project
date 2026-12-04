@@ -1,0 +1,30 @@
+{
+ "dataset": "reveal",
+ "split": "test",
+ "targets": 2274,
+ "feasible_pairs": 201,
+ "distinct_pairs_used": 145,
+ "budget_fallbacks": 0,
+ "top_pairs": [
+  [
+   "reveal_17043_4521",
+   277
+  ],
+  [
+   "reveal_5238_11920",
+   181
+  ],
+  [
+   "reveal_9788_14509",
+   158
+  ],
+  [
+   "reveal_12578_17179",
+   137
+  ],
+  [
+   "reveal_12893_16768",
+   100
+  ]
+ ]
+}

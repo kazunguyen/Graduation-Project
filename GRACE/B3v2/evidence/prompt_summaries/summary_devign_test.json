@@ -1,0 +1,30 @@
+{
+ "dataset": "devign",
+ "split": "test",
+ "targets": 2732,
+ "feasible_pairs": 84,
+ "distinct_pairs_used": 79,
+ "budget_fallbacks": 0,
+ "top_pairs": [
+  [
+   "devign_14246_22147",
+   229
+  ],
+  [
+   "devign_16940_12299",
+   174
+  ],
+  [
+   "devign_25604_7272",
+   165
+  ],
+  [
+   "devign_13987_8672",
+   133
+  ],
+  [
+   "devign_10503_27218",
+   116
+  ]
+ ]
+}
