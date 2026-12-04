@@ -9,7 +9,7 @@
   },
   "step7_predictions_sha256": "ea03929bdcb37c6b25570e89c632ccd4fa142f09c692c4d438de4dfb08cd7d62",
   "pqve_predictions_sha256": "eeeb1df7bbcaf2af140061327a9148c1920e4163293d4c9ed7d563f5e00dfe7f",
-  "evaluations_count": 12,
+  "evaluations_count": 13,
   "missing": [],
   "models": {
     "devign": {
@@ -793,6 +793,104 @@
       },
       "result_file": "model_comparison/sup_lr_vs_b2.json",
       "result_sha256": "46d8fba1c97e43eaace53bc6388d5f8c781c3a90f04f7dbbda7e4160f9f4fede"
+    },
+    {
+      "id": "model_comparison/lave_vs_sup_lr",
+      "section": "model_comparison",
+      "report_part": "So sánh trên tập kiểm thử",
+      "script": "evaluating/model_comparison/lave_vs_sup_lr.py",
+      "title": "LAVE (P_post) - SUP-LR",
+      "A": "P_post",
+      "B": "SUP_LR",
+      "definition": "delta = M(A) - M(B); MCC of each model at its own validation-selected threshold",
+      "datasets": {
+        "devign": {
+          "n": 2732,
+          "groups": 2068,
+          "tau": {
+            "A": 0.42000000000000004,
+            "B": 0.35
+          },
+          "valid_bootstrap_draws": 5000,
+          "A_metrics": {
+            "AP": 0.6998216329797681,
+            "AUROC": 0.7352693491437094,
+            "MCC": 0.34253681117465984
+          },
+          "B_metrics": {
+            "AP": 0.6332087466174213,
+            "AUROC": 0.656295872704173,
+            "MCC": 0.20220763855900029
+          },
+          "delta": {
+            "AP": {
+              "value": 0.06661288636234675,
+              "ci95": [
+                0.042885190613018875,
+                0.09053968728916469
+              ]
+            },
+            "AUROC": {
+              "value": 0.07897347643953645,
+              "ci95": [
+                0.059377374187173274,
+                0.0990364394155964
+              ]
+            },
+            "MCC": {
+              "value": 0.14032917261565955,
+              "ci95": [
+                0.0983463396682862,
+                0.18110093306016634
+              ]
+            }
+          }
+        },
+        "reveal": {
+          "n": 2274,
+          "groups": 646,
+          "tau": {
+            "A": 0.2,
+            "B": 0.1
+          },
+          "valid_bootstrap_draws": 5000,
+          "A_metrics": {
+            "AP": 0.4664395375553811,
+            "AUROC": 0.8106674891517058,
+            "MCC": 0.4068340981573117
+          },
+          "B_metrics": {
+            "AP": 0.2678888517110678,
+            "AUROC": 0.7432985195269293,
+            "MCC": 0.23963649388924976
+          },
+          "delta": {
+            "AP": {
+              "value": 0.1985506858443133,
+              "ci95": [
+                0.13612939242727748,
+                0.25600019923151834
+              ]
+            },
+            "AUROC": {
+              "value": 0.06736896962477656,
+              "ci95": [
+                0.041082084307278,
+                0.09382112043191444
+              ]
+            },
+            "MCC": {
+              "value": 0.16719760426806193,
+              "ci95": [
+                0.10638682748835097,
+                0.2258531658784157
+              ]
+            }
+          }
+        }
+      },
+      "result_file": "model_comparison/lave_vs_sup_lr.json",
+      "result_sha256": "02ff16aba77aeec68f8ed54453c31cc52ba5f2944cf539d84bfe2fd50ea90ea1"
     },
     {
       "id": "ablation_rq2_rq4/rq2_lave_vs_no_b2_flip",

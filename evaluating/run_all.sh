@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python}"
-MODEL_COMPARISON="lave_vs_pqve lave_vs_b2 lave_vs_b0 pqve_vs_b2 pqve_vs_b0 b2_vs_b0 sup_lr_vs_b2"
+MODEL_COMPARISON="lave_vs_pqve lave_vs_b2 lave_vs_b0 pqve_vs_b2 pqve_vs_b0 b2_vs_b0 sup_lr_vs_b2 lave_vs_sup_lr"
 ABLATION="rq2_lave_vs_no_b2_flip rq2_lave_vs_no_b2_nolabel rq2_lave_vs_no_b2_rand rq3_lave_vs_b2_nocpg rq4_lave_vs_pqve"
 
 SECTIONS=""; CONFIGS=""

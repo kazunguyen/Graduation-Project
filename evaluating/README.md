@@ -8,7 +8,7 @@ evaluating/
 ├── summarize.py         # gộp kết quả thành summary.md cho từng thư mục
 ├── export_benchmark.py  # gộp mọi phép đánh giá của một cấu hình thành benchmark.json
 ├── run_all.sh           # chạy tất cả (hoặc chọn thư mục / cấu hình)
-├── model_comparison/    # so sánh theo cặp P_post, P_pre, B2, B0 và SUP-LR (8 script)
+├── model_comparison/    # so sánh theo cặp P_post, P_pre, B2, B0 và SUP-LR (9 script)
 ├── ablation_rq2_rq4/    # LAVE so với các biến thể bỏ thành phần và với PQVE (5 script)
 └── results/pen1/{model_comparison,ablation_rq2_rq4}/   # JSON từng phép so sánh, logs/, summary.md
 ```
@@ -26,6 +26,7 @@ evaluating/
 | `pqve_vs_b0.py` | PQVE − B0 |
 | `b2_vs_b0.py` | B2 − B0 |
 | `sup_lr_vs_b2.py` | SUP-LR − B2 |
+| `lave_vs_sup_lr.py` | LAVE − SUP-LR |
 | `sup_lr_vs_b2_by_commit.py` | SUP-LR − B2 trên Devign, tách hàm test có commit đã xuất hiện trong train và chưa xuất hiện (chạy riêng, không nằm trong `run_all.sh`; ReVeal không có `commit_id` nên không kiểm tra được) |
 
 ### `ablation_rq2_rq4/`
