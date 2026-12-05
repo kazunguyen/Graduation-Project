@@ -1,5 +1,9 @@
 # LAVE_Ablations
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [LAVE](../LAVE/README.md) · [Đánh giá](../evaluating/README.md)
+
 Đối chứng LAVE bỏ 102 tích tương tác (mô hình 47 cột). Chạy trong WSL (Ubuntu 24.04) từ thư mục gốc repo, môi trường như [LAVE](../LAVE/README.md). Mỗi thư mục output phải mới hoặc rỗng.
 
 | File | Việc |

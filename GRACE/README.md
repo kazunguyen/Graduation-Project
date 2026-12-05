@@ -1,6 +1,10 @@
-# GRACE arm packages
+# Các gói arm GRACE
 
-Arm-specific inference output instructions live with each arm. All imported records stay inside this Graduation-Project under `GRACE/runs/final/`.
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [Mã dùng chung](shared/README.md) · [Benchmark các arm](../README.md#55-tính-điểm-benchmark-của-các-arm-đã-chạy)
+
+Hướng dẫn chạy và nhập output inference của từng arm nằm cùng thư mục với arm đó. Mọi records được nhập đều nằm trong repository này, dưới `GRACE/runs/final/`.
 
 - [B0](B0/README.md)
 - [B1](B1s/B1/README.md)
@@ -18,9 +22,9 @@ Arm-specific inference output instructions live with each arm. All imported reco
 - [B3-nodiff](B3s/B3-nodiff/README.md)
 - [B3-swap](B3s/B3-swap/README.md)
 - [B3-flip](B3s/B3-flip/README.md)
-- [B1-H2](B1s/B1-H2/README.md)
+- [B1-H2](B1s/B1-H2/README.md) (chỉ nhập output có sẵn, không chạy lại được)
 
-The shared importer is [import_inference_output.py](shared/kaggle_workflow/import_inference_output.py); it validates each downloaded Kaggle output before writing the Ext20 input tree.
+Importer dùng chung là [import_inference_output.py](shared/kaggle_workflow/import_inference_output.py). Script này kiểm tra từng output Kaggle đã tải về trước khi ghi vào cây đầu vào Ext20.
 
 ## Raw inference records cho Ext20
 

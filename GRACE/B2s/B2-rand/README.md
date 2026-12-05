@@ -1,5 +1,9 @@
 # B2-rand
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md)
+
 Dùng cache B2 được tạo một lượt từ donor bank train đã chốt. Helper lấy demo theo seed 42, 43, 44 và loại demo B2 gốc khỏi các lựa chọn; nếu demo nguồn B2 không nằm trong donor bank freeze thì dừng, không vá prompt.
 
 Chạy các lệnh từ thư mục gốc của repo. Cài Kaggle CLI bằng `python -m pip install kaggle` và đăng nhập. Dùng Notebook Output hoặc Kaggle Dataset có file model `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`. Notebook kiểm SHA-256 của model trước khi nạp.

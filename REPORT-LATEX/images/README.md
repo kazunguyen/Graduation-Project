@@ -1,7 +1,11 @@
 # Hình ảnh khóa luận
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../README.md) · [Mã nguồn các sơ đồ](../diagrams/README.md)
+
 Logo UET (1200 x 1200 px) được tải lên gốc dự án letX với tên `UET_VNU_logo_highres.png`.
-Bản gốc trên máy: `C:\MY-FILES\LAB-THAY-THO\UET_VNU_logo_highres.png`.
+Bản sao trong repository: [`REPORT-LATEX/UET_VNU_logo_highres.png`](../UET_VNU_logo_highres.png).
 
 Nguồn tải: https://cdn.haitrieu.com/wp-content/uploads/2021/10/Logo-DH-Cong-Nghe-UET.png
 Trang nguồn: https://haitrieu.com/blogs/vector-logo-truong-dai-hoc-cong-nghe-uet/

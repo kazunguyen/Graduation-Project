@@ -1,5 +1,9 @@
 # B2-nocpg
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md)
+
 Giữ nguyên prompt B2 theo từng ID (cùng hàm đích, cùng demo và nhãn demo đã truy xuất) và chỉ bỏ khối danh sách nút và cạnh CPG của hàm đích. Arm này trả lời vế "bỏ đồ thị" của RQ1 (so với biến thể GRACE w/o graph của bài báo gốc) và được dùng ở Chương 5 để thay riêng điểm B2 trong LAVE.
 
 B2-nocpg được chạy sau 15 arm đã đăng ký, nên không nằm trong [arms.yaml](../../shared/diagnostic_kit/configs/arms.yaml) và `workflow_io.ARMS`. Cấu hình của arm nằm trong [arms_nocpg.yaml](arms_nocpg.yaml) (`graph: none`, `demo: retrieved`, `label: true`). Bộ dựng bundle nhận arm này qua `EXTRA_ARMS` trong [build_bundle.py](../../shared/kaggle_workflow/build_bundle.py), và prompt được suy ra từ prompt B2 trong [prompt_inputs.py](../../shared/kaggle_workflow/prompt_inputs.py).

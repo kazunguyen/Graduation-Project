@@ -1,5 +1,9 @@
 # Complementarity
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [LAVE](../LAVE/README.md) · [PQVE](../PQVE/README.md)
+
 Mốc có giám sát và giá trị bổ sung của LLM: SUP-LR, SUP-MLP, SUP-METRIC (3 seed) so với B2; PQVE và PQVE-B2; bảng sửa–hỏng và routing theo ngân sách gọi LLM; chi phí. Chạy trong WSL (Ubuntu 24.04) từ thư mục gốc repo, môi trường như [LAVE](../LAVE/README.md). Mỗi thư mục output phải mới hoặc rỗng.
 
 | File | Việc |

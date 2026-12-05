@@ -1,5 +1,9 @@
 # B3
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md) · [B3 v2](../../B3v2/README.md)
+
 > Đây là lần chạy B3 cũ. Số liệu B3, B3-nodiff, B3-swap và B3-flip trong khóa luận đến từ lần dựng lại pool và chạy lại ở [GRACE/B3v2](../../B3v2/README.md).
 
 Dùng specs theo split và pool cặp TRAIN được hai reviewer xác nhận. Chọn pool đúng release Devign và ReVeal.

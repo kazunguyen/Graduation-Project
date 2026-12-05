@@ -1,7 +1,11 @@
 # Mã nguồn các sơ đồ
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../README.md) · [Hình dùng trong báo cáo](../images/README.md)
+
 Mỗi sơ đồ là một tệp HTML tự chứa (SVG nhúng), vẽ theo quy chuẩn của skill `diagram-design`
-(`C:\Users\yungn\.claude\skills\diagram-design`). LaTeX không đọc HTML mà đọc bản PDF vector
+(thư mục cài skill trên máy, ký hiệu `<diagram-design>` trong các lệnh bên dưới). LaTeX không đọc HTML mà đọc bản PDF vector
 cùng tên trong `../images/`. Muốn sửa sơ đồ: sửa HTML ở đây, xuất lại PDF, rồi build báo cáo.
 
 | Sơ đồ (HTML) | PDF dùng trong báo cáo | Nơi dùng |
@@ -24,12 +28,12 @@ Cần Python và Playwright (`pip install playwright`, `playwright install chrom
 `REPORT-LATEX`, thay `<ten>` bằng tên sơ đồ:
 
 ```powershell
-python C:\Users\yungn\.claude\skills\diagram-design\scripts\export_pdf.py diagrams\<ten>.html images\<ten>.pdf
+python <diagram-design>\scripts\export_pdf.py diagrams\<ten>.html images\<ten>.pdf
 ```
 
 Kiểm tra lỗi bố cục trước khi xuất:
 
 ```powershell
-python C:\Users\yungn\.claude\skills\diagram-design\scripts\self_check.py diagrams\<ten>.html
-python C:\Users\yungn\.claude\skills\diagram-design\scripts\verify_geometry.py diagrams\<ten>.html
+python <diagram-design>\scripts\self_check.py diagrams\<ten>.html
+python <diagram-design>\scripts\verify_geometry.py diagrams\<ten>.html
 ```

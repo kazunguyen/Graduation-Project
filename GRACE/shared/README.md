@@ -1,5 +1,9 @@
 # GRACE shared pipeline
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../README.md) · [Danh sách arm GRACE](../README.md) · [Tài liệu importer](kaggle_workflow/README_import_inference_output.md)
+
 Thư mục này chứa mã dùng chung cho 14 arm GRACE đã đóng gói (không gồm B1H2). Các module Python lõi vẫn nằm trực tiếp ở `shared/` vì chúng import lẫn nhau bằng tên phẳng.
 
 ## Cấu trúc

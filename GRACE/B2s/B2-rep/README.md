@@ -1,5 +1,9 @@
 # B2-rep
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md)
+
 Dùng cùng prompt B2 theo từng ID. Kernel chạy độc lập và ghi repeat=true, tag=repeat. B2 cung cấp ngưỡng.
 
 Chạy các lệnh từ thư mục gốc của repo. Cài Kaggle CLI bằng `python -m pip install kaggle` và đăng nhập. Dùng Notebook Output hoặc Kaggle Dataset có file model `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`. Notebook kiểm SHA-256 của model trước khi nạp.

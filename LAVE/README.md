@@ -1,24 +1,28 @@
 # LAVE (P_post)
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [PQVE](../PQVE/README.md) · [Đánh giá](../evaluating/README.md)
+
 Chạy các lệnh trong WSL (Ubuntu 24.04) từ thư mục gốc repo. Mỗi thư mục output phải mới hoặc rỗng.
 
 ## Chuẩn bị
 
 ```bash
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project
+cd <repo-root>
 python3.11 -m venv ~/venv-lave
 source ~/venv-lave/bin/activate
 python -m pip install -r LAVE/requirements.txt
 ```
 
-Dữ liệu cần có (không nằm trong Git; cách tải từ Drive ở [README gốc, Phần II, Mục 0](../README.md)):
+Dữ liệu cần có (không nằm trong Git; cách tải từ Drive ở [README gốc, Phần II, Mục 0](../README.md#0-chuẩn-bị-dữ-liệu-phần-i-bỏ-qua-nếu-đã-chạy-xong-phần-i-bước-14)):
 
 | Dữ liệu | Vị trí |
 |---|---|
 | Freeze: raw, manifest từng split, donor bank | `GRACE/output/research_freeze_20261101/` |
 | Cache CodeT5 | `GRACE/output/local_full/{devign,reveal}/embedding_cache/{train,validation,test}/` |
 | Điểm benchmark các arm | [`GRACE/benchmarking/output/benchmark_results.json`](../GRACE/benchmarking/output/benchmark_results.json) |
-| Bảng nhãn và nhóm validation/test (`inputs.parquet`) | `GRACE/output/frozen_inputs/inputs.parquet`, dựng bằng `python GRACE/build_frozen_inputs.py` ([README gốc, Phần I, mục 5.0 B](../README.md)) |
+| Bảng nhãn và nhóm validation/test (`inputs.parquet`) | `GRACE/output/frozen_inputs/inputs.parquet`, dựng bằng `python GRACE/build_frozen_inputs.py` ([README gốc, Phần I, mục 5.0 B](../README.md#b-chốt-cây-dữ-liệu-local)) |
 
 ## Bước 1 — Huấn luyện các view SUP
 

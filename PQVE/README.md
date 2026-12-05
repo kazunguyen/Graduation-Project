@@ -1,11 +1,15 @@
 # PQVE (P_pre)
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [LAVE](../LAVE/README.md) · [Đánh giá](../evaluating/README.md)
+
 Chạy các lệnh trong WSL (Ubuntu 24.04) từ thư mục gốc repo. Mỗi thư mục output phải mới hoặc rỗng.
 
 ## Chuẩn bị
 
 ```bash
-cd /mnt/c/MY-FILES/LAB-THAY-THO/Graduation-Project
+cd <repo-root>
 python3.11 -m venv ~/venv-lave
 source ~/venv-lave/bin/activate
 python -m pip install -r PQVE/requirements.txt

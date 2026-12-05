@@ -1,5 +1,9 @@
 # Đánh giá trên tập kiểm thử
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../README.md) · [LAVE](../LAVE/README.md) · [PQVE](../PQVE/README.md)
+
 Mỗi script so sánh một cặp mô hình A, B trên tập test của Devign và ReVeal, ghi Δ(A, B) = M(A) − M(B) cho AP, AUROC, MCC kèm CI 95%.
 
 ```

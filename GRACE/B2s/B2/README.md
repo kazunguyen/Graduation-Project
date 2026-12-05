@@ -1,5 +1,9 @@
 # B2
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md)
+
 Dựng B2 trực tiếp từ donor bank đã freeze: notebook chạy retrieval một lượt từ `donors.jsonl`, CPG và cache CodeT5.
 
 Chạy các lệnh từ thư mục gốc của repo. Cài Kaggle CLI bằng `python -m pip install kaggle` và đăng nhập. Dùng Notebook Output hoặc Kaggle Dataset có file model `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`. Notebook kiểm SHA-256 của model trước khi nạp.

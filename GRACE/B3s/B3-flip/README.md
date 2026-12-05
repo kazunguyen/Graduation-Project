@@ -1,5 +1,9 @@
 # B3-flip
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../../README.md) · [Danh sách arm GRACE](../../README.md)
+
 Dùng pool B3 đã duyệt, đảo nhãn hai demo và cách gọi nhãn trong Key difference. Validation là lượt mới vì probe lịch sử chỉ chạy test. Ngưỡng kế thừa B3.
 
 Chạy các lệnh từ thư mục gốc của repo. Cài Kaggle CLI bằng `python -m pip install kaggle` và đăng nhập. Dùng Notebook Output hoặc Kaggle Dataset có file model `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`. Notebook kiểm SHA-256 của model trước khi nạp.

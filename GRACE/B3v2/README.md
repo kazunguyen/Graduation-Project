@@ -1,5 +1,9 @@
 # B3 v2: dựng lại pool cặp ví dụ đối lập và chạy nhóm arm B3
 
+**Tiếng Việt** | [English](README.en.md)
+
+[README gốc](../../README.md) · [Danh sách arm GRACE](../README.md) · [B3 cũ](../B3s/B3/README.md)
+
 Mọi kết quả B3, B3-nodiff, B3-swap và B3-flip trong khóa luận (bảng kết quả arm, Bảng RQ5, Bảng 3.4 về pool cặp) đến từ thư mục này, không phải từ lần chạy B3 cũ trong [GRACE/B3s](../B3s/B3/README.md). B3 cũ dùng một cặp cố định cho mỗi dataset nên đã được thay. Số liệu của B3 cũ vẫn nằm trong `GRACE/history/` và `GRACE/benchmarking/output/benchmark_results.json`, còn số liệu dùng trong khóa luận nằm trong [evidence/b3_deltas.json](evidence/b3_deltas.json).
 
 Chạy mọi lệnh từ thư mục gốc repo, Python 3.11, cùng môi trường với README gốc (`GRACE/shared/environment/requirements.txt`). Kết quả trung gian ghi vào `GRACE/output/b3v2/` (không đưa lên Git). Bản sao các file cần để kiểm tra lại nằm trong `evidence/`.
