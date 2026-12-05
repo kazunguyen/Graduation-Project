@@ -60,6 +60,11 @@ def paired_prompt(arm, original, spec, counter, split):
             raise ValueError(f"Expected one B2 demo header: {original['id']}")
     else:
         blocks = split_blocks(prompt)
+        if arm == 'B2-nocpg':
+            # Same target, same retrieved donor and demo text as B2; only the node/edge block of the target goes.
+            parts = [blocks['role'], blocks['code'], blocks['question']] + ([blocks['demo']] if blocks['demo'] else [])
+            prompt = '\n\n'.join([*parts, ANSWER])
+            return {**original, 'arm': arm, 'prompt': prompt, 'prompt_sha256': text_hash(prompt)}
         if arm == 'B1-full':
             converted = convert_graph(spec)
             nodes, edges = closed_prefix(converted['nodes'], converted['edges'], 40, 80)

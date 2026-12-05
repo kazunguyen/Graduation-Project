@@ -1,0 +1,5 @@
+arms:
+  - name: B2_nocpg
+    graph: none
+    demo: retrieved
+    label: true

@@ -49,7 +49,7 @@ def load_nocpg(root: Path, ds: str, split: str, ids: np.ndarray):
             if not line.strip():
                 continue
             r = json.loads(line)
-            if (r.get("dataset") != ds or r.get("split") != split or r.get("arm") != "B2_nocpg"
+            if (r.get("dataset") != ds or r.get("split") != split or r.get("arm") not in ("B2_nocpg", "B2-nocpg")
                     or int(r.get("seed", -1)) != 42 or not r.get("valid")):
                 raise ValueError(f"B2_nocpg provenance mismatch in {path}")
             rid, v = str(r["id"]), float(r["s"])

@@ -1,0 +1,48 @@
+{
+  "arm": "B2_nocpg",
+  "source": "frozen specs and reference_B2 prompt outputs",
+  "renderer": "existing shared diagnostic_kit/scripts/run_matrix.py + grace_diag.probes.render_arm; no new prompt-building code",
+  "method": "Reuse each locked target and its selected labeled train donor from B2; set graph policy to none; keep remaining prompt sections and token budget unchanged.",
+  "results": [
+    {
+      "dataset": "devign",
+      "split": "validation",
+      "targets": 2732,
+      "unique_locked_train_donors": 2493,
+      "donor_ids_match_reference_B2_all_rows": true,
+      "graph_only_prompt_changes": 2729,
+      "reference_B2_already_without_graph": 3,
+      "unexpected_prompt_changes": 0
+    },
+    {
+      "dataset": "devign",
+      "split": "test",
+      "targets": 2732,
+      "unique_locked_train_donors": 2498,
+      "donor_ids_match_reference_B2_all_rows": true,
+      "graph_only_prompt_changes": 2730,
+      "reference_B2_already_without_graph": 2,
+      "unexpected_prompt_changes": 0
+    },
+    {
+      "dataset": "reveal",
+      "split": "validation",
+      "targets": 2273,
+      "unique_locked_train_donors": 2050,
+      "donor_ids_match_reference_B2_all_rows": true,
+      "graph_only_prompt_changes": 2246,
+      "reference_B2_already_without_graph": 27,
+      "unexpected_prompt_changes": 0
+    },
+    {
+      "dataset": "reveal",
+      "split": "test",
+      "targets": 2274,
+      "unique_locked_train_donors": 2071,
+      "donor_ids_match_reference_B2_all_rows": true,
+      "graph_only_prompt_changes": 2251,
+      "reference_B2_already_without_graph": 23,
+      "unexpected_prompt_changes": 0
+    }
+  ]
+}

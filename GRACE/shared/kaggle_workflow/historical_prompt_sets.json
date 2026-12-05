@@ -47,6 +47,12 @@
     "records_sha256": "4679632cec8ecb4135598596b0a07e6e98a023f7ae179b582d011a90d92e1e3f",
     "source": "runs/final/devign/test/B2-labelonly/42/records.jsonl"
   },
+  "test|devign|B2-nocpg|42": {
+    "count": 2732,
+    "prompt_set_sha256": "2e8a78ec4be635732cd112a15f9fa01064c0d35d3991bfc9f026e5f2cd3816a7",
+    "records_sha256": "f82fcf93782cff14e82da6e5429651280e9e4d4faadf20d8fa406320d28709fc",
+    "source": "GRACE/B2s/B2-nocpg/kaggle_test_output/devign/b2_nocpg_devign_test/devign/test/records.jsonl"
+  },
   "test|devign|B2-nolabel|42": {
     "count": 2732,
     "prompt_set_sha256": "a06ddc2d6caa4a1475a45c60e77ac9e2195a02d3cda5cb0ad1e2b3e61c70e4aa",
@@ -154,6 +160,12 @@
     "prompt_set_sha256": "a2a6c540a8b5e115605d31e64cfb9619338302682a15e91e5a06efc7f7ff809c",
     "records_sha256": "938a3b16aee978788606be6b51ecd1bcbf92988186f3ba18381ca5d16194fd45",
     "source": "runs/final/reveal/test/B2-labelonly/42/records.jsonl"
+  },
+  "test|reveal|B2-nocpg|42": {
+    "count": 2274,
+    "prompt_set_sha256": "b5cf9c2f3bacf947b6306820d5953accdfc9233197ef902bd87fdb0e5e744f35",
+    "records_sha256": "2dd8f7d744a8b554596de6478043fcaf922f82e0982b83ad447cb4da97fcc05f",
+    "source": "GRACE/B2s/B2-nocpg/kaggle_test_output/reveal/b2_nocpg_reveal_test/reveal/test/records.jsonl"
   },
   "test|reveal|B2-nolabel|42": {
     "count": 2274,
@@ -263,6 +275,12 @@
     "records_sha256": "e727b2e226e5a18cd3d4e7ed9090cc06907f13d8cffd1e597c58509129ee5db3",
     "source": "runs/final/devign/validation/B2-labelonly/42/records.jsonl"
   },
+  "validation|devign|B2-nocpg|42": {
+    "count": 2732,
+    "prompt_set_sha256": "1d896ec0be025c4636481d089b9fb2a757b6f11ebe4bdaddf7babca581961534",
+    "records_sha256": "590865a2da2af9a6ed4a7d1383915a2c93c025eee02e1e9853a63774a48bae84",
+    "source": "GRACE/B2s/B2-nocpg/validation_outputs/devign/b2_nocpg_devign_validation/devign/validation/records.jsonl"
+  },
   "validation|devign|B2-nolabel|42": {
     "count": 2732,
     "prompt_set_sha256": "caf69dd17dc1754f6193aa15ec494ca60379bfc54cef0efd14fe788453adea10",
@@ -358,6 +376,12 @@
     "prompt_set_sha256": "25ceed3920869fa976a6f6fcd90e74086aa049f41836610ba99f52a27f21e3f8",
     "records_sha256": "5441623540ffe13bf76fd23f43275f02cd484aa17e6c9257e52f9f2223cea8b7",
     "source": "runs/final/reveal/validation/B2-labelonly/42/records.jsonl"
+  },
+  "validation|reveal|B2-nocpg|42": {
+    "count": 2273,
+    "prompt_set_sha256": "7277242092adbb5ff6d3f609117e18e1788124868140af64ea46fad90ed40b22",
+    "records_sha256": "7b06b1a4469437ba35534e1c52b71f3ed763168b0151131bb351a252daf36968",
+    "source": "GRACE/B2s/B2-nocpg/validation_outputs/reveal/b2_nocpg_reveal_validation/reveal/validation/records.jsonl"
   },
   "validation|reveal|B2-nolabel|42": {
     "count": 2273,

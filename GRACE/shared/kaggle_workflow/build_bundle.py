@@ -12,10 +12,13 @@ from workflow_io import ARMS, COUNTS, SPLITS, digest, frozen_labels, groups, key
 HERE = Path(__file__).resolve().parent
 RUNTIME_FILES = ('kaggle_setup.py', 'kaggle_run.py', 'workflow_io.py', 'grace_runtime_contract.py',
                  'b3_native_runtime.py', 'inference_runtime_lock.json')
+# Arms staged here but kept out of workflow_io.ARMS: workflow_io.py ships inside every bundle, so editing it would
+# change the bundle hashes of the historical arms. B2-nocpg is the B2 prompt without the target CPG (RQ1).
+EXTRA_ARMS = ('B2-nocpg',)
 
 
 def build(arm, split, arm_dir, output, owner, model_dataset, settings):
-    if arm not in ARMS or split not in SPLITS:
+    if arm not in ARMS + EXTRA_ARMS or split not in SPLITS:
         raise ValueError(f'Unknown arm or split: {arm}/{split}')
     model_kernel = settings.get('model_kernel')
     if not re.fullmatch(r'[a-z0-9-]+', owner) or bool(model_dataset) == bool(model_kernel):
