@@ -12,7 +12,9 @@ Arm-specific inference output instructions live with each arm. All imported reco
 - [B2-rand](B2s/B2-rand/README.md)
 - [B2-nolabel](B2s/B2-nolabel/README.md)
 - [B2-labelonly](B2s/B2-labelonly/README.md)
-- [B3](B3s/B3/README.md)
+- [B2-nocpg](B2s/B2-nocpg/README.md) (chạy sau, cho RQ1)
+- [B3 v2](B3v2/README.md): lần dựng lại pool và chạy lại bốn arm B3, là nguồn số liệu B3 trong khóa luận
+- [B3](B3s/B3/README.md) (lần chạy cũ, một cặp cố định)
 - [B3-nodiff](B3s/B3-nodiff/README.md)
 - [B3-swap](B3s/B3-swap/README.md)
 - [B3-flip](B3s/B3-flip/README.md)

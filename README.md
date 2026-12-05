@@ -189,6 +189,22 @@ Mỗi arm chạy theo cùng thứ tự: dựng bundle riêng của arm → chạ
 
   Input: `benchmark_results.json` và `inputs.parquet`. Output: `GRACE/benchmarking/output/arm_deltas.json` (ΔAP/ΔAUROC/ΔMCC kèm CI 95% cho 9 cặp arm và tỷ lệ đổi dự đoán của B2-flip, B2-rep so với B2). Đã có sẵn trong repo.
 
+- **Tính delta B2 − B2-nocpg và so với bộ phân loại hằng (RQ1):** chạy sau lệnh trên, cần thêm records và ngưỡng của B2-nocpg trong [GRACE/B2s/B2-nocpg](GRACE/B2s/B2-nocpg/README.md) (đã có sẵn trong repo):
+
+  ```bash
+  python GRACE/benchmarking/compute_constant_nocpg.py
+  ```
+
+  Output: `GRACE/benchmarking/output/constant_nocpg_deltas.json` (B2 − B2-nocpg, B2 và B0 so với bộ luôn đoán có lỗ hổng và bộ luôn đoán không có lỗ hổng, cùng bootstrap như trên). Đã có sẵn trong repo.
+
+- **Tính delta nhóm B3 (RQ5):** các số liệu B3 trong khóa luận đến từ lần dựng lại pool cặp đối lập ở [GRACE/B3v2](GRACE/B3v2/README.md), không phải từ các dòng B3 trong `benchmark_results.json` (đó là lần chạy B3 cũ với một cặp cố định). Chạy:
+
+  ```bash
+  python GRACE/B3v2/compute_b3_deltas.py
+  ```
+
+  Output: [GRACE/B3v2/evidence/b3_deltas.json](GRACE/B3v2/evidence/b3_deltas.json), gồm metric test của bốn arm B3 và hiệu số với B0, B1, B2 và giữa các biến thể B3. Đã có sẵn trong repo.
+
 ### Thứ tự chạy của các arm
 
 Chạy theo thứ tự dưới đây. Mỗi arm vẫn có đủ bốn bước riêng: dựng bundle → validation → khóa ngưỡng → test.
@@ -196,7 +212,8 @@ Chạy theo thứ tự dưới đây. Mỗi arm vẫn có đủ bốn bước ri
 1. **B2 trước, rồi các arm biến thể của B2.** Tạo prompt cache bằng retrieval trực tiếp từ donor bank đã freeze, rồi chạy validation, khóa ngưỡng B2 và test. B2 không phụ thuộc prediction hay output inference của arm khác. B2-nolabel, B2-labelonly, B2-rand, B2-flip và B2-rep dùng prompt/spec B2 làm đầu vào; B2-rand còn lấy donor ngẫu nhiên từ cùng donor bank freeze. B2-flip và B2-rep kế thừa ngưỡng B2 nên chỉ dựng bundle test sau khi ngưỡng B2 đã khóa.
 2. **B0.** Độc lập với prediction/cache inference của các arm khác; chỉ cần dataset đã freeze. Có thể chạy sau B2 như thứ tự đề xuất.
 3. **B1, rồi B1-full và B1-shuf.** Các arm B1 lấy query spec/CPG từ cache B2 nhưng không dùng prediction B2. B1-shuf còn cần prompt B1 và donor bank freeze để lấy graph thay thế; chạy B1 trước B1-shuf.
-4. **B3, rồi B3-nodiff, B3-swap và B3-flip.** Nhóm này không phụ thuộc output inference B0/B1/B2; cần query specs CPG và pool contrastive đã duyệt theo README B3. B3-swap và B3-flip dùng cùng pool/prompt B3 và kế thừa ngưỡng B3; khóa B3 validation trước khi dựng test của hai arm này. B3-nodiff dùng pool một cặp đã khóa riêng theo quy trình B3.
+4. **B3, rồi B3-nodiff, B3-swap và B3-flip.** Nhóm này không phụ thuộc output inference B0/B1/B2; cần query specs CPG và pool contrastive đã duyệt theo README B3. B3-swap và B3-flip dùng cùng pool/prompt B3 và kế thừa ngưỡng B3; khóa B3 validation trước khi dựng test của hai arm này. B3-nodiff dùng pool một cặp đã khóa riêng theo quy trình B3. Kết quả B3 dùng trong khóa luận đến từ lần dựng lại pool và chạy lại cả bốn arm theo [GRACE/B3v2/README.md](GRACE/B3v2/README.md). Để tái lập số liệu của khóa luận, chạy nhóm B3 theo README đó thay cho quy trình B3 cũ.
+5. **B2-nocpg (chạy sau, cho RQ1).** Dùng prompt B2 của từng ID, chỉ bỏ khối nút và cạnh CPG của hàm đích, khóa ngưỡng riêng. Hướng dẫn trong [GRACE/B2s/B2-nocpg/README.md](GRACE/B2s/B2-nocpg/README.md).
 
 Trong từng nhóm, chỉ những phụ thuộc nêu trên mới buộc phải chờ output/threshold của arm gốc; không dùng metric test để dựng hay chọn prompt.
 
@@ -206,8 +223,9 @@ Trong từng nhóm, chỉ những phụ thuộc nêu trên mới buộc phải c
 |---|---|
 | B0 | [B0](GRACE/B0/README.md) |
 | B1 | [B1](GRACE/B1s/B1/README.md), [B1-full](GRACE/B1s/B1-full/README.md), [B1-shuf](GRACE/B1s/B1-shuf/README.md) |
-| B2 | [B2](GRACE/B2s/B2/README.md), [B2-flip](GRACE/B2s/B2-flip/README.md), [B2-rep](GRACE/B2s/B2-rep/README.md), [B2-rand](GRACE/B2s/B2-rand/README.md), [B2-nolabel](GRACE/B2s/B2-nolabel/README.md), [B2-labelonly](GRACE/B2s/B2-labelonly/README.md) |
-| B3 | [B3](GRACE/B3s/B3/README.md), [B3-nodiff](GRACE/B3s/B3-nodiff/README.md), [B3-swap](GRACE/B3s/B3-swap/README.md), [B3-flip](GRACE/B3s/B3-flip/README.md) |
+| B2 | [B2](GRACE/B2s/B2/README.md), [B2-flip](GRACE/B2s/B2-flip/README.md), [B2-rep](GRACE/B2s/B2-rep/README.md), [B2-rand](GRACE/B2s/B2-rand/README.md), [B2-nolabel](GRACE/B2s/B2-nolabel/README.md), [B2-labelonly](GRACE/B2s/B2-labelonly/README.md), [B2-nocpg](GRACE/B2s/B2-nocpg/README.md) |
+| B3 (lần chạy dùng trong khóa luận) | [B3 v2: pool, prompt, Kaggle và bootstrap cho cả bốn arm](GRACE/B3v2/README.md) |
+| B3 (lần chạy cũ, một cặp cố định) | [B3](GRACE/B3s/B3/README.md), [B3-nodiff](GRACE/B3s/B3-nodiff/README.md), [B3-swap](GRACE/B3s/B3-swap/README.md), [B3-flip](GRACE/B3s/B3-flip/README.md) |
 
 ### Raw response từ các lần chạy arm thực tế
 
@@ -401,6 +419,17 @@ Tính AP/AUROC/MCC và Δ kèm CI 95% cho từng cặp mô hình. Chạy sau khi
 
 - **Output:** `evaluating/results/pen1/` (JSON từng phép so sánh, `summary.md`) và `evaluating/results/pen1/benchmark.json`.
 
+## Số liệu mô tả trong khóa luận
+
+Các con số mô tả không do script đánh giá nào khác sinh ra (kích thước và tỷ lệ dương của từng split trước và sau làm sạch, số cặp của pool B3, tỷ lệ dự đoán dương ở ngưỡng 0,5 của B1, B2, B3, AUROC của các mô hình SUP trên validation, ví dụ `devign:test:21385` ở Hình 4.1, hệ số $C$ và ngưỡng đã khóa của LAVE, PQVE) được tính lại từ file trong repo bằng [evaluating/report_facts.py](evaluating/report_facts.py). Chạy sau Phần II, III và sau khi có [GRACE/B3v2/evidence](GRACE/B3v2/evidence):
+
+```bash
+python evaluating/report_facts.py
+```
+
+- **Input:** `inputs.parquet`, freeze trong `GRACE/output/research_freeze_20261101/`, `GRACE/B3v2/evidence/`, output của LAVE và PQVE.
+- **Output:** [evaluating/results/pen1/report_facts.json](evaluating/results/pen1/report_facts.json). Đã có sẵn trong repo.
+
 # V. Kết quả
 
 Số liệu dưới đây lấy từ các file benchmark do code của từng bước tạo ra, nằm trong thư mục dự án.
@@ -579,3 +608,18 @@ Danh sách tệp (SHA-256, kích thước) mà các bảng ở Phần V, VI, VII
 # VIII. Mốc có giám sát, PQVE-B2 và routing
 
 Hướng dẫn chạy và kết quả: [Complementarity/README.md](Complementarity/README.md).
+
+# IX. Phân tích phụ về SUP-LR
+
+Các script trong [LAVE_vs_SUP/](LAVE_vs_SUP/) chỉ đọc điểm đã khóa, không huấn luyện lại mô hình. Chạy trong WSL từ thư mục gốc repo, sau Phần II–IV và Phần VIII (cần các mốc SUP của `Complementarity/`):
+
+```bash
+source ~/venv-lave/bin/activate
+python LAVE_vs_SUP/lave_vs_sup.py            # LAVE − SUP-LR và LAVE − SUP-MLP, bootstrap như Phần IV
+python LAVE_vs_SUP/why_sup_beats_b2.py       # chẩn đoán vì sao SUP-LR hơn B2 trên test
+python LAVE_vs_SUP/embedding_geometry.py     # vector CodeT5 có gom các hàm cùng commit của Devign hay không
+python LAVE_vs_SUP/reveal_source_check.py    # phân tích tương ứng trên ReVeal theo source_id
+```
+
+- **Output:** [LAVE_vs_SUP/results/lave_vs_sup.json](LAVE_vs_SUP/results/lave_vs_sup.json), [summary.md](LAVE_vs_SUP/results/summary.md) và [why_sup_beats_b2.json](LAVE_vs_SUP/results/why_sup_beats_b2.json). Hai script cuối chỉ in kết quả ra màn hình.
+- Số liệu SUP-LR − B2 và phần tách theo commit ở Mục "Các kết quả chẩn đoán khác" của Chương 3 lấy từ `evaluating/model_comparison/sup_lr_vs_b2.py` và `sup_lr_vs_b2_by_commit.py` (Phần V, mục 4.1), không từ thư mục này.

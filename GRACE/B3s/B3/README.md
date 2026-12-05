@@ -1,5 +1,7 @@
 # B3
 
+> Đây là lần chạy B3 cũ. Số liệu B3, B3-nodiff, B3-swap và B3-flip trong khóa luận đến từ lần dựng lại pool và chạy lại ở [GRACE/B3v2](../../B3v2/README.md).
+
 Dùng specs theo split và pool cặp TRAIN được hai reviewer xác nhận. Chọn pool đúng release Devign và ReVeal.
 
 Chạy các lệnh từ thư mục gốc của repo. Cài Kaggle CLI bằng `python -m pip install kaggle` và đăng nhập. Dùng Notebook Output hoặc Kaggle Dataset có file model `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`. Notebook kiểm SHA-256 của model trước khi nạp.
