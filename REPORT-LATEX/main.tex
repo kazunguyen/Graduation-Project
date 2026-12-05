@@ -15,6 +15,7 @@
 
 \usepackage{graphicx}
 \usepackage{tikz}
+\usetikzlibrary{calc}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array,longtable}
@@ -33,9 +34,20 @@
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 
-\begin{document}
+% Hỗ trợ @IEEEtranBSTCTL trong lớp report để không thay tên tác giả lặp lại bằng gạch ngang (------).
+\makeatletter
+\def\bstctlcite{\@ifnextchar[{\@bstctlcite}{\@bstctlcite[@auxout]}}
+\def\@bstctlcite[#1]#2{\@bsphack
+  \@for\@citeb:=#2\do{%
+    \edef\@citeb{\expandafter\@firstofone\@citeb}%
+    \if@filesw\immediate\write\csname #1\endcsname{\string\citation{\@citeb}}\fi}%
+  \@esphack}
+\makeatother
 
-\newgeometry{top=2.5cm,bottom=3cm,left=2.5cm,right=2.5cm}
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\newgeometry{top=2.8cm,bottom=3.0cm,left=3.0cm,right=2.0cm}
 \input{cover}
 \restoregeometry
 
@@ -44,7 +56,7 @@
 
 \chapter*{Lời cam đoan}
 \addcontentsline{toc}{chapter}{Lời cam đoan}
-Em xin cam đoan khóa luận này là kết quả nghiên cứu do em thực hiện dưới sự hướng dẫn của TS. Nguyễn Đại Thọ. Những nội dung, số liệu và kết quả trong khóa luận được trình bày trung thực. Các ý tưởng, phương pháp, dữ liệu và kết quả tham khảo từ công trình khác đều được trích dẫn và ghi rõ trong danh mục tài liệu tham khảo. Em xin chịu trách nhiệm về lời cam đoan này.
+Em là Nguyễn Quang Dũng, mã sinh viên 23021497, sinh viên lớp QH-2023-I/CQ-I-CS3, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội. Em xin cam đoan khóa luận này là kết quả nghiên cứu do em thực hiện dưới sự hướng dẫn của TS. Nguyễn Đại Thọ. Những nội dung, số liệu và kết quả trong khóa luận được trình bày trung thực. Các ý tưởng, phương pháp, dữ liệu và kết quả tham khảo từ công trình khác đều được trích dẫn và ghi rõ trong danh mục tài liệu tham khảo. Em xin chịu trách nhiệm về lời cam đoan này.
 
 \vspace{1cm}
 \begin{flushright}
@@ -58,7 +70,7 @@ Nguyễn Quang Dũng
 
 \chapter*{Lời cảm ơn}
 \addcontentsline{toc}{chapter}{Lời cảm ơn}
-Em xin chân thành cảm ơn TS. Nguyễn Đại Thọ đã tận tình định hướng, góp ý và hỗ trợ em trong quá trình thực hiện khóa luận. Những trao đổi chuyên môn và nhận xét của thầy/cô giúp em hiểu rõ hơn bài toán, phương pháp nghiên cứu và cách đánh giá kết quả.
+Em xin chân thành cảm ơn TS. Nguyễn Đại Thọ đã tận tình định hướng, góp ý và hỗ trợ em trong quá trình thực hiện khóa luận. Những trao đổi chuyên môn và nhận xét của thầy giúp em hiểu rõ hơn bài toán, phương pháp nghiên cứu và cách đánh giá kết quả.
 
 Em xin cảm ơn các thầy cô của Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội đã trang bị cho em kiến thức và nền tảng cần thiết. Em cũng xin cảm ơn các anh chị, bạn bè và các thành viên trong nhóm nghiên cứu đã hỗ trợ, trao đổi tài liệu và góp ý trong quá trình thực hiện đề tài.
 
@@ -66,7 +78,7 @@ Cuối cùng, em xin gửi lời cảm ơn tới gia đình và những người
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Mô hình ngôn ngữ lớn (LLM) với học trong ngữ cảnh là một hướng phát hiện lỗ hổng mã nguồn không cần huấn luyện lại mô hình. GRACE là một phương pháp tiêu biểu của hướng này, đưa đồ thị thuộc tính mã và ví dụ minh họa được truy xuất vào prompt, và báo cáo kết quả vượt các phương pháp học sâu trên GPT-4. Tuy nhiên, chưa rõ những kết quả này có lặp lại được trên các LLM khác hay không, cũng như thành phần nào của prompt thực sự giúp LLM phân biệt hàm có lỗ hổng.
+Mô hình ngôn ngữ lớn (LLM) với In-context Learning là một hướng phát hiện lỗ hổng mã nguồn không cần huấn luyện lại mô hình. GRACE là một phương pháp tiêu biểu của hướng này, đưa đồ thị thuộc tính mã và ví dụ minh họa được truy xuất vào prompt, và báo cáo kết quả vượt các phương pháp học sâu trên GPT-4. Tuy nhiên, chưa rõ những kết quả này có lặp lại được trên các LLM khác hay không, cũng như thành phần nào của prompt thực sự giúp LLM phân biệt hàm có lỗ hổng.
 
 Khóa luận tái lập GRACE trên LLM mã nguồn mở Qwen3-Coder với hai bộ dữ liệu Devign và ReVeal, rồi chẩn đoán vai trò của từng thành phần prompt qua 15 cấu hình prompt có kiểm soát, đánh giá bằng khoảng tin cậy bootstrap ghép cặp và biên lợi ích đặt trước. Kết quả của bài báo gốc không được tái lập: prompt GRACE đầy đủ không xếp hạng tốt hơn prompt chỉ có mã nguồn, với cận trên khoảng tin cậy 95\% của chênh lệch AUROC nhỏ hơn 0,02 trên cả hai bộ dữ liệu, còn đồ thị và ví dụ chủ yếu làm dịch chuyển điểm dự đoán. Ngược lại, chỉ đảo nhãn của ví dụ đã làm thay đổi dự đoán ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lặp cùng một prompt không làm thay đổi dự đoán nào.
 
@@ -74,7 +86,7 @@ Từ quan sát này, khóa luận đề xuất LAVE (LLM-Augmented Vulnerability
 
 Kết quả cho thấy phản ứng của LLM trước những thay đổi của prompt, vốn bị GRACE bỏ qua, là một nguồn tín hiệu có ích cho việc phát hiện lỗ hổng. Các kết luận được giới hạn trong checkpoint Qwen3-Coder, cách dựng prompt và hai bộ dữ liệu đã thử nghiệm.
 
-\noindent\textbf{Từ khóa:} phát hiện lỗ hổng phần mềm; mô hình ngôn ngữ lớn; học trong ngữ cảnh; tái lập nghiên cứu; GRACE; meta-learner.
+\noindent\textbf{Từ khóa:} phát hiện lỗ hổng phần mềm; mô hình ngôn ngữ lớn; In-context Learning; tái lập nghiên cứu; GRACE; meta-learner.
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
@@ -137,7 +149,7 @@ PDG & Program Dependence Graph & Đồ thị phụ thuộc chương trình. \\
 PQVE & Pre-Queries Vulnerability Evaluator & Mô hình logistic đối chứng với LAVE chỉ dùng 34 đặc trưng nền, không dùng các tín hiệu từ LLM \\
 ReLU & Rectified Linear Unit & Hàm kích hoạt ReLU. \\
 ROC & Receiver Operating Characteristic & Đặc trưng hoạt động của bộ phân loại. \\
-RQ & Research Question & Câu hỏi nghiên cứu; khóa luận dùng các mã RQ1 đến RQ4. \\
+RQ & Research Question & Câu hỏi nghiên cứu; khóa luận dùng các mã RQ1 đến RQ6. \\
 SGD & Stochastic Gradient Descent & Phương pháp giảm gradient ngẫu nhiên. \\
 SHA-256 & Secure Hash Algorithm 256-bit & Hàm băm thuộc họ SHA, tạo giá trị băm 256 bit. \\
 SRC-34 & Source Code - 34 & Bộ 34 đặc trưng nền: 8 cột SUP/gate từ embedding CodeT5 và 26 chỉ số tĩnh của mã. Đây đều là những đặc trưng tính được khi chỉ có mã nguồn thô \\

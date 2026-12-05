@@ -2,34 +2,44 @@
 
 \section{Từ kết quả chẩn đoán đến ý tưởng cải tiến}\label{sec:lave_xuatphat}
 
-Từ kết quả nghiên cứu ở chương 2, em nhận thấy có ba hướng tiếp cận có liên quan đến bài toán: hướng đầu tiên là phát hiện lỗ hổng từ đặc trưng của mã nguồn, gồm các chỉ số tĩnh và các bộ phân loại có giám sát trên vector biểu diễn của mã. Hướng này rẻ, nhanh và học được từ nhãn của tập huấn luyện, nhưng không dùng được tri thức rộng của LLM. Hướng thứ hai là in-context learning, đưa đồ thị và ví dụ truy xuất vào prompt rồi lấy câu trả lời cuối cùng của LLM làm kết quả như với GRACE. Tuy nhiên, các nghiên cứu về in-context learning lại cho thấy nhãn của ví dụ có thể làm đổi dự đoán của mô hình lớn \cite{Min2022Rethinking,Wei2023Larger}, tức câu trả lời của LLM phụ thuộc vào cả những thành phần không nói gì về hàm đang xét. Hướng thứ ba là kết hợp điểm của nhiều bộ phân loại, mỗi bộ phân loại cung cấp thêm tín hiệu về hàm từ một khía cạnh khác nhau. Stacking chỉ đòi hỏi mỗi bộ cơ sở cho ra một điểm trên từng hàm, không đòi hỏi bộ cơ sở phải là mô hình học máy theo nghĩa hẹp \cite{Wolpert1992Stacked}, nên điểm mà LLM cho ở một cấu hình prompt cũng có thể được dùng như đầu ra của một bộ phân loại cơ sở. Nhờ vậy, hướng này có thể tận dụng cả hai hướng trước để tạo ra một bộ phát hiện mã nguồn có lỗ hổng mạnh hơn.
+Từ kết quả nghiên cứu ở chương 2, em nhận thấy có ba hướng tiếp cận có liên quan đến bài toán. Hướng đầu tiên là phát hiện lỗ hổng từ đặc trưng của mã nguồn, gồm các chỉ số tĩnh và các bộ phân loại có giám sát trên vector biểu diễn của mã. Hướng này rẻ, nhanh và học được từ nhãn của tập huấn luyện, nhưng không dùng được tri thức rộng của LLM. Hướng thứ hai là In-context Learning, đưa đồ thị và ví dụ truy xuất vào prompt rồi lấy câu trả lời cuối cùng của LLM làm kết quả như với GRACE. Tuy nhiên, các nghiên cứu về In-context Learning lại cho thấy nhãn của ví dụ có thể làm đổi dự đoán của mô hình lớn \cite{Min2022Rethinking,Wei2023Larger}, tức câu trả lời của LLM phụ thuộc vào cả những thành phần không nói gì về hàm đang xét. Hướng thứ ba là kết hợp điểm của nhiều bộ phân loại, mỗi bộ phân loại cung cấp thêm tín hiệu về hàm từ một khía cạnh khác nhau. Stacking chỉ đòi hỏi mỗi bộ cơ sở cho ra một điểm trên từng hàm, không đòi hỏi bộ cơ sở phải là mô hình học máy theo nghĩa hẹp \cite{Wolpert1992Stacked}, nên điểm mà LLM cho ở một cấu hình prompt cũng có thể được dùng như đầu ra của một bộ phân loại cơ sở. Nhờ vậy, hướng này có thể tận dụng cả hai hướng trước để tạo ra một bộ phát hiện mã nguồn có lỗ hổng mạnh hơn.
 
-Kết quả tái lập ở chương 3 cho em ba kết luận. Thứ nhất, prompt đầy đủ của GRACE (B2) không xếp hạng tốt hơn prompt chỉ có mã nguồn (B0): cận trên CI 95\% của $\Delta$AUROC(B2, B0) nhỏ hơn biên 0,02 trên cả Devign và ReVeal (RQ1, Mục~\ref{sec:ketqua_rq}). Ở RQ4, so với prompt chưa có ví dụ (B1), ví dụ truy xuất chỉ làm tăng tỷ lệ hàm bị dự đoán có lỗ hổng chứ không làm xếp hạng tốt hơn, tức tác động của nó là dịch chuyển điểm. Thứ hai, khi giữ nguyên mọi thứ và chỉ đảo nhãn của ví dụ (B2-flip), dự đoán đổi ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lại đúng prompt B2 (B2-rep) không đổi dự đoán nào trong 5.006 hàm. Điều đó chứng tỏ điểm dự đoán của LLM thay đổi theo nhãn của ví dụ, và sự thay đổi đó không do tính ngẫu nhiên của LLM (RQ2). Thứ ba, một bộ phân loại có giám sát đơn giản trên vector CodeT5 (SUP-LR) có MCC cao hơn B2 khoảng 0,14 đến 0,18 (Mục~\ref{sec:chandoan_khac}) \cite{KQSupLrB2}, tức trong thiết lập này, một bộ phân loại rẻ trên đặc trưng của mã cho kết quả tốt hơn GRACE.
+Kết quả tái lập ở chương 3 cho em ba kết luận. Thứ nhất, prompt đầy đủ của GRACE (B2) không xếp hạng tốt hơn prompt chỉ có mã nguồn (B0), với cận trên CI 95\% của $\Delta$AUROC(B2, B0) nhỏ hơn biên 0,02 trên cả Devign và ReVeal (RQ1, Mục~\ref{sec:ketqua_rq}). Ở RQ4, so với prompt chưa có ví dụ (B1), ví dụ truy xuất chỉ làm tăng tỷ lệ hàm bị dự đoán có lỗ hổng chứ không làm xếp hạng tốt hơn, tức tác động của nó là dịch chuyển điểm. Thứ hai, khi giữ nguyên mọi thứ và chỉ đảo nhãn của ví dụ (B2-flip), dự đoán đổi ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lại đúng prompt B2 (B2-rep) không đổi dự đoán nào trong 5.006 hàm. Điều đó chứng tỏ điểm dự đoán của LLM thay đổi theo nhãn của ví dụ, và sự thay đổi đó không do tính ngẫu nhiên của LLM (RQ2). Thứ ba, một bộ phân loại có giám sát đơn giản trên vector CodeT5 (SUP-LR) có MCC cao hơn B2 khoảng 0,14 đến 0,18 (Mục~\ref{sec:chandoan_khac}) \cite{KQSupLrB2}, tức trong thiết lập này, một bộ phân loại rẻ trên đặc trưng của mã cho kết quả tốt hơn GRACE.
 
 Ba kết luận trên dẫn đến câu hỏi nghiên cứu RQ6. Trong phạm vi nghiên cứu này, điểm dự đoán của GRACE không thay đổi theo chiều mà bài báo gốc đưa ra, vì thêm đồ thị hay ví dụ không làm LLM xếp hạng tốt hơn, nhưng điểm vẫn thay đổi rõ khi một thành phần của prompt thay đổi. RQ6 hỏi chính những thay đổi đó có cung cấp thêm tín hiệu để dự đoán một hàm có lỗ hổng hay không, và có thể dùng các tín hiệu đó cùng với đặc trưng của mã nguồn để xây dựng một meta-learner nhận biết mã nguồn có lỗ hổng tốt hơn hay không. Câu hỏi này ứng với câu hỏi thứ năm ở mục 1.2.
 
 Câu hỏi nghiên cứu trên đã dẫn em đến cải tiến đề xuất trong chương này, gọi là LAVE.
 
-LAVE là viết tắt của LLM-Augmented Vulnerability Evaluator, tức bộ đánh giá lỗ hổng được tăng cường bằng LLM. Về bản chất, LAVE là một meta-learner theo nghĩa của stacking (Mục 2.3.1). LAVE không tự đọc mã hay tự gọi LLM để đưa ra kết luận, mà nhận các tín hiệu đã có về một hàm rồi học cách gộp chúng thành xác suất hàm có lỗ hổng. Các tín hiệu này đến từ ba nguồn: các chỉ số tĩnh đếm trực tiếp trên mã nguồn, điểm của các bộ phân loại có giám sát đã huấn luyện trên tập train, và quan trọng nhất là các tín hiệu từ LLM, tức điểm mà LLM cho trên các arm GRACE khác nhau ở Chương 3. Cụm ``LLM-Augmented'' trong tên chỉ nguồn thứ ba. Nếu bỏ nguồn này, LAVE chỉ còn là một bộ phân loại trên đặc trưng của mã, cũng chính là mô hình đối chứng PQVE được trình bày ở Mục~\ref{sec:lave_pqve}. Chi tiết em xin được trình bày ở những mục tiếp theo.
+LAVE là viết tắt của LLM-Augmented Vulnerability Evaluator, tức bộ đánh giá lỗ hổng được tăng cường bằng LLM. Về bản chất, LAVE là một meta-learner theo nghĩa của stacking (Mục 2.3.1). LAVE không tự đọc mã hay tự gọi LLM để đưa ra kết luận, mà nhận các tín hiệu đã có về một hàm rồi học cách gộp chúng thành xác suất hàm có lỗ hổng. Các tín hiệu này đến từ ba nguồn: các chỉ số tĩnh đếm trực tiếp trên mã nguồn, điểm của các bộ phân loại có giám sát đã huấn luyện trên split train, và quan trọng nhất là các tín hiệu từ LLM, tức điểm mà LLM cho trên các arm GRACE khác nhau ở Chương 3. Cụm ``LLM-Augmented'' trong tên chỉ nguồn thứ ba. Nếu bỏ nguồn này, LAVE chỉ còn là một bộ phân loại trên đặc trưng của mã, cũng chính là mô hình đối chứng PQVE được trình bày ở Mục~\ref{sec:lave_pqve}. Chi tiết em xin được trình bày ở những mục tiếp theo.
+
+\section{Điểm khác biệt của LAVE so với các nghiên cứu liên quan}\label{sec:lave_khacbiet}
+
+LAVE dựa trên cả ba hướng đã trình bày ở Chương~2, nhưng khác các phương pháp gần nhất ở cách dùng LLM.
+
+So với các phương pháp dùng đặc trưng của mã nguồn ở Mục~\ref{sec:dactrung_ma}, LAVE giữ nguyên các đặc trưng đó làm nền, gồm các chỉ số tĩnh và điểm của các bộ phân loại có giám sát trên vector CodeT5, trên TF-IDF và trên chính các chỉ số tĩnh, rồi bổ sung thêm thông tin từ LLM. Vì vậy, mô hình đối chứng tự nhiên của LAVE là chính mô hình chỉ dùng các đặc trưng này, tức PQVE ở Mục~\ref{sec:lave_pqve}.
+
+So với GRACE và các phương pháp In-context Learning ở Mục~\ref{sec:llm_phathien}, LAVE không tìm cách dựng một prompt tốt hơn. GRACE chỉ dùng câu trả lời của LLM trên một prompt duy nhất cho mỗi hàm. LAVE dùng lại các arm ở Chương~3, trong đó một thành phần của prompt được thay đổi có kiểm soát, chẳng hạn đảo hoặc bỏ nhãn của ví dụ minh họa, rồi lấy cả điểm của từng arm lẫn mức thay đổi điểm giữa các arm trên cùng một hàm làm tín hiệu dự đoán. Các nghiên cứu của Min và cộng sự hay Wei và cộng sự \cite{Min2022Rethinking,Wei2023Larger} xem phản ứng của mô hình với nhãn của ví dụ là một tính chất cần giải thích, hoặc một điểm yếu cần tránh. LAVE xem phản ứng đó là một nguồn thông tin về hàm đang xét.
+
+So với các phương pháp kết hợp điểm ở Mục~\ref{sec:kethop_diem} như EnStack \cite{Ridoy2024EnStack}, vốn gộp đầu ra của nhiều mô hình khác nhau trên cùng một đầu vào, LAVE ngoài điểm của các bộ phân loại trên mã còn gộp phản ứng của cùng một LLM trước nhiều phiên bản prompt có kiểm soát của cùng một hàm. LAVE cũng thêm các biến tích tương tác giữa ba số đo độ nhạy và 34 đặc trưng nền, để cùng một mức thay đổi điểm có thể được đánh giá khác nhau tùy theo hàm. Hồi quy logistic có regularization chỉ là công cụ để hiện thực ý tưởng này, không phải đóng góp của khóa luận. Trong phạm vi các tài liệu đã khảo sát, chưa thấy công trình phát hiện lỗ hổng nào dùng độ nhạy của điểm LLM trước các thay đổi của prompt làm đặc trưng dự đoán.
 
 \section{Kiến trúc mô hình cải tiến}\label{sec:lave_pipeline}
 
 Thành phần đầu tiên của LAVE là các tín hiệu từ GRACE. LAVE không sửa LLM, không tinh chỉnh LLM và cũng không tìm một prompt tốt hơn cho GRACE. Mỗi arm ở Chương 3 là prompt của GRACE với một thành phần được giữ, bỏ hoặc thay đổi, nên khi LLM chấm cùng một hàm qua các arm, ta có nhiều điểm của cùng hàm đó dưới các phiên bản prompt có kiểm soát. Theo cách nhìn này, LLM đóng vai một thiết bị đo, còn các arm là những cách đặt thiết bị đo khác nhau. LAVE lấy các điểm đó, gồm điểm của prompt GRACE đầy đủ (B2), của prompt bị đảo nhãn ví dụ (B2-flip), của prompt bị bỏ nhãn ví dụ (B2-nolabel) và của các arm đối chứng khác, rồi tính chênh lệch giữa chúng trên thang log-odds. Chênh lệch này là \emph{độ nhạy} của điểm GRACE với nhãn của ví dụ trên hàm đó, và được dùng làm đặc trưng dự đoán bên cạnh chính các điểm.
 
-Thành phần thứ hai của LAVE là các đặc trưng tĩnh của mã nguồn. Thành phần này thực chất gồm hai loại. Loại thứ nhất là 26 chỉ số tĩnh đếm trực tiếp trên mã, chẳng hạn độ dài của hàm, số câu lệnh rẽ nhánh hay số thao tác con trỏ. Loại thứ hai là điểm của các bộ phân loại có giám sát đã huấn luyện trên tập train. Các bộ này đọc vector biểu diễn CodeT5, vector TF-IDF hoặc chính các chỉ số tĩnh của hàm, tức cũng chỉ suy ra từ mã thô. Vì cả hai loại đều tính được từ mã thô mà không cần chạy chương trình hay gọi LLM, em gộp chúng chung thành đặc trưng tĩnh của mã nguồn. Điểm của LLM và độ nhạy của điểm với nhãn của ví dụ chỉ phản ánh phản ứng của mô hình trước prompt, còn đặc trưng tĩnh cho biết bản thân hàm có những đặc điểm gì và các bộ phân loại trên mã đánh giá hàm ra sao.
+Thành phần thứ hai của LAVE là các đặc trưng tĩnh của mã nguồn. Thành phần này thực chất gồm hai loại. Loại thứ nhất là 26 chỉ số tĩnh đếm trực tiếp trên mã, chẳng hạn độ dài của hàm, số câu lệnh rẽ nhánh hay số thao tác con trỏ. Loại thứ hai là điểm của các bộ phân loại có giám sát đã huấn luyện trên split train. Các bộ này đọc vector biểu diễn CodeT5, vector TF-IDF hoặc chính các chỉ số tĩnh của hàm, tức cũng chỉ suy ra từ mã thô. Vì cả hai loại đều tính được từ mã thô mà không cần chạy chương trình hay gọi LLM, em gộp chúng chung thành đặc trưng tĩnh của mã nguồn. Điểm của LLM và độ nhạy của điểm với nhãn của ví dụ chỉ phản ánh phản ứng của mô hình trước prompt, còn đặc trưng tĩnh cho biết bản thân hàm có những đặc điểm gì và các bộ phân loại trên mã đánh giá hàm ra sao.
 
-Hai thành phần trên được gộp bằng một meta-learner là hồi quy logistic có regularization L2 (Mục 2.3.2). Mỗi tín hiệu là một biến đầu vào, và meta-learner học một trọng số cho từng biến trên tập validation, nơi các bộ phân loại trên mã và các arm GRACE đều chưa thấy nhãn.
+Hai thành phần trên được gộp bằng một meta-learner là hồi quy logistic có regularization L2 (Mục 2.3.2). Mỗi tín hiệu là một biến đầu vào, và meta-learner học một trọng số cho từng biến trên split validation, nơi các bộ phân loại trên mã và các arm GRACE đều chưa thấy nhãn.
 
 Hình~\ref{fig:lave_pipeline} cho thấy đường đi của một hàm qua LAVE. Mỗi hàm đi qua hai nhánh độc lập. Nhánh mã nguồn đọc mã thô của hàm và tạo 34 đặc trưng nền, gọi là SRC-34, bằng các mô hình đã huấn luyện và khóa từ trước. Nhánh GRACE dựng prompt của các arm cho cùng hàm, gọi LLM 14 lượt, rút gọn thành 10 điểm, rồi tính từ các điểm đó 3 số đo độ nhạy của điểm với nhãn của ví dụ. Sau đó 47 biến đầu vào thô được chuẩn hóa bằng các thống kê đã khóa, và 3 số đo độ nhạy được nhân với 34 đặc trưng nền thành 102 biến tích tương tác. Cuối cùng, 34 + 10 + 3 + 102 = 149 biến đầu vào được đưa vào hồi quy logistic để ra xác suất có lỗ hổng, và xác suất được so với ngưỡng đã khóa để ra nhãn. PQVE chỉ dùng nhánh mã nguồn.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/lave_pipeline.pdf}
-\caption{Pipeline của LAVE trên hàm \texttt{mov\_update\_dts\_shift} của tập test Devign, với số liệu thật của hàm này \cite{KQReportFacts}.}
+\caption{Pipeline của LAVE trên hàm \texttt{mov\_update\_dts\_shift} của split test Devign, với số liệu thật của hàm này \cite{KQReportFacts}.}
 \label{fig:lave_pipeline}
 \end{figure}
 
-Để minh họa cho cách một mã nguồn đi qua pipeline của LAVE, em lấy ví dụ là hàm \texttt{mov\_update\_dts\_shift} của FFmpeg, thuộc tập test Devign và có nhãn có lỗ hổng:
+Để minh họa cho cách một mã nguồn đi qua pipeline của LAVE, em lấy ví dụ là hàm \texttt{mov\_update\_dts\_shift} của FFmpeg, thuộc split test Devign và có nhãn có lỗ hổng:
 
 \begin{small}
 \begin{verbatim}
@@ -70,7 +80,7 @@ Nhóm & Vector & Số biến & Vai trò trong LAVE \\
 \bottomrule
 \endlastfoot
 Chỉ số tĩnh & & 26 & Mô tả hình thức bề mặt của hàm: kích thước, cấu trúc điều khiển, thao tác bộ nhớ. \\
-Bộ phân loại có giám sát & & 6 & Mang sang tri thức học từ tập train lớn về quan hệ giữa mã và nhãn. \\
+Bộ phân loại có giám sát & & 6 & Mang sang tri thức học từ split train lớn về quan hệ giữa mã và nhãn. \\
 Độ chắc chắn và độ bất đồng & & 2 & Cho biết các bộ phân loại trên mã có chắc chắn và thống nhất về hàm hay không. \\
 \midrule
 SRC-34 & $\mathbf{h}_i$ & 34 & \\
@@ -88,9 +98,9 @@ Tích tương tác & $\mathbf{r}_i$ & 102 & Cho phép ảnh hưởng của độ
 
 \subsubsection{Đặc trưng mã nguồn SRC-34}
 
-SRC-34 (Source Code 34) gồm 34 biến chia thành ba nhóm, tạo theo quy trình ở Hình~\ref{fig:lave_src34}. Mọi biến trong danh sách SRC-34 đều tính được khi chỉ có mã nguồn thô của hàm và các mô hình đã khóa, không cần gọi LLM, vì thế nên nó được gọi là đặc trưng nền. SRC-34 được dùng trong cả LAVE và PQVE, nên hai mô hình này chỉ khác nhau ở các tín hiệu từ GRACE.
+SRC-34 (Source Code 34) gồm 34 biến chia thành ba nhóm, tạo theo quy trình ở Hình~\ref{fig:lave_src34}. Mọi biến trong danh sách SRC-34 đều tính được khi chỉ có mã nguồn thô của hàm và các mô hình đã khóa, không cần gọi LLM, nên chúng được gọi là đặc trưng nền. SRC-34 được dùng trong cả LAVE và PQVE, nên hai mô hình này chỉ khác nhau ở các tín hiệu từ GRACE.
 
-Trong LAVE, SRC-34 có hai vai trò. Thứ nhất, nó là phần nền cho dự đoán, vì như Mục~\ref{sec:chandoan_khac} cho thấy, một bộ phân loại trên đặc trưng của mã đã cho kết quả tốt hơn GRACE. Tuy vậy, LAVE không dùng thẳng bộ phân loại đó, vì cùng mục này cũng cho thấy lợi thế của nó phụ thuộc mạnh vào phân bố của tập train, đúng với hạn chế đã nêu ở Mục~2.1.2. Trên các hàm Devign thuộc commit chưa xuất hiện trong tập train, SUP-LR gần như không còn hơn GRACE. Vì thế, LAVE cần thêm một nguồn tín hiệu phụ thuộc ít vào tập train, là các tín hiệu từ GRACE, vì mỗi prompt của GRACE chỉ nhận một hoặc hai ví dụ lấy từ tập train. Thứ hai, SRC-34 cho biết bối cảnh của từng hàm, để LAVE có thể diễn giải tín hiệu từ các arm khác nhau theo đúng bối cảnh của hàm đó.
+Trong LAVE, SRC-34 có hai vai trò. Thứ nhất, nó là phần nền cho dự đoán, vì như Mục~\ref{sec:chandoan_khac} cho thấy, một bộ phân loại trên đặc trưng của mã đã cho kết quả tốt hơn GRACE. Tuy vậy, LAVE không dùng thẳng bộ phân loại đó, vì cùng mục này cũng cho thấy lợi thế của nó phụ thuộc mạnh vào phân bố của split train, đúng với hạn chế đã nêu ở Mục~2.1.2. Trên các hàm Devign thuộc commit chưa xuất hiện trong split train, SUP-LR gần như không còn hơn GRACE. Vì thế, LAVE cần thêm một nguồn tín hiệu phụ thuộc ít vào split train, là các tín hiệu từ GRACE, vì mỗi prompt của GRACE chỉ nhận một hoặc hai ví dụ lấy từ split train. Thứ hai, SRC-34 cho biết bối cảnh của từng hàm, để LAVE có thể diễn giải tín hiệu từ các arm khác nhau theo đúng bối cảnh của hàm đó.
 
 \begin{figure}[H]
 \centering
@@ -139,13 +149,13 @@ Thao tác nhạy cảm & 6 & cấp phát, giải phóng, sao chép, đọc đầ
 \paragraph{Nhóm thứ hai: 6 điểm của các bộ phân loại có giám sát}
 Nhóm này gồm 5 mô hình nền và 1 cổng kết hợp, đều là các bộ phân loại có giám sát như ở Mục 2.1.2. Sáu mô hình này gồm: 
 
-Ba mô hình nền đọc cùng vector CodeT5 768 chiều của hàm nhưng khác nhau về cách học. Hai mô hình là hồi quy logistic, một mô hình huấn luyện bình thường và một mô hình cân bằng trọng số giữa hai lớp, còn mô hình thứ ba là mạng MLP một lớp ẩn. Mô hình thứ tư đọc vector TF-IDF của token và chuỗi ký tự, và mô hình thứ năm đọc 26 chỉ số tĩnh của nhóm thứ nhất (Bảng~\ref{tab:src34_a}). Cả năm mô hình được huấn luyện trên tức tập train đã làm sạch ở Mục 3.1 (21.691 hàm Devign và 17.636 hàm ReVeal), rồi khóa lại. Giá trị lưu vào SRC-34 là logit $\ell(p) = \ln\frac{p}{1-p}$ của xác suất mà mỗi mô hình dự đoán. Cổng kết hợp là bộ phân loại cuối cùng của nhánh mã nguồn, được chọn trong sáu phương án bằng kiểm tra chéo theo nhóm trên tập train, theo MCC cao nhất. Sáu phương án gồm bốn mô hình nền dùng riêng lẻ (hai hồi quy logistic, MLP và mô hình TF-IDF) và hai hồi quy logistic gộp logit của các mô hình nền. Phương án gộp thứ nhất dùng mô hình MLP và mô hình TF-IDF, còn phương án gộp thứ hai dùng hai mô hình CodeT5 không cân bằng, mô hình TF-IDF và mô hình trên chỉ số tĩnh. Trên Devign, phương án được chọn là phương án gộp thứ hai. Trên ReVeal, phương án được chọn là chính mô hình TF-IDF. Đầu ra của cổng là xác suất $p_{\text{gate}}$, tức xác suất hàm có lỗ hổng theo bộ phân loại trên mã tốt nhất mà nhánh mã nguồn tìm được trên tập train. Khác với năm mô hình nền, $p_{\text{gate}}$ được giữ ở dạng xác suất \cite{KQReportFacts}.
+Ba mô hình nền đọc cùng vector CodeT5 768 chiều của hàm nhưng khác nhau về cách học. Hai mô hình là hồi quy logistic, một mô hình huấn luyện bình thường và một mô hình cân bằng trọng số giữa hai lớp, còn mô hình thứ ba là mạng MLP một lớp ẩn. Mô hình thứ tư đọc vector TF-IDF của token và chuỗi ký tự, và mô hình thứ năm đọc 26 chỉ số tĩnh của nhóm thứ nhất (Bảng~\ref{tab:src34_a}). Cả năm mô hình được huấn luyện trên split train đã làm sạch ở Mục 3.1 (21.691 hàm Devign và 17.636 hàm ReVeal), rồi khóa lại. Giá trị lưu vào SRC-34 là logit $\ell(p) = \ln\frac{p}{1-p}$ của xác suất mà mỗi mô hình dự đoán. Cổng kết hợp là bộ phân loại cuối cùng của nhánh mã nguồn, được chọn trong sáu phương án bằng kiểm tra chéo theo nhóm trên split train, theo MCC cao nhất. Sáu phương án gồm bốn mô hình nền dùng riêng lẻ (hai hồi quy logistic, MLP và mô hình TF-IDF) và hai hồi quy logistic gộp logit của các mô hình nền. Phương án gộp thứ nhất dùng mô hình MLP và mô hình TF-IDF, còn phương án gộp thứ hai dùng hai mô hình CodeT5 không cân bằng, mô hình TF-IDF và mô hình trên chỉ số tĩnh. Trên Devign, phương án được chọn là phương án gộp thứ hai. Trên ReVeal, phương án được chọn là chính mô hình TF-IDF. Đầu ra của cổng là xác suất $p_{\text{gate}}$, tức xác suất hàm có lỗ hổng theo bộ phân loại trên mã tốt nhất mà nhánh mã nguồn tìm được trên split train. Khác với năm mô hình nền, $p_{\text{gate}}$ được giữ ở dạng xác suất \cite{KQReportFacts}.
 
-Vai trò của nhóm này là mang vào LAVE tri thức học được từ tập train. LAVE chỉ được huấn luyện trên tập validation, gồm 2.732 hàm Devign và 2.273 hàm ReVeal, quá ít để tự học quan hệ giữa mã và nhãn từ vector 768 chiều. Các mô hình nền đã học quan hệ đó trên 21.691 hàm Devign và 17.636 hàm ReVeal \cite{KQReportFacts}, nên điểm của chúng là cách nén tri thức này thành vài biến.
+Vai trò của nhóm này là mang vào LAVE tri thức học được từ split train. LAVE chỉ được huấn luyện trên split validation, gồm 2.732 hàm Devign và 2.273 hàm ReVeal, quá ít để tự học quan hệ giữa mã và nhãn từ vector 768 chiều. Các mô hình nền đã học quan hệ đó trên 21.691 hàm Devign và 17.636 hàm ReVeal \cite{KQReportFacts}, nên điểm của chúng là cách nén tri thức này thành vài biến.
 
-Mỗi mô hình nền nhìn hàm theo một cách riêng, nên chúng có thể sai ở những hàm khác nhau. Ba mô hình trên vector CodeT5 nắm ngữ nghĩa của mã, nhưng khác nhau về cách học. Hồi quy logistic chỉ học được ranh giới tuyến tính. Bản cân bằng trọng số tăng trọng số cho lớp có lỗ hổng, nên gần như giữ nguyên thứ tự xếp hạng nhưng đặt xác suất ở thang khác. Điều này có ý nghĩa trên ReVeal, nơi hàm có lỗ hổng chỉ chiếm khoảng 9\% tập validation: xác suất trung bình của bản thường là 0,088, còn của bản cân bằng là 0,307. Trên Devign, nơi hai lớp gần cân bằng, hai bản gần như trùng nhau. Mạng MLP học được những quan hệ phi tuyến mà hai mô hình tuyến tính bỏ qua. Mô hình TF-IDF không nắm ngữ nghĩa mà bắt các mẫu từ vựng lặp lại trong bộ dữ liệu, như tên hàm, tên biến hay API. Trên tập validation, mô hình này có AUROC cao nhất trong năm mô hình nền, 0,7117 trên Devign và 0,8131 trên ReVeal \cite{KQReportFacts}. Mô hình trên 26 chỉ số tĩnh thoạt nhìn trùng với nhóm thứ nhất, nhưng thực chất bổ sung cho nhóm đó. Trọng số của nó được học trên tập train, lớn gấp khoảng tám lần tập validation, nên điểm của nó là một cách tổng hợp 26 chỉ số đáng tin hơn so với khi LAVE tự học trọng số cho từng chỉ số. Còn 26 chỉ số gốc vẫn được giữ để LAVE dùng chúng làm bối cảnh qua tích tương tác.
+Mỗi mô hình nền nhìn hàm theo một cách riêng, nên chúng có thể sai ở những hàm khác nhau. Ba mô hình trên vector CodeT5 nắm ngữ nghĩa của mã, nhưng khác nhau về cách học. Hồi quy logistic chỉ học được ranh giới tuyến tính. Bản cân bằng trọng số tăng trọng số cho lớp có lỗ hổng, nên gần như giữ nguyên thứ tự xếp hạng nhưng đặt xác suất ở thang khác. Điều này có ý nghĩa trên ReVeal, nơi hàm có lỗ hổng chỉ chiếm khoảng 9\% split validation: xác suất trung bình của bản thường là 0,088, còn của bản cân bằng là 0,307. Trên Devign, nơi hai lớp gần cân bằng, hai bản gần như trùng nhau. Mạng MLP học được những quan hệ phi tuyến mà hai mô hình tuyến tính bỏ qua. Mô hình TF-IDF không nắm ngữ nghĩa mà bắt các mẫu từ vựng lặp lại trong bộ dữ liệu, như tên hàm, tên biến hay API. Trên split validation, mô hình này có AUROC cao nhất trong năm mô hình nền, 0,7117 trên Devign và 0,8131 trên ReVeal \cite{KQReportFacts}. Mô hình trên 26 chỉ số tĩnh thoạt nhìn trùng với nhóm thứ nhất, nhưng thực chất bổ sung cho nhóm đó. Trọng số của nó được học trên split train, lớn gấp khoảng tám lần split validation, nên điểm của nó là một cách tổng hợp 26 chỉ số đáng tin hơn so với khi LAVE tự học trọng số cho từng chỉ số. Còn 26 chỉ số gốc vẫn được giữ để LAVE dùng chúng làm bối cảnh qua tích tương tác.
 
-Cổng kết hợp là bản tóm tắt tốt nhất của năm mô hình nền theo tập train. LAVE nhận cả cổng lẫn năm mô hình nền vì hai lý do. Thứ nhất, cổng được chọn và khớp trên tập train, còn LAVE học lại trọng số trên validation, nên có thể điều chỉnh khi cách gộp của cổng không còn tối ưu trên dữ liệu mới. Thứ hai, $p_{\text{gate}}$ là đầu vào để tính độ chắc chắn ở nhóm thứ ba. Trên ReVeal, cổng trùng với mô hình TF-IDF nên $p_{\text{gate}}$ chỉ là logit của biến 4 được đổi lại sang thang xác suất. Hai biến tương quan mạnh với nhau, nhưng regularization L2 của LAVE chia trọng số giữa chúng chứ không làm mô hình mất ổn định.
+Cổng kết hợp là bản tóm tắt tốt nhất của năm mô hình nền theo split train. LAVE nhận cả cổng lẫn năm mô hình nền vì hai lý do. Thứ nhất, cổng được chọn và khớp trên split train, còn LAVE học lại trọng số trên validation, nên có thể điều chỉnh khi cách gộp của cổng không còn tối ưu trên dữ liệu mới. Thứ hai, $p_{\text{gate}}$ là đầu vào để tính độ chắc chắn ở nhóm thứ ba. Trên ReVeal, cổng trùng với mô hình TF-IDF nên $p_{\text{gate}}$ chỉ là logit của biến 4 được đổi lại sang thang xác suất. Hai biến tương quan mạnh với nhau, nhưng regularization L2 của LAVE chia trọng số giữa chúng chứ không làm mô hình mất ổn định.
 
 {\footnotesize
 \singlespacing
@@ -166,7 +176,7 @@ Biến & Tên & Mô hình và đầu vào & Ý nghĩa đầu ra \\
 3 & \texttt{logit\_\allowbreak semantic\_\allowbreak mlp} & Mạng MLP một lớp ẩn 128 nơ-ron ReLU trên vector CodeT5 đã chuẩn hóa, tối ưu bằng Adam. & Logit xác suất có lỗ hổng theo ngữ nghĩa của mã, có tính đến quan hệ phi tuyến. \\
 4 & \texttt{logit\_\allowbreak lexical} & Mô hình tuyến tính với hàm mất mát logistic, huấn luyện bằng SGD, trên TF-IDF của token đơn và cặp token liền nhau cùng chuỗi ký tự dài 3 đến 5. & Logit xác suất có lỗ hổng theo mẫu từ vựng của mã. \\
 5 & \texttt{logit\_\allowbreak numeric} & Hồi quy logistic trên 26 chỉ số tĩnh của nhóm thứ nhất, $C = 1$. & Logit xác suất có lỗ hổng theo hình thức bề mặt của hàm. \\
-6 & \texttt{p\_\allowbreak gate} & Phương án tốt nhất trong sáu phương án theo MCC trên tập train: hồi quy logistic gộp biến 1, 3, 4, 5 trên Devign, mô hình của biến 4 trên ReVeal. & Xác suất có lỗ hổng theo bộ phân loại trên mã tốt nhất của nhánh mã nguồn. \\
+6 & \texttt{p\_\allowbreak gate} & Phương án tốt nhất trong sáu phương án theo MCC trên split train: hồi quy logistic gộp biến 1, 3, 4, 5 trên Devign, mô hình của biến 4 trên ReVeal. & Xác suất có lỗ hổng theo bộ phân loại trên mã tốt nhất của nhánh mã nguồn. \\
 \end{longtable}
 }
 
@@ -188,7 +198,7 @@ với $z_1$ và $z_0$ là logit mà LLM gán cho token ``1'' (có lỗ hổng) v
 \end{itemize}
 Tám biến lấy trực tiếp từ một lượt chấm, còn hai biến trung bình cần ba lượt mỗi biến. Như vậy mỗi hàm mới cần $8 + 6 = 14$ lượt gọi LLM.
 
-Vai trò của nhóm này là đưa tri thức rộng của LLM vào LAVE, thứ mà các bộ phân loại trên mã không có. Mỗi arm là một phép đo của cùng LLM trên cùng hàm, chỉ khác ở thông tin được đưa vào prompt. B0 cho biết đánh giá của LLM khi chỉ thấy mã. Họ B1 cho biết phản ứng của LLM khi thêm hoặc tác động vào đồ thị. Họ B2 cho biết phản ứng của LLM khi thêm ví dụ, với nhãn được giữ, đảo, bỏ hoặc ví dụ được chọn ngẫu nhiên. B3 cho biết phản ứng với của LLM khi thay ví dụ minh họa thành một cặp ví dụ đối lập. LAVE dùng điểm liên tục chứ không dùng nhãn của từng arm, nên giữ được cả mức chắc chắn của LLM.
+Vai trò của nhóm này là đưa tri thức rộng của LLM vào LAVE, thứ mà các bộ phân loại trên mã không có. Mỗi arm là một phép đo của cùng LLM trên cùng hàm, chỉ khác ở thông tin được đưa vào prompt. B0 cho biết đánh giá của LLM khi chỉ thấy mã. Họ B1 cho biết phản ứng của LLM khi thêm hoặc tác động vào đồ thị. Họ B2 cho biết phản ứng của LLM khi thêm ví dụ, với nhãn được giữ, đảo, bỏ hoặc ví dụ được chọn ngẫu nhiên. B3 cho biết phản ứng của LLM khi thay ví dụ minh họa thành một cặp ví dụ đối lập. LAVE dùng điểm liên tục chứ không dùng nhãn của từng arm, nên giữ được cả mức chắc chắn của LLM.
 
 % Một số arm của Chương 3 không được đưa vào LAVE. B2-rep là bản gọi lặp của B2, cho cùng điểm với B2 nên không thêm thông tin. B2-nocpg chỉ được chạy về sau để trả lời RQ1, và được dùng ở Chương 5 để thay riêng biến B2 khi phân tích đóng góp của đồ thị. Các biến thể B3-nodiff, B3-swap và B3-flip là đối chứng của cặp ví dụ đối lập, không phải nguồn tín hiệu.
 
@@ -208,13 +218,13 @@ LAVE nhận cả điểm của các arm lẫn độ nhạy, dù độ nhạy đ�
 
 \subsubsection{Tích tương tác}
 
-Ngoài 47 biến thô, LAVE dùng thêm 102 biến tích, mỗi biến là tích của một biến SRC-34 với một trong ba số đo độ nhạy, nên có $34 \times 3 = 102$ biến. Các biến tích được tạo trong quá trình huấn luyện, sau khi chuẩn hóa, theo Bước 2 và Bước 3 ở Mục~\ref{sec:lave_huanluyen}. Vai trò của chúng theo đúng phương pháp biến tương tác ở Mục 2.3.3: cho phép ảnh hưởng của độ nhạy lên dự đoán thay đổi theo đặc trưng mã của từng hàm. Chẳng hạn, cùng một mức thay đổi điểm khi đảo nhãn có thể đáng tin hơn ở hàm mà các bộ phân loại trên mã đang không chắc chắn. Em chỉ nhân độ nhạy với SRC-34, không nhân cả 10 điểm của LLM, để số biến không vượt quá xa số hàm của tập validation.
+Ngoài 47 biến thô, LAVE dùng thêm 102 biến tích, mỗi biến là tích của một biến SRC-34 với một trong ba số đo độ nhạy, nên có $34 \times 3 = 102$ biến. Các biến tích được tạo trong quá trình huấn luyện, sau khi chuẩn hóa, theo Bước 2 và Bước 3 ở Mục~\ref{sec:lave_huanluyen}. Vai trò của chúng theo đúng phương pháp biến tương tác ở Mục 2.3.3: cho phép ảnh hưởng của độ nhạy lên dự đoán thay đổi theo đặc trưng mã của từng hàm. Chẳng hạn, cùng một mức thay đổi điểm khi đảo nhãn có thể đáng tin hơn ở hàm mà các bộ phân loại trên mã đang không chắc chắn. Em chỉ nhân độ nhạy với SRC-34, không nhân cả 10 điểm của LLM, để số biến không vượt quá xa số hàm của split validation.
 
 \subsection{Quá trình huấn luyện mô hình}\label{sec:lave_huanluyen}
 
 \subsubsection{Vai trò của từng tập dữ liệu}
 
-LAVE và PQVE được huấn luyện trên tập validation của từng bộ dữ liệu, không phải trên tập train. Có hai lý do. Thứ nhất, điểm của LLM chỉ được chấm cho validation và test, vì chấm 14 lượt cho gần 40.000 hàm train vượt quá tài nguyên GPU hiện có. Thứ hai, các mô hình nền của SRC-34 đã học trên tập train, nên điểm của chúng trên tập train lạc quan hơn thực tế. Trên validation, các mô hình nền chưa thấy nhãn, nên mô hình cuối học trọng số từ những điểm có chất lượng giống như khi gặp hàm mới. Bảng~\ref{tab:lave_vaitro} tóm tắt việc dùng từng tập.
+LAVE và PQVE được huấn luyện trên split validation của từng bộ dữ liệu, không phải trên split train. Có hai lý do. Thứ nhất, điểm của LLM chỉ được chấm cho validation và test, vì chấm 14 lượt cho gần 40.000 hàm train vượt quá tài nguyên GPU hiện có. Thứ hai, các mô hình nền của SRC-34 đã học trên split train, nên điểm của chúng trên split train lạc quan hơn thực tế. Trên validation, các mô hình nền chưa thấy nhãn, nên mô hình cuối học trọng số từ những điểm có chất lượng giống như khi gặp hàm mới. Bảng~\ref{tab:lave_vaitro} tóm tắt việc dùng từng tập.
 
 {\footnotesize
 \singlespacing
@@ -249,21 +259,21 @@ Test & Chỉ dùng để chấm điểm sau khi trọng số, thống kê chuẩ
 % \label{fig:eval_lock}
 % \end{figure}
 
-\paragraph{Bước 1: chuẩn hóa lần thứ nhất.}
+\paragraph{Bước 1: chuẩn hóa lần thứ nhất:}
 Mỗi biến $j$ trong 47 biến đầu vào thô được đưa về trung bình 0, độ lệch chuẩn 1:
 \[
 \tilde{x}_{ij} = \frac{x_{ij} - \mu_j}{s_j},
 \]
 với $\mu_j$ và $s_j$ là trung bình và độ lệch chuẩn của biến $j$ trên dữ liệu huấn luyện. Kết quả là ba vector đã chuẩn hóa $\tilde{\mathbf{h}}_i$, $\tilde{\mathbf{a}}_i$ và $\tilde{\mathbf{q}}_i$.
 
-\paragraph{Bước 2: tạo 102 tích tương tác.}
+\paragraph{Bước 2: tạo 102 tích tương tác:}
 Mỗi tích ghép một biến SRC-34 với một trong ba số đo độ nhạy:
 \[
 u_{i,jk} = \tilde{h}_{ij}\,\tilde{q}_{ik}, \qquad j = 1, \dots, 34, \quad k = 1, 2, 3,
 \]
-nên có $34 \times 3 = 102$ tích. Phép nhân được làm trên giá trị đã chuẩn hóa ở Bước 1, không làm trên giá trị thô. Việc căn giữa trước khi nhân làm giảm tương quan giữa tích và hai biến gốc, như Aiken và West khuyến nghị \cite{Aiken1991Interactions} (Mục 2.3.3). Em chỉ nhân ba số đo độ nhạy với SRC-34 mà không nhân cả 10 điểm của LLM, vì nếu nhân cả 13 biến với 34 biến thì có 442 tích, quá nhiều so với khoảng 2.300 đến 2.700 hàm của tập validation.
+nên có $34 \times 3 = 102$ tích. Phép nhân được làm trên giá trị đã chuẩn hóa ở Bước 1, không làm trên giá trị thô. Việc căn giữa trước khi nhân làm giảm tương quan giữa tích và hai biến gốc, như Aiken và West khuyến nghị \cite{Aiken1991Interactions} (Mục 2.3.3). Em chỉ nhân ba số đo độ nhạy với SRC-34 mà không nhân cả 10 điểm của LLM, vì nếu nhân cả 13 biến với 34 biến thì có 442 tích, quá nhiều so với khoảng 2.300 đến 2.700 hàm của split validation.
 
-\paragraph{Bước 3: chuẩn hóa lần thứ hai.}
+\paragraph{Bước 3: chuẩn hóa lần thứ hai:}
 Mỗi biến tích được chuẩn hóa lại:
 \[
 r_{i,jk} = \frac{u_{i,jk} - \mu_{jk}}{s_{jk}},
@@ -276,7 +286,7 @@ gồm $34 + 10 + 3 + 102 = 149$ biến, với $\|$ là phép nối hai vector.
 
 \subsubsection{Mô hình và hàm mất mát}
 
-\paragraph{Bước 4: hàm tuyến tính và xác suất.}
+\paragraph{Bước 4: hàm tuyến tính và xác suất:}
 LAVE tính
 \[
 \eta_i = b + \boldsymbol{\theta}^{\top}\tilde{\mathbf{h}}_i + \boldsymbol{\alpha}^{\top}\tilde{\mathbf{a}}_i + \boldsymbol{\delta}^{\top}\tilde{\mathbf{q}}_i + \sum_{j=1}^{34}\sum_{k=1}^{3}\gamma_{jk}\,r_{i,jk},
@@ -289,27 +299,27 @@ P_{\text{LAVE}}(i) = \sigma(\eta_i) = \frac{1}{1 + e^{-\eta_i}}.
 % \]
 % Vế phải phụ thuộc vào đặc trưng mã của chính hàm đó, nên cùng một mức thay đổi khi đảo nhãn có thể được đánh giá khác nhau tùy hàm. Ví dụ, độ nhạy với nhãn có thể đáng tin hơn ở những hàm mà các bộ phân loại trên mã đang không chắc chắn, như hàm ở Hình~\ref{fig:lave_pipeline} có \texttt{p\_gate} gần 0,5. Nếu bỏ mọi tích, đạo hàm trên chỉ còn $\delta_2$, tức mọi hàm được đánh giá như nhau.
 
-\paragraph{Bước 5: hàm mất mát.}
+\paragraph{Bước 5: hàm mất mát:}
 Với nhãn $y_i \in \{0, 1\}$, trọng số được học bằng cách cực tiểu hóa mất mát logistic cộng phạt L2:
 \[
 L = \sum_{i}\Bigl[\ln\bigl(1 + e^{\eta_i}\bigr) - y_i\eta_i\Bigr] + \frac{\|\boldsymbol{\theta}\|_2^2 + \|\boldsymbol{\alpha}\|_2^2 + \|\boldsymbol{\delta}\|_2^2 + \|\boldsymbol{\gamma}\|_2^2}{2C}.
 \]
 % Cùng một hệ số phạt $1/(2C)$ áp dụng cho cả 149 trọng số, còn hệ số chặn $b$ không bị phạt. Các phiên bản trước từng phạt các trọng số tương tác gấp 10 lần. Em bỏ hệ số nhân này để mọi biến được đối xử như nhau và không phải chọn thêm một tham số. 
-Hàm mất mát này không có nghiệm dạng đóng, nên trọng số được tìm bằng cách lặp. Ở mỗi vòng lặp, $L$ được thay bằng một hàm bậc hai luôn nằm trên $L$ và chạm $L$ tại trọng số hiện tại. Hàm bậc hai này dựng được vì đạo hàm bậc hai của mất mát logistic theo $\eta_i$ bằng $p_i(1 - p_i)$, không bao giờ vượt quá $\frac{1}{4}$, và cực tiểu của nó là trọng số mới, chắc chắn không làm $L$ tăng. Phương pháp này có tên là majorization - minimization. Quá trình dừng khi chuẩn của gradient nhỏ hơn $10^{-8}$, tức trọng số gần như không còn thay đổi.
+Hàm mất mát này không có nghiệm dạng đóng, nên trọng số được tìm bằng cách lặp. Ở mỗi vòng lặp, $L$ được thay bằng một hàm bậc hai luôn nằm trên $L$ và chạm $L$ tại trọng số hiện tại. Hàm bậc hai này dựng được vì đạo hàm bậc hai của mất mát logistic theo $\eta_i$ bằng $p_i(1 - p_i)$, không bao giờ vượt quá $\frac{1}{4}$, và cực tiểu của nó là trọng số mới, chắc chắn không làm $L$ tăng. Phương pháp này có tên là majorization-minimization. Quá trình dừng khi chuẩn của gradient nhỏ hơn $10^{-8}$, tức trọng số gần như không còn thay đổi.
 
 \subsubsection{Chọn hệ số phạt và ngưỡng}
 
-\paragraph{Bước 6: chọn hệ số phạt $C$.}
+\paragraph{Bước 6: chọn hệ số phạt $C$:}
 Hệ số phạt $C$ được chọn trong tập $\{0{,}001;\ 0{,}01;\ 0{,}05;\ 0{,}1;\ 1{,}0\}$. Em chia validation thành ba fold theo nhóm, giữ tỷ lệ hai lớp gần như nhau giữa các fold, với nhóm là commit trên Devign và tệp trên ReVeal, để các hàm cùng nhóm không rơi vào cả hai phía. Trong mỗi lượt, cả hai lần chuẩn hóa và việc tạo tích đều được tính trên hai fold huấn luyện rồi áp sang fold còn lại. Với mỗi $C$, em huấn luyện trên hai fold, dự đoán fold còn lại, rồi gộp dự đoán out-of-fold (OOF) của cả ba fold để tính một giá trị AP. $C$ cho AP cao nhất được chọn, và nếu hòa thì chọn $C$ nhỏ hơn. Em chọn theo AP vì AP không phụ thuộc ngưỡng và nhạy với việc đưa hàm có lỗ hổng lên đầu danh sách, đúng với mục đích ưu tiên rà soát. Cả hai bộ dữ liệu đều chọn $C = 0{,}01$ \cite{KQReportFacts}, tức mức phạt khá mạnh, phù hợp với số biến lớn so với số hàm validation.
 
-\paragraph{Bước 7: chọn ngưỡng $\tau$.}
+\paragraph{Bước 7: chọn ngưỡng $\tau$:}
 Ngưỡng $\tau$ được chọn trên các dự đoán OOF ứng với $C$ đã chọn. Em thử các ngưỡng từ 0,01 đến 0,99, bước 0,01, và lấy ngưỡng cho MCC cao nhất. Khi hòa thì ưu tiên ngưỡng gần 0,5, rồi ưu tiên ngưỡng nhỏ hơn. Kết quả là $\tau = 0{,}42$ trên Devign và $\tau = 0{,}20$ trên ReVeal \cite{KQReportFacts}.
 % (Bảng~\ref{tab:lave_khoa}). AP OOF của LAVE cao hơn của PQVE trên cả hai bộ, nhưng đây là số trên validation và chỉ dùng để chọn tham số.
 
 \subsubsection{Khóa mô hình}
 
-\paragraph{Bước 8: khớp lần cuối và khóa.}
-Với $C$ đã chọn, em thực hiện huấn luyện lại mô hình LAVE trên toàn bộ validation, rồi thực hiện khóa toàn bộ mô hình LAVE, gồm trung bình và độ lệch chuẩn dùng để chuẩn hóa 47 biến đầu vào thô ở Bước 1 ($\mu_j$, $s_j$) và 102 tích tương tác ở Bước 3 ($\mu_{jk}$, $s_{jk}$), trọng số, hệ số chặn, thứ tự các biến trong hàm hồi quy, mức phạt $C$, ngưỡng $\tau$ và mã băm SHA-256 của các tệp đầu vào. Mô hình đã khóa đó được dùng trên tập test để cho ra kêt quả được trình bày ở Chương 5.
+\paragraph{Bước 8: khớp lần cuối và khóa:}
+Với $C$ đã chọn, em thực hiện huấn luyện lại mô hình LAVE trên toàn bộ validation, rồi thực hiện khóa toàn bộ mô hình LAVE, gồm trung bình và độ lệch chuẩn dùng để chuẩn hóa 47 biến đầu vào thô ở Bước 1 ($\mu_j$, $s_j$) và 102 tích tương tác ở Bước 3 ($\mu_{jk}$, $s_{jk}$), trọng số, hệ số chặn, thứ tự các biến trong hàm hồi quy, mức phạt $C$, ngưỡng $\tau$ và mã băm SHA-256 của các tệp đầu vào. Mô hình đã khóa đó được dùng trên split test để cho ra kết quả được trình bày ở Chương 5.
 
 \subsubsection{Mô hình đối chứng PQVE}\label{sec:lave_pqve}
 

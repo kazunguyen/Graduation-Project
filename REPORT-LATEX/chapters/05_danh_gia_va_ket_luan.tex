@@ -2,7 +2,7 @@
 
 % \section{Thiết lập đánh giá}
 
-% % Mục này mô tả cách em chấm điểm và so sánh các mô hình trên tập test. Dữ liệu, kho demo, cách chạy lại GRACE và các arm đã được trình bày ở Mục~3.1. Nguyên tắc chung là mọi lựa chọn được cố định trên train và validation, còn test chỉ dùng để chấm điểm sau khi mô hình và ngưỡng đã khóa. Hai mô hình được so sánh luôn chạy trên đúng các hàm giống nhau.
+% % Mục này mô tả cách em chấm điểm và so sánh các mô hình trên split test. Dữ liệu, kho demo, cách chạy lại GRACE và các arm đã được trình bày ở Mục~3.1. Nguyên tắc chung là mọi lựa chọn được cố định trên train và validation, còn test chỉ dùng để chấm điểm sau khi mô hình và ngưỡng đã khóa. Hai mô hình được so sánh luôn chạy trên đúng các hàm giống nhau.
 
 % \subsection{Mô hình và ngưỡng được so sánh}
 
@@ -37,17 +37,17 @@
 
 % Em dùng ba chỉ số. AUROC đo khả năng xếp hạng như đã nêu ở Mục~1.2, và không phụ thuộc ngưỡng. AP, độ chính xác trung bình, cũng chỉ phụ thuộc thứ tự các hàm, nhưng thưởng nhiều hơn khi hàm có lỗ hổng nằm ở đầu danh sách. MCC đo tương quan giữa nhãn dự đoán và nhãn thật tại ngưỡng đã khóa, tính từ cả bốn ô của ma trận nhầm lẫn.
 
-% Để so hai mô hình, em dùng lại hiệu số $\Delta_M(A,B)$ và khoảng tin cậy 95\% (CI) bằng bootstrap ghép cặp theo nhóm đã định nghĩa ở Mục~\ref{sec:ketqua_rq}, với cùng 5.000 lượt và seed 20261117. Tập test có 2.732 hàm Devign và 2.274 hàm ReVeal.
+% Để so hai mô hình, em dùng lại hiệu số $\Delta_M(A,B)$ và khoảng tin cậy 95\% (CI) bằng bootstrap ghép cặp theo nhóm đã định nghĩa ở Mục~\ref{sec:ketqua_rq}, với cùng 5.000 lượt và seed 20261117. Split test có 2.732 hàm Devign và 2.274 hàm ReVeal.
 
 \section{Kết quả chính}\label{sec:kq_chinh}
 
-Dưới đây là kết quả của LAVE đối chiếu với bốn mô hình khác, gồm PQVE, SUP-LR, B2 (GRACE đầy đủ) và B0 (prompt chỉ có mã nguồn), khi thực hiện trên tập test của hai bộ dữ liệu Devign và ReVeal (Bảng~\ref{tab:kq_chinh}).
+Dưới đây là kết quả của LAVE đối chiếu với bốn mô hình khác, gồm PQVE, SUP-LR, B2 (GRACE đầy đủ) và B0 (prompt chỉ có mã nguồn), khi thực hiện trên split test của hai bộ dữ liệu Devign và ReVeal (Bảng~\ref{tab:kq_chinh}).
 
 {\footnotesize
 \singlespacing
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}lcccccccc@{}}
-\caption{Chỉ số của các mô hình trên tập test. MCC tính tại ngưỡng $\tau$ đã khóa của từng mô hình \cite{KQModelComparison}.}\label{tab:kq_chinh}\\
+\caption{Chỉ số của các mô hình trên split test. MCC tính tại ngưỡng $\tau$ đã khóa của từng mô hình \cite{KQModelComparison}.}\label{tab:kq_chinh}\\
 \toprule
  & \multicolumn{4}{c}{Devign} & \multicolumn{4}{c}{ReVeal} \\
 \cmidrule(lr){2-5}\cmidrule(l){6-9}
@@ -78,7 +78,7 @@ LAVE có AP, AUROC và MCC cao nhất trên cả hai bộ dữ liệu. Để bi�
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa LAVE và các mô hình còn lại trên tập test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_delta}\\
+\caption{Hiệu số giữa LAVE và các mô hình còn lại trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_delta}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -106,7 +106,7 @@ LAVE $-$ B0 & ReVeal & $+0{,}3405$\newline[$+0{,}2672$; $+0{,}4089$] & $+0{,}236
 
 \section{Phân tích đóng góp của các thành phần}\label{sec:kq_thanhphan}
 
-% Mục này tách lợi ích của LAVE so với PQVE ở Mục~\ref{sec:kq_chinh} thành phần của từng nhóm đầu vào. Mọi mô hình dưới đây được huấn luyện lại trên validation theo đúng quy trình ở Mục~\ref{sec:lave_huanluyen}, với ngưỡng riêng của mỗi mô hình, rồi so sánh trên tập test bằng bootstrap ghép cặp như ở Mục~\ref{sec:kq_chinh}.
+% Mục này tách lợi ích của LAVE so với PQVE ở Mục~\ref{sec:kq_chinh} thành phần của từng nhóm đầu vào. Mọi mô hình dưới đây được huấn luyện lại trên validation theo đúng quy trình ở Mục~\ref{sec:lave_huanluyen}, với ngưỡng riêng của mỗi mô hình, rồi so sánh trên split test bằng bootstrap ghép cặp như ở Mục~\ref{sec:kq_chinh}.
 
 Mục này tách lợi ích của LAVE so với PQVE ở Mục~\ref{sec:kq_chinh} theo hai cách. Cách thứ nhất tách hai khối đầu vào mà LAVE thêm vào so với PQVE: khối tín hiệu từ GRACE, gồm 10 điểm dự đoán của LLM và 3 độ nhạy của điểm với nhãn của ví dụ, và khối 102 tích tương tác. Cách thứ hai tách các nhóm tín hiệu bên trong khối tín hiệu từ GRACE: tín hiệu khi đảo nhãn của ví dụ, khi xóa nhãn của ví dụ, khi dùng ví dụ ngẫu nhiên và khi bỏ đồ thị.
 
@@ -118,7 +118,7 @@ Mục này tách lợi ích của LAVE so với PQVE ở Mục~\ref{sec:kq_chinh
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số theo chuỗi PQVE, LAVE-47, LAVE trên tập test, kèm CI 95\% bằng bootstrap \cite{KQAblationNoInter}.}\label{tab:kq_chuoi}\\
+\caption{Hiệu số theo chuỗi PQVE, LAVE-47, LAVE trên split test, kèm CI 95\% bằng bootstrap \cite{KQAblationNoInter}.}\label{tab:kq_chuoi}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -146,7 +146,7 @@ Từ hai phép so sánh trên, không khối nào riêng lẻ đạt biên $\del
 
 \subsection{Bỏ từng nhóm tín hiệu}
 
-Để biết tín hiệu nào từ GRACE đóng góp nhiều nhất, em lần lượt bỏ từng nhóm tín hiệu khỏi LAVE rồi huấn luyện lại. Một biến $j$ bị bỏ bằng cách thay giá trị của nó ở mọi hàm, trên cả validation lẫn test, bằng một hằng số là trung bình của biến đó trên toàn bộ tập validation, tức đúng giá trị $\mu_j$ được khóa ở Bước 1 khi khớp LAVE lần cuối. Khi đó biến $j$ không còn khác nhau giữa các hàm, nên sau khi chuẩn hóa ở Bước 1 nó bằng 0 ở mọi hàm, các tích của nó ở Bước 2 cũng bằng 0, và mô hình không còn dùng được thông tin từ biến này. Bốn biến thể được xét như sau.
+Để biết tín hiệu nào từ GRACE đóng góp nhiều nhất, em lần lượt bỏ từng nhóm tín hiệu khỏi LAVE rồi huấn luyện lại. Một biến $j$ bị bỏ bằng cách thay giá trị của nó ở mọi hàm, trên cả validation lẫn test, bằng một hằng số là trung bình của biến đó trên toàn bộ split validation, tức đúng giá trị $\mu_j$ được khóa ở Bước 1 khi khớp LAVE lần cuối. Khi đó biến $j$ không còn khác nhau giữa các hàm, nên sau khi chuẩn hóa ở Bước 1 nó bằng 0 ở mọi hàm, các tích của nó ở Bước 2 cũng bằng 0, và mô hình không còn dùng được thông tin từ biến này. Bốn biến thể được xét như sau.
 \begin{itemize}
 \item Bỏ nhãn bị đảo: bỏ điểm B2-flip, độ nhạy $q_2$ và 34 tích của $q_2$.
 \item Bỏ nhãn bị xóa: bỏ điểm B2-nolabel, độ nhạy $q_3$ và 34 tích của $q_3$.
@@ -159,7 +159,7 @@ Hiệu số được tính là LAVE trừ biến thể, nên $\Delta$ dương ng
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa LAVE và các biến thể bỏ từng nhóm tín hiệu trên tập test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_bo}\\
+\caption{Hiệu số giữa LAVE và các biến thể bỏ từng nhóm tín hiệu trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_bo}\\
 \toprule
 LAVE $-$ biến thể & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -183,36 +183,36 @@ Bỏ đồ thị & ReVeal & $+0{,}0445$\newline[$+0{,}0049$; $+0{,}0801$] & $+0{
 \end{longtable}
 }
 
-Trên ReVeal, tín hiệu khi đảo nhãn là nhóm đóng góp nhiều nhất. Bỏ nhóm này làm LAVE giảm MCC $0{,}0434$ với CI nằm hoàn toàn trên 0 và vượt biên $\delta$, giảm AUROC $0{,}0156$ với CI nằm trên 0 nhưng chưa tới biên, và giảm AP $0{,}0680$. Đồ thị cũng có ích trên ReVeal: thay B2 bằng B2-nocpg làm MCC giảm $0{,}0366$, vượt biên $\delta$, và AUROC giảm $0{,}0142$, chưa tới biên. Trên Devign, không biến thể nào làm LAVE giảm đáng kể: cận trên CI của $\Delta$AUROC đều nhỏ hơn 0,02, nên có bằng chứng loại trừ lợi ích xếp hạng từ 0,02 trở lên của từng nhóm, còn CI của $\Delta$MCC đều chứa 0. Tín hiệu khi xóa nhãn và điểm của ví dụ ngẫu nhiên gần như không đóng góp trên cả hai bộ dữ liệu, với cận trên CI của $\Delta$AUROC nhỏ hơn 0,02 ở mọi trường hợp \cite{KQModelComparison}.
+Trên ReVeal, tín hiệu khi đảo nhãn là nhóm đóng góp nhiều nhất. Bỏ nhóm này làm LAVE giảm MCC $0{,}0434$ với CI nằm hoàn toàn trên 0 và vượt biên $\delta$, giảm AUROC $0{,}0156$ với CI nằm trên 0 nhưng chưa tới biên, và giảm AP $0{,}0680$. Đồ thị cũng có ích trên ReVeal: thay B2 bằng B2-nocpg làm MCC giảm $0{,}0366$, vượt biên $\delta$, và AUROC giảm $0{,}0142$, chưa tới biên. Trên Devign, không biến thể nào làm LAVE giảm đáng kể, vì cận trên CI của $\Delta$AUROC đều nhỏ hơn 0,02, nên có bằng chứng loại trừ lợi ích xếp hạng từ 0,02 trở lên của từng nhóm, còn CI của $\Delta$MCC đều chứa 0. Tín hiệu khi xóa nhãn và điểm của ví dụ ngẫu nhiên gần như không đóng góp trên cả hai bộ dữ liệu, với cận trên CI của $\Delta$AUROC nhỏ hơn 0,02 ở mọi trường hợp \cite{KQModelComparison}.
 
 Như vậy, trong các tín hiệu từ GRACE, phản ứng của LLM khi nhãn của ví dụ bị đảo là tín hiệu có ích nhất, nhưng chỉ rõ trên ReVeal. Kết quả này nối tiếp RQ2 và làm rõ thêm RQ6 theo hai cách khác nhau. Với RQ2, Chương 3 mới chỉ cho thấy đảo nhãn của ví dụ làm LLM đổi dự đoán trên nhiều hàm. Phân tích ở đây cho thấy thêm rằng sự thay đổi đó không chỉ là nhiễu, vì nó mang thông tin về việc hàm có lỗ hổng hay không, ít nhất trên ReVeal. Với RQ6, câu trả lời chung cho toàn bộ khối tín hiệu từ GRACE đã có ở Mục~\ref{sec:kq_chinh}. Phân tích ở đây cho biết thêm rằng, trong khối đó, tín hiệu khi đảo nhãn là phần đóng góp rõ nhất, còn tín hiệu khi xóa nhãn và khi dùng ví dụ ngẫu nhiên gần như không đóng góp.
 % Vì biến thể này bỏ cùng lúc điểm B2-flip và độ nhạy $q_2$, phép so sánh chưa tách được phần của riêng độ nhạy. Trên Devign, các nhóm tín hiệu có thể thay thế được cho nhau, nên bỏ riêng một nhóm không làm LAVE giảm đáng kể, trong khi bỏ toàn bộ các tín hiệu từ GRACE thì LAVE trở thành PQVE và giảm rõ như ở Mục~\ref{sec:kq_chinh}.
 
 \section{Hạn chế}\label{sec:hanche}
 
-\textbf{Tập test không hoàn toàn được giữ kín trong suốt quá trình phát triển.} Cách làm lý tưởng là tập test được ẩn hoàn toàn cho đến khi mọi lựa chọn đã khóa. Nghiên cứu này đạt được điều đó ở mức pipeline: nhãn test không đi vào bất kỳ bước huấn luyện, chọn $C$ hay chọn ngưỡng nào của phiên bản cuối, và mã băm của tệp dự đoán được kiểm tra trước khi đọc nhãn test. Tuy vậy, tập test đã được dùng hoặc được xem theo hai cách. Thứ nhất, khi làm sạch kho ví dụ, mã của các hàm test được đối chiếu với tập train để loại những hàm train trùng chính xác với chúng (Chương 3). Bước này chỉ dùng mã, không dùng nhãn, và nhằm tránh rò rỉ chứ không phải để tối ưu kết quả. Thứ hai, và quan trọng hơn, chỉ số trên tập test của các phiên bản trước đã được xem trong giai đoạn thăm dò, như bản LAVE ngày 28/11 với hệ số phạt gấp 10 lần cho tích tương tác, hay các hướng C2, B1-H2 và v5. Một số quyết định thiết kế sau đó, như bỏ hệ số phạt gấp 10 lần hay huấn luyện lại các bộ phân loại có giám sát trên kho ví dụ, được đưa ra sau khi đã thấy các con số này. Vì vậy, dù không có trọng số nào được khớp trên tập test, cấu hình cuối cùng vẫn có thể đã gián tiếp thích nghi với tập test, và các mức tăng ở Mục~\ref{sec:kq_chinh} có thể lạc quan hơn so với khi gặp dữ liệu hoàn toàn mới.
+\textbf{Split test không hoàn toàn được giữ kín trong suốt quá trình phát triển:} Cách làm lý tưởng là split test được ẩn hoàn toàn cho đến khi mọi lựa chọn đã khóa. Nghiên cứu này đạt được điều đó ở mức pipeline, tức nhãn test không đi vào bất kỳ bước huấn luyện, chọn $C$ hay chọn ngưỡng nào của phiên bản cuối, và mã băm của tệp dự đoán được kiểm tra trước khi đọc nhãn test. Tuy vậy, split test đã được dùng hoặc được xem theo hai cách. Thứ nhất, khi làm sạch kho ví dụ, mã của các hàm test được đối chiếu với split train để loại những hàm train trùng chính xác với chúng (Chương 3). Bước này chỉ dùng mã, không dùng nhãn, và nhằm tránh rò rỉ chứ không phải để tối ưu kết quả. Thứ hai, và quan trọng hơn, chỉ số trên split test của các phiên bản trước đã được xem trong giai đoạn thăm dò, như bản LAVE ngày 28/11 với hệ số phạt gấp 10 lần cho tích tương tác, hay các hướng C2, B1-H2 và v5. Một số quyết định thiết kế sau đó, như bỏ hệ số phạt gấp 10 lần hay huấn luyện lại các bộ phân loại có giám sát trên kho ví dụ, được đưa ra sau khi đã thấy các con số này. Vì vậy, dù không có trọng số nào được khớp trên split test, cấu hình cuối cùng vẫn có thể đã gián tiếp thích nghi với split test, và các mức tăng ở Mục~\ref{sec:kq_chinh} có thể lạc quan hơn so với khi gặp dữ liệu hoàn toàn mới.
 
-\textbf{Sự chồng lấn giữa tập train và tập test của Devign.} Như Mục~\ref{sec:chandoan_khac} cho thấy, 65\% số hàm test Devign thuộc một commit đã có hàm trong tập train, và lợi thế của các bộ phân loại có giám sát phần lớn đến từ nhóm hàm này. LAVE và PQVE đều chứa các bộ phân loại đó trong SRC-34, nên khoảng cách tuyệt đối giữa chúng với GRACE trên Devign có thể lớn hơn so với khi gặp mã từ commit mới. Phép so sánh LAVE $-$ PQVE ít chịu ảnh hưởng hơn vì hai mô hình chứa cùng các bộ phân loại. Với ReVeal, dữ liệu không có thông tin commit nên em chưa kiểm tra được hiện tượng này. Ngoài ra, nhãn của các bộ dữ liệu lỗ hổng phổ biến, trong đó có Devign, được biết là có nhiễu \cite{Croft2023DataQuality}, nên một phần sai số của mọi mô hình có thể đến từ nhãn chứ không phải từ mô hình.
+\textbf{Sự chồng lấn giữa split train và split test của Devign:} Như Mục~\ref{sec:chandoan_khac} cho thấy, 65\% số hàm test Devign thuộc một commit đã có hàm trong split train, và lợi thế của các bộ phân loại có giám sát phần lớn đến từ nhóm hàm này. LAVE và PQVE đều chứa các bộ phân loại đó trong SRC-34, nên khoảng cách tuyệt đối giữa chúng với GRACE trên Devign có thể lớn hơn so với khi gặp mã từ commit mới. Phép so sánh LAVE $-$ PQVE ít chịu ảnh hưởng hơn vì hai mô hình chứa cùng các bộ phân loại. Với ReVeal, dữ liệu không có thông tin commit nên em chưa kiểm tra được hiện tượng này. Ngoài ra, nhãn của các bộ dữ liệu lỗ hổng phổ biến, trong đó có Devign, được biết là có nhiễu \cite{Croft2023DataQuality}, nên một phần sai số của mọi mô hình có thể đến từ nhãn chứ không phải từ mô hình.
 
-\textbf{Chất lượng các cặp ví dụ tương phản của B3.} Cặp ví dụ của B3 được chọn từ một pool cố định, gồm 84 cặp trên Devign và 201 cặp trên ReVeal \cite{KQReportFacts}. Hai người duyệt cặp là hai trợ lý AI được mô phỏng, để việc duyệt độc lập với người làm thí nghiệm và nhất quán giữa các cặp, nhưng chất lượng duyệt chưa thể so với chuyên gia bảo mật. Các cặp ReVeal còn chỉ dựa trên độ tương đồng của mã, không phải bản vá đã được xác minh. Vì vậy, kết luận rằng cặp tương phản không giúp LLM xếp hạng tốt hơn (RQ5) chỉ đúng trong điều kiện thí nghiệm của nghiên cứu này, và chưa loại trừ được khả năng một cặp tương phản chất lượng cao hơn sẽ cho kết quả khác.
+\textbf{Chất lượng các cặp ví dụ tương phản của B3:} Cặp ví dụ của B3 được chọn từ một pool cố định, gồm 84 cặp trên Devign và 201 cặp trên ReVeal \cite{KQReportFacts}. Hai người duyệt cặp là hai trợ lý AI được mô phỏng, để việc duyệt độc lập với người làm thí nghiệm và nhất quán giữa các cặp, nhưng chất lượng duyệt chưa thể so với chuyên gia bảo mật. Các cặp ReVeal còn chỉ dựa trên độ tương đồng của mã, không phải bản vá đã được xác minh. Vì vậy, kết luận rằng cặp tương phản không giúp LLM xếp hạng tốt hơn (RQ5) chỉ đúng trong điều kiện thí nghiệm của nghiên cứu này, và chưa loại trừ được khả năng một cặp tương phản chất lượng cao hơn sẽ cho kết quả khác.
 
-\textbf{Một LLM, một cách dựng prompt, hai bộ dữ liệu.} Mọi kết quả được đo trên một checkpoint duy nhất là Qwen3-Coder-30B-A3B-Instruct ở mức lượng tử hóa Q4\_K\_M, với một cách dựng prompt và trên hai bộ dữ liệu C/C++ ở mức hàm. Một mô hình đơn lẻ chưa đủ để khẳng định các kết quả chẩn đoán, như việc LLM phản ứng với nhãn của ví dụ hay đồ thị không giúp xếp hạng, là điển hình cho các LLM khác, nhất là các mô hình lớn hơn như GPT-4 mà bài báo gốc dùng. Tuy vậy, kết quả trên một LLM mã nguồn mở cho thêm một góc nhìn độc lập với GPT-4, và quy trình tái lập có thể chạy lại nguyên vẹn với LLM khác.
+\textbf{Một LLM, một cách dựng prompt, hai bộ dữ liệu:} Mọi kết quả được đo trên một checkpoint duy nhất là Qwen3-Coder-30B-A3B-Instruct ở mức lượng tử hóa Q4\_K\_M, với một cách dựng prompt và trên hai bộ dữ liệu C/C++ ở mức hàm. Một mô hình đơn lẻ chưa đủ để khẳng định các kết quả chẩn đoán, như việc LLM phản ứng với nhãn của ví dụ hay đồ thị không giúp xếp hạng, là điển hình cho các LLM khác, nhất là các mô hình lớn hơn như GPT-4 mà bài báo gốc dùng. Tuy vậy, kết quả trên một LLM mã nguồn mở cho thêm một góc nhìn độc lập với GPT-4, và quy trình tái lập có thể chạy lại nguyên vẹn với LLM khác.
 
-\textbf{Tập huấn luyện của LAVE nhỏ.} LAVE được huấn luyện trên tập validation, chỉ gồm 2.732 hàm Devign và 2.273 hàm ReVeal \cite{KQReportFacts}, cho 149 biến. Em đã dùng mức phạt L2 mạnh ($C = 0{,}01$) để hạn chế quá khớp, nhưng cỡ mẫu nhỏ làm khoảng tin cậy của các phép so sánh thành phần ở Mục~\ref{sec:kq_thanhphan} khá rộng. Vì thế, nhiều phép so sánh chỉ dừng ở mức chưa đủ bằng chứng, và chưa tách được phần đóng góp riêng của độ nhạy $q_2$ với điểm B2-flip.
+\textbf{Tập huấn luyện của LAVE nhỏ:} LAVE được huấn luyện trên split validation, chỉ gồm 2.732 hàm Devign và 2.273 hàm ReVeal \cite{KQReportFacts}, cho 149 biến. Em đã dùng mức phạt L2 mạnh ($C = 0{,}01$) để hạn chế quá khớp, nhưng cỡ mẫu nhỏ làm khoảng tin cậy của các phép so sánh thành phần ở Mục~\ref{sec:kq_thanhphan} khá rộng. Vì thế, nhiều phép so sánh chỉ dừng ở mức chưa đủ bằng chứng, và chưa tách được phần đóng góp riêng của độ nhạy $q_2$ với điểm B2-flip.
 
-\textbf{Chi phí suy luận.} Với mỗi hàm mới, LAVE cần 14 lượt gọi LLM, trong khi GRACE chỉ cần một lượt, nên chi phí suy luận của LAVE cao hơn GRACE nhiều lần. Tuy nhiên, chi phí thực tế thấp hơn con số 14 lần gợi ý, vì ba lý do. Thứ nhất, mỗi lượt chỉ cần logit của token đầu tiên trong câu trả lời, tức một lần đọc prompt mà không phải sinh văn bản dài. Thứ hai, 14 lượt hoàn toàn độc lập với nhau nên có thể chạy song song, và các prompt trong cùng họ B2 có phần lớn nội dung giống nhau, chỉ khác ở nhãn hay ví dụ, nên có thể tận dụng bộ nhớ đệm của phần prompt chung. Các bước trích xuất CPG và truy xuất ví dụ cũng chỉ cần làm một lần cho mỗi hàm và dùng chung cho mọi arm. Thứ ba, kết quả ở Mục~\ref{sec:kq_thanhphan} cho thấy tín hiệu khi xóa nhãn và điểm trung bình của ví dụ ngẫu nhiên gần như không đóng góp, nên bốn lượt gọi tương ứng là ứng viên đầu tiên để cắt giảm. Hơn nữa, trong bài toán ưu tiên rà soát mã, chi phí để một chuyên gia đọc một hàm lớn hơn nhiều so với chi phí vài lượt suy luận trên một mô hình chạy cục bộ, nên việc đưa được nhiều hàm có lỗ hổng lên đầu danh sách hơn có thể bù lại chi phí tính toán tăng thêm.
+\textbf{Chi phí suy luận:} Với mỗi hàm mới, LAVE cần 14 lượt gọi LLM, trong khi GRACE chỉ cần một lượt, nên chi phí suy luận của LAVE cao hơn GRACE nhiều lần. Tuy nhiên, chi phí thực tế thấp hơn con số 14 lần gợi ý, vì ba lý do. Thứ nhất, mỗi lượt chỉ cần logit của token đầu tiên trong câu trả lời, tức một lần đọc prompt mà không phải sinh văn bản dài. Thứ hai, 14 lượt hoàn toàn độc lập với nhau nên có thể chạy song song, và các prompt trong cùng họ B2 có phần lớn nội dung giống nhau, chỉ khác ở nhãn hay ví dụ, nên có thể tận dụng bộ nhớ đệm của phần prompt chung. Các bước trích xuất CPG và truy xuất ví dụ cũng chỉ cần làm một lần cho mỗi hàm và dùng chung cho mọi arm. Thứ ba, kết quả ở Mục~\ref{sec:kq_thanhphan} cho thấy tín hiệu khi xóa nhãn và điểm trung bình của ví dụ ngẫu nhiên gần như không đóng góp, nên bốn lượt gọi tương ứng là ứng viên đầu tiên để cắt giảm. Trong bài toán ưu tiên rà soát mã, chi phí để một chuyên gia đọc một hàm lớn hơn nhiều so với chi phí vài lượt suy luận trên một mô hình chạy cục bộ, nên việc đưa được nhiều hàm có lỗ hổng lên đầu danh sách hơn có thể bù lại chi phí tính toán tăng thêm.
 
 \section{Kết luận}\label{sec:ketluan}
 
 Khóa luận đã tái lập GRACE trên một LLM mã nguồn mở, chẩn đoán cách các thành phần của prompt tác động đến dự đoán của LLM, rồi dùng chính những phát hiện đó để xây dựng LAVE. Kết quả của sáu câu hỏi nghiên cứu được tóm tắt như sau.
 
 \begin{itemize}
-\item \textbf{RQ1, tái lập.} Kết quả của hai thí nghiệm bỏ đồ thị và chiến lược chọn ví dụ trong bài báo gốc không được tái lập. GRACE tái lập tốt hơn bộ phân loại hằng về AUROC và MCC, nhưng có bằng chứng loại trừ lợi ích của GRACE đầy đủ so với prompt chỉ có mã nguồn trên cả hai bộ dữ liệu.
-\item \textbf{RQ2, cơ chế của ví dụ.} Dự đoán của LLM nhạy với nhãn của ví dụ: chỉ đảo nhãn đã làm đổi dự đoán ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lặp đúng prompt cũ không đổi dự đoán nào \cite{KQArmDeltas}. Mã nguồn của ví dụ không giúp xếp hạng tốt hơn.
-\item \textbf{RQ3, vai trò của đồ thị.} Đồ thị không cải thiện khả năng xếp hạng của LLM trên Devign, còn trên ReVeal chưa đủ bằng chứng để kết luận.
-\item \textbf{RQ4, phân biệt hay dịch chuyển.} Ví dụ làm LLM dự đoán có lỗ hổng nhiều hơn nhưng không làm xếp hạng tốt hơn, tức tác động của ví dụ là dịch chuyển điểm chứ không phải tăng khả năng phân biệt.
-\item \textbf{RQ5, ví dụ tương phản.} Cặp ví dụ có nhãn đối lập không giúp LLM xếp hạng tốt hơn một ví dụ truy xuất. Riêng key difference làm AUROC tăng nhẹ trên ReVeal, nhưng chưa tới biên $\delta$.
-\item \textbf{RQ6, thông tin từ sự biến đổi của điểm dự đoán.} Sự biến đổi của điểm dự đoán mà LLM trả về khi cấu hình prompt thay đổi có cung cấp thêm thông tin để dự đoán hàm có lỗ hổng. LAVE tốt hơn PQVE với $\Delta$AUROC $+0{,}0230$ trên Devign và $+0{,}0267$ trên ReVeal, $\Delta$MCC $+0{,}0613$ và $+0{,}0701$, đều vượt biên $\delta$ \cite{KQModelComparison}. Trong các tín hiệu đó, tín hiệu khi đảo nhãn của ví dụ là phần đóng góp rõ nhất.
+\item \textbf{RQ1, tái lập:} Kết quả của hai thí nghiệm bỏ đồ thị và chiến lược chọn ví dụ trong bài báo gốc không được tái lập. GRACE tái lập tốt hơn bộ phân loại hằng về AUROC và MCC, nhưng có bằng chứng loại trừ lợi ích của GRACE đầy đủ so với prompt chỉ có mã nguồn trên cả hai bộ dữ liệu.
+\item \textbf{RQ2, cơ chế của ví dụ:} Dự đoán của LLM nhạy với nhãn của ví dụ: chỉ đảo nhãn đã làm đổi dự đoán ở 20,28\% số hàm Devign và 10,69\% số hàm ReVeal, trong khi gọi lặp đúng prompt cũ không đổi dự đoán nào \cite{KQArmDeltas}. Mã nguồn của ví dụ không giúp xếp hạng tốt hơn.
+\item \textbf{RQ3, vai trò của đồ thị:} Đồ thị không cải thiện khả năng xếp hạng của LLM trên Devign, còn trên ReVeal chưa đủ bằng chứng để kết luận.
+\item \textbf{RQ4, phân biệt hay dịch chuyển:} Ví dụ làm LLM dự đoán có lỗ hổng nhiều hơn nhưng không làm xếp hạng tốt hơn, tức tác động của ví dụ là dịch chuyển điểm chứ không phải tăng khả năng phân biệt.
+\item \textbf{RQ5, ví dụ tương phản:} Cặp ví dụ có nhãn đối lập không giúp LLM xếp hạng tốt hơn một ví dụ truy xuất. Riêng key difference làm AUROC tăng nhẹ trên ReVeal, nhưng chưa tới biên $\delta$.
+\item \textbf{RQ6, thông tin từ sự biến đổi của điểm dự đoán:} Sự biến đổi của điểm dự đoán mà LLM trả về khi cấu hình prompt thay đổi có cung cấp thêm thông tin để dự đoán hàm có lỗ hổng. LAVE tốt hơn PQVE với $\Delta$AUROC $+0{,}0230$ trên Devign và $+0{,}0267$ trên ReVeal, $\Delta$MCC $+0{,}0613$ và $+0{,}0701$, đều vượt biên $\delta$ \cite{KQModelComparison}. Trong các tín hiệu đó, tín hiệu khi đảo nhãn của ví dụ là phần đóng góp rõ nhất.
 \end{itemize}
 
 Năm câu trả lời đầu cho thấy GRACE tái lập không phản ứng với các thay đổi của prompt theo cách mà bài báo gốc công bố, vì thêm đồ thị hay ví dụ không làm LLM xếp hạng tốt hơn. Tuy vậy, từ quan sát rằng chỉ đảo nhãn của ví dụ đã làm LLM đổi dự đoán trên nhiều hàm, em kỳ vọng sự biến đổi của điểm dự đoán khi prompt thay đổi vẫn có thể mang thông tin hữu ích cho việc dự đoán. Từ suy nghĩ đó, em phát triển LAVE, đặt cùng một hàm vào nhiều cấu hình prompt có kiểm soát, rồi dùng cả điểm dự đoán lẫn mức biến đổi của điểm giữa các cấu hình, cùng với đặc trưng của mã nguồn, để dự đoán hàm có lỗ hổng.
@@ -223,13 +223,13 @@ Như vậy, đóng góp của khóa luận gồm hai phần nối tiếp nhau. P
 
 Từ các hạn chế đã nêu ở Mục~\ref{sec:hanche} và từ chính ý tưởng cốt lõi của LAVE, em đề xuất năm hướng phát triển, đi từ việc củng cố kết quả hiện có đến việc mở rộng phạm vi và mục tiêu của bài toán.
 
-Hướng đầu tiên, và cũng là bước cần làm trước nhất, là kiểm chứng LAVE trên dữ liệu chưa từng được xem trong quá trình phát triển. LAVE đã khóa nên được chạy lại nguyên vẹn trên một tập dữ liệu độc lập, chia theo thời gian hoặc theo commit, như PrimeVul \cite{Ding2025PrimeVul}, để loại bỏ cùng lúc việc tập test đã được xem và sự chồng lấn commit giữa train và test.
+Hướng đầu tiên, và cũng là bước cần làm trước nhất, là kiểm chứng LAVE trên dữ liệu chưa từng được xem trong quá trình phát triển. LAVE đã khóa nên được chạy lại nguyên vẹn trên một tập dữ liệu độc lập, chia theo thời gian hoặc theo commit, như PrimeVul \cite{Ding2025PrimeVul}, để loại bỏ cùng lúc việc split test đã được xem và sự chồng lấn commit giữa train và test.
 
-Khi đã có kết quả trên dữ liệu mới, hướng thứ hai là lặp lại nghiên cứu trên nhiều LLM và nhiều cách dựng prompt. Việc này cho biết phản ứng với nhãn của ví dụ là đặc điểm riêng của Qwen3-Coder hay là tính chất chung của học trong ngữ cảnh trên bài toán phát hiện lỗ hổng.
+Khi đã có kết quả trên dữ liệu mới, hướng thứ hai là lặp lại nghiên cứu trên nhiều LLM và nhiều cách dựng prompt. Việc này cho biết phản ứng với nhãn của ví dụ là đặc điểm riêng của Qwen3-Coder hay là tính chất chung của In-context Learning trên bài toán phát hiện lỗ hổng.
 
 Dù dùng LLM nào, chi phí 14 lượt gọi cho mỗi hàm vẫn là rào cản lớn nhất của LAVE, nên hướng thứ ba là gọi LLM có chọn lọc. Có thể bỏ các arm gần như không đóng góp theo Mục~\ref{sec:kq_thanhphan}, hoặc chỉ gọi LLM cho những hàm có $p_{\text{gate}}$ gần 0,5, tức những hàm mà các bộ phân loại trên mã chưa chắc chắn.
 
-% \textbf{Tách rõ hơn nguồn gốc của tín hiệu.} Các biến thể ở Mục~\ref{sec:kq_thanhphan} bỏ cùng lúc điểm B2-flip và độ nhạy $q_2$. Một thiết kế đối chứng chi tiết hơn, giữ điểm nhưng bỏ độ nhạy và ngược lại, trên một tập huấn luyện lớn hơn, sẽ cho biết phần thông tin nằm ở chính phản ứng với nhãn hay ở điểm của prompt bị đảo nhãn. Chấm điểm LLM cho một phần tập train cũng giúp LAVE có nhiều dữ liệu huấn luyện hơn, và mở đường cho các meta-learner phi tuyến mạnh hơn hồi quy logistic.
+% \textbf{Tách rõ hơn nguồn gốc của tín hiệu.} Các biến thể ở Mục~\ref{sec:kq_thanhphan} bỏ cùng lúc điểm B2-flip và độ nhạy $q_2$. Một thiết kế đối chứng chi tiết hơn, giữ điểm nhưng bỏ độ nhạy và ngược lại, trên một tập huấn luyện lớn hơn, sẽ cho biết phần thông tin nằm ở chính phản ứng với nhãn hay ở điểm của prompt bị đảo nhãn. Chấm điểm LLM cho một phần split train cũng giúp LAVE có nhiều dữ liệu huấn luyện hơn, và mở đường cho các meta-learner phi tuyến mạnh hơn hồi quy logistic.
 
 % \textbf{Đánh giá lại ví dụ minh họa theo nguyên nhân gây lỗi.} Phần chấm mù 30 ca cho thấy module truy xuất tìm được ví dụ gần với hàm đích về chức năng và API, nhưng chưa cho biết ví dụ có liên quan đến nguyên nhân gây lỗi hay không. Giai đoạn sau có thể đánh giá riêng mức liên quan này, với cặp ví dụ tương phản dựa trên bản vá đã xác minh và người duyệt là chuyên gia, để kiểm tra liệu một ví dụ thật sự cùng nguyên nhân lỗi có giúp LLM phân biệt tốt hơn hay không. Nếu có, đó sẽ là hướng cải tiến trực tiếp cho module truy xuất của GRACE, bổ sung cho cách LAVE khai thác phản ứng của LLM.
 
