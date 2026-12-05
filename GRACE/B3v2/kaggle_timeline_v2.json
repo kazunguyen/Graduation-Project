@@ -1,0 +1,289 @@
+{
+  "schema": "grace_b3v2_kaggle_timeline_v1",
+  "recorded_at_utc": "2026-12-05T09:22:30+00:00",
+  "companion_to": {
+    "lock_receipt_file": "GRACE/B3v2/lock_receipt_v2.json",
+    "lock_receipt_commit": "4c31a1ce5348ec8a431357d4a4251ae08ef02ccd",
+    "lock_receipt_commit_time": "2026-12-04 11:58:16 +0700",
+    "lock_receipt_recorded_at_utc": "2026-12-04T04:57:48+00:00",
+    "test_results_commit": "b9b775348949fc7d40d976de38978131e8064522",
+    "test_results_commit_time": "2026-12-04 16:42:38 +0700",
+    "pinned_tag": "final-v3",
+    "pinned_tag_commit": "ce24df06c7f9560a64d046d6ffecb4c1a7e28674",
+    "pinned_tag_commit_time": "2026-12-04 23:40:08 +0700",
+    "note": "lock_receipt_v2.json and tag final-v3 remain untouched. This file records Kaggle API metadata (last_run_time, dataset versions) and local stage/watch/fetch logs, committed after final-v3."
+  },
+  "api_limitations_and_notes": {
+    "kernels_list_current_version_number": "Kaggle API kernels_list returned current_version_number=0 for all kernels; notebook push versions below come from local stage_logs where available (4 of 8 test jobs) alongside dataset current_version_number and last_run_time from Kaggle API.",
+    "reveal_b3_dataset_v1_vs_v2": "Downloaded both version 1 and version 2 of quangdung1111/grace-b3v2-b3-test-reveal-inputs from Kaggle and verified byte-for-byte SHA-256 identity across all 9 files in the archive (including thresholds.json SHA 8473b969e206853f2fe05a8c9268410ae43cee97e9d01263474033cbbe8e3ad9 with tau=0.99 and bundle_manifest.json SHA 05ed0c566ba06d49fa15306983bba1619e0b67badd652d14974d527689019a0c).",
+    "tomandjerry223_0947_batch": "Confirmed tomandjerry223 only contained Devign B3-swap and B3-flip (pushed at 02:47:24-02:47:26 UTC / 09:47:24-09:47:26 +07:00 after devign|B3|42=0.03 locked around 08:15 +07:00). ReVeal B3-swap and B3-flip were pushed separately on huuhieu3333 at 04:31:11-04:31:12 UTC / 11:31:11-11:31:12 +07:00 after reveal|B3|42=0.99 locked around 11:23 +07:00.",
+    "afternoon_fallbacks": "Three afternoon fallback runs (duchuynguyen1802 swap/devign 05:57:39 UTC, quangdung1111 flip/devign 07:54:34 UTC, duchuynguyen1802 swap/reveal 08:27:14 UTC) were staged by schedule_tests.py while monitoring completion, but the primary jobs on tomandjerry223 and huuhieu3333 completed and supplied the committed results in GRACE/B3v2/evidence/results/ (8/8 run_manifest.json hashes match lock_receipt_v2.json)."
+  },
+  "threshold_lock_timeline": {
+    "thresholds_v2_sha256": "645e10e6107cc48f8a8e729b8b063082cd3229a6e4d97dec3ab21958821866b3",
+    "milestones_plus07": [
+      {
+        "time": "2026-12-04T07:44+07:00",
+        "event": "B3-nodiff validation (devign & reveal) COMPLETE in watch_validation2.log"
+      },
+      {
+        "time": "2026-12-04T08:05+07:00",
+        "event": "B3/devign validation COMPLETE in watch_validation2.log"
+      },
+      {
+        "time": "~2026-12-04T08:15+07:00",
+        "event": "First three thresholds locked in thresholds_v2.json: devign|B3-nodiff|42=0.01, devign|B3|42=0.03, reveal|B3-nodiff|42=0.72"
+      },
+      {
+        "time": "2026-12-04T11:22+07:00",
+        "event": "B3/reveal validation COMPLETE (ALL COMPLETE in watch_validation2.log)"
+      },
+      {
+        "time": "~2026-12-04T11:23+07:00",
+        "event": "Fourth threshold locked in thresholds_v2.json: reveal|B3|42=0.99"
+      },
+      {
+        "time": "2026-12-04T11:29:34.688325+07:00",
+        "event": "Final local write mtime of thresholds_v2.json (identical SHA-256 645e10e6107cc48f8a8e729b8b063082cd3229a6e4d97dec3ab21958821866b3)"
+      }
+    ]
+  },
+  "validation_jobs": {
+    "devign|B3|42": {
+      "kernel_ref": "quangdung1111/grace-b3v2-b3-validation-devign",
+      "last_run_time_utc": "2026-12-03 18:31:54.717000",
+      "last_run_time_plus07": "2026-12-04T01:31:54.717000+07:00",
+      "dataset_ref": "quangdung1111/grace-b3v2-b3-validation-devign-inputs",
+      "dataset_version": 3,
+      "dataset_last_updated_utc": "2026-12-03 18:31:42.263000",
+      "stage_log_history": [
+        "stage_B3_validation_devign.log: Kernel version 1 successfully pushed",
+        "stage2_B3_validation_devign.log: Kernel push error (Maximum batch GPU session count of 2 reached)",
+        "stage3_B3_validation_devign.log: Kernel version 1 successfully pushed"
+      ],
+      "completed_observed_plus07": "2026-12-04T08:05+07:00",
+      "bundle_manifest_sha256": "e868aa402109ff399203ba0a6500d98fe6290baf6e3757f5fb29da3e94f5af35",
+      "records_sha256": "ca41fd2c810a385bc0d69d974a037655384fc2f01bb6be702e821ca43a742923"
+    },
+    "reveal|B3|42": {
+      "kernel_ref": "quangdung1111/grace-b3v2-b3-validation-reveal",
+      "last_run_time_utc": "2026-12-03 23:39:56.163000",
+      "last_run_time_plus07": "2026-12-04T06:39:56.163000+07:00",
+      "dataset_ref": "quangdung1111/grace-b3v2-b3-validation-reveal-inputs",
+      "dataset_version": 2,
+      "dataset_last_updated_utc": "2026-12-03 18:28:27",
+      "stage_log_history": [
+        "stage_B3_validation_reveal.log: Kernel version 1 successfully pushed (errored in watch_validation.log)",
+        "stage2_B3_validation_reveal.log: Kernel version 2 successfully pushed"
+      ],
+      "completed_observed_plus07": "2026-12-04T11:22+07:00",
+      "bundle_manifest_sha256": "32db021799187813ef033c1458f3b80e7ca769fceb9629d3cda590d4a505acd9",
+      "records_sha256": "186bfa5c64c85f714a80a544542a07de4376cfcdbce9b0060883448b601ec294"
+    },
+    "devign|B3-nodiff|42": {
+      "kernel_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-validation-devign",
+      "last_run_time_utc": "2026-12-03 18:31:56.950000",
+      "last_run_time_plus07": "2026-12-04T01:31:56.950000+07:00",
+      "dataset_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-validation-devign-inputs",
+      "dataset_version": 3,
+      "dataset_last_updated_utc": "2026-12-03 18:31:42.893000",
+      "stage_log_history": [
+        "stage_B3-nodiff_validation_devign.log: Kernel version 1 successfully pushed",
+        "stage2_B3-nodiff_validation_devign.log: Kernel push error (Maximum batch GPU session count of 2 reached)",
+        "stage3_B3-nodiff_validation_devign.log: Kernel version 1 successfully pushed"
+      ],
+      "completed_observed_plus07": "2026-12-04T07:44+07:00",
+      "bundle_manifest_sha256": "f361cbca177f996f448c00f6b492f83e3e80bda9a5bd4cf9a746539669b45ac3",
+      "records_sha256": "10a8a802245dae33ae778de5770fab29ea6b11ce1af5c5f5ece4c7a2f7da61fd"
+    },
+    "reveal|B3-nodiff|42": {
+      "kernel_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-validation-reveal",
+      "last_run_time_utc": "2026-12-03 20:13:44.197000",
+      "last_run_time_plus07": "2026-12-04T03:13:44.197000+07:00",
+      "dataset_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-validation-reveal-inputs",
+      "dataset_version": 2,
+      "dataset_last_updated_utc": "2026-12-03 18:28:26.577000",
+      "stage_log_history": [
+        "stage_B3-nodiff_validation_reveal.log: Kernel version 1 successfully pushed (errored in watch_validation.log)",
+        "stage2_B3-nodiff_validation_reveal.log: Kernel version 2 successfully pushed"
+      ],
+      "completed_observed_plus07": "2026-12-04T07:44+07:00",
+      "bundle_manifest_sha256": "3b32399681883c9442c9981ba41b1c40f54b611ef46f2a64c924a872d14777c3",
+      "records_sha256": "cfc5575c884910ce21f9d037fdf72cf017b69a2d361e27d2cab27f7aade40e93"
+    }
+  },
+  "test_jobs": {
+    "devign|B3-nodiff|42": {
+      "threshold_key": "devign|B3-nodiff|42",
+      "threshold_tau": 0.01,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-test-devign",
+      "last_run_time_utc": "2026-12-04 01:18:06.283000",
+      "last_run_time_plus07": "2026-12-04T08:18:06.283000+07:00",
+      "dataset_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-test-devign-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 01:17:48.867000",
+      "kernel_stage_log_version": 1,
+      "stage_log_file": "stage_logs/stage_B3-nodiff_test_devign.log",
+      "completed_observed_plus07": "2026-12-04T14:29+07:00",
+      "bundle_manifest_sha256": "811a7d3ee890c982313eab619522c59343cc16d5111033b941d99bc8e42ec4dc",
+      "thresholds_json_sha256": "632a0746f287c486c5e6f9833de20d7c6e23f426d7e255024cdccfed1ffdcecd",
+      "fallback_kernels": []
+    },
+    "reveal|B3-nodiff|42": {
+      "threshold_key": "reveal|B3-nodiff|42",
+      "threshold_tau": 0.72,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-test-reveal",
+      "last_run_time_utc": "2026-12-04 01:18:00.057000",
+      "last_run_time_plus07": "2026-12-04T08:18:00.057000+07:00",
+      "dataset_ref": "duchuynguyen1802/grace-b3v2-b3-nodiff-test-reveal-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 01:17:41.607000",
+      "kernel_stage_log_version": 1,
+      "stage_log_file": "stage_logs/stage_B3-nodiff_test_reveal.log",
+      "completed_observed_plus07": "2026-12-04T12:46+07:00",
+      "bundle_manifest_sha256": "294b5e8f7be578daa89b979abac7960777bb310610dbc95e0faf4e089121edb8",
+      "thresholds_json_sha256": "41554e6cb6ffcf30211816178c08c838a033cb74dc32640e1db5356ee7037cf4",
+      "fallback_kernels": []
+    },
+    "devign|B3|42": {
+      "threshold_key": "devign|B3|42",
+      "threshold_tau": 0.03,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "quangdung1111/grace-b3v2-b3-test-devign",
+      "last_run_time_utc": "2026-12-04 01:18:11.470000",
+      "last_run_time_plus07": "2026-12-04T08:18:11.470000+07:00",
+      "dataset_ref": "quangdung1111/grace-b3v2-b3-test-devign-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 01:17:52.373000",
+      "kernel_stage_log_version": 1,
+      "stage_log_file": "stage_logs/stage_B3_test_devign.log",
+      "completed_observed_plus07": "2026-12-04T14:59+07:00",
+      "bundle_manifest_sha256": "a3c03afa426a6f88c502b62fa04e2cf03f3d15fe5295309a1f450a7b0af45f8f",
+      "thresholds_json_sha256": "c3d1432909644501bad6e5a684540e81b650b4ef6a6d55466af738feb992d70e",
+      "fallback_kernels": []
+    },
+    "reveal|B3|42": {
+      "threshold_key": "reveal|B3|42",
+      "threshold_tau": 0.99,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "quangdung1111/grace-b3v2-b3-test-reveal",
+      "last_run_time_utc": "2026-12-04 04:25:07.770000",
+      "last_run_time_plus07": "2026-12-04T11:25:07.770000+07:00",
+      "dataset_ref": "quangdung1111/grace-b3v2-b3-test-reveal-inputs",
+      "dataset_version": 2,
+      "dataset_last_updated_utc": "2026-12-04 04:30:57.037000",
+      "kernel_stage_log_version": 1,
+      "stage_log_file": "stage_logs/stage_B3_test_reveal.log",
+      "completed_observed_plus07": "2026-12-04T16:11+07:00",
+      "fetched_at_plus07": "2026-12-04T16:07+07:00",
+      "bundle_manifest_sha256": "05ed0c566ba06d49fa15306983bba1619e0b67badd652d14974d527689019a0c",
+      "thresholds_json_sha256": "8473b969e206853f2fe05a8c9268410ae43cee97e9d01263474033cbbe8e3ad9",
+      "fallback_kernels": [],
+      "note": "Kernel pushed at 11:25:07 +07:00 (after reveal|B3|42=0.99 locked ~11:23 +07:00); input dataset was re-uploaded as v2 at 11:30:57 +07:00 with byte-for-byte identical contents (all 9 files identical SHA-256) after thresholds_v2.json mtime 11:29:34 +07:00."
+    },
+    "devign|B3-swap|42": {
+      "threshold_key": "devign|B3|42 (inherited)",
+      "threshold_tau": 0.03,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "tomandjerry223/grace-b3v2-b3-swap-test-devign",
+      "last_run_time_utc": "2026-12-04 02:47:24.673000",
+      "last_run_time_plus07": "2026-12-04T09:47:24.673000+07:00",
+      "dataset_ref": "tomandjerry223/grace-b3v2-b3-swap-test-devign-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 02:47:07.497000",
+      "kernel_stage_log_version": null,
+      "stage_log_file": null,
+      "completed_observed_plus07": "2026-12-04T16:20+07:00",
+      "fetched_at_plus07": "2026-12-04T16:21+07:00",
+      "bundle_manifest_sha256": "57f78fdce792fd60715cd47d15bef72fdedb6c0cef56774d40783c97eeb1bd5a",
+      "thresholds_json_sha256": "a6fdc289b4b6a98f942c53f62f0d2dba0c0a13147be95582a976e150f8026737",
+      "fallback_kernels": [
+        {
+          "kernel_ref": "duchuynguyen1802/grace-b3v2-b3-swap-test-devign",
+          "last_run_time_utc": "2026-12-04 05:57:39.290000",
+          "last_run_time_plus07": "2026-12-04T12:57:39.290000+07:00",
+          "dataset_version": 1,
+          "dataset_last_updated_utc": "2026-12-04 05:48:48.370000",
+          "used_for_evidence": false
+        }
+      ],
+      "note": "Initial manual attempt logged FileNotFoundError at 09:46:12 +07:00 (stage_B3-swap_test_devign_tomandjerry.log), then launched at 09:47 +07:00 (monitored from 09:54 in watch_test2.log) using only Devign; fetched from tomandjerry per wait_fetch.log."
+    },
+    "devign|B3-flip|42": {
+      "threshold_key": "devign|B3|42 (inherited)",
+      "threshold_tau": 0.03,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "tomandjerry223/grace-b3v2-b3-flip-test-devign",
+      "last_run_time_utc": "2026-12-04 02:47:26.987000",
+      "last_run_time_plus07": "2026-12-04T09:47:26.987000+07:00",
+      "dataset_ref": "tomandjerry223/grace-b3v2-b3-flip-test-devign-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 02:47:08.620000",
+      "kernel_stage_log_version": null,
+      "stage_log_file": null,
+      "completed_observed_plus07": "2026-12-04T16:27+07:00",
+      "bundle_manifest_sha256": "cd17f0a528a888a2c3e3e24c6f05633ad0c98954ba6401e69cc51d9f7fb94508",
+      "thresholds_json_sha256": "8773548a399778ebb6519e39f2c082a15aadaee97c0811075d1dc1be3ff65828",
+      "fallback_kernels": [
+        {
+          "kernel_ref": "quangdung1111/grace-b3v2-b3-flip-test-devign",
+          "last_run_time_utc": "2026-12-04 07:54:34.757000",
+          "last_run_time_plus07": "2026-12-04T14:54:34.757000+07:00",
+          "dataset_version": 1,
+          "dataset_last_updated_utc": "2026-12-04 07:54:18.697000",
+          "used_for_evidence": false
+        }
+      ],
+      "note": "Initial manual attempt logged FileNotFoundError at 09:46:12 +07:00 (stage_B3-flip_test_devign_tomandjerry.log), then launched at 09:47 +07:00 (monitored from 09:54 in watch_test2.log) using only Devign; tomandjerry223 completed at 16:30 while quangdung1111 fallback was still RUNNING in wait_all.log at 16:27."
+    },
+    "reveal|B3-swap|42": {
+      "threshold_key": "reveal|B3|42 (inherited)",
+      "threshold_tau": 0.99,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "huuhieu3333/grace-b3v2-b3-swap-test-reveal",
+      "last_run_time_utc": "2026-12-04 04:31:11.077000",
+      "last_run_time_plus07": "2026-12-04T11:31:11.077000+07:00",
+      "dataset_ref": "huuhieu3333/grace-b3v2-b3-swap-test-reveal-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 04:30:54.247000",
+      "kernel_stage_log_version": null,
+      "stage_log_file": null,
+      "completed_observed_plus07": "2026-12-04T16:27+07:00",
+      "fetched_at_plus07": "2026-12-04T16:22+07:00",
+      "bundle_manifest_sha256": "abb52aaf57719b5ee1fc0e491d9d2ff1b4f1e1b51497531f4c98af9238be934d",
+      "thresholds_json_sha256": "bb753d279939b21db7f31cf3a043fc81b5486c2a99d6277c12cbef8794d930ab",
+      "fallback_kernels": [
+        {
+          "kernel_ref": "duchuynguyen1802/grace-b3v2-b3-swap-test-reveal",
+          "last_run_time_utc": "2026-12-04 08:27:14.407000",
+          "last_run_time_plus07": "2026-12-04T15:27:14.407000+07:00",
+          "dataset_version": 1,
+          "dataset_last_updated_utc": "2026-12-04 07:32:41.883000",
+          "used_for_evidence": false
+        }
+      ],
+      "note": "Launched on huuhieu3333 at 11:31:11 +07:00 after reveal|B3|42=0.99 locked around 11:23 +07:00; fetched from huuhieu per wait_fetch.log."
+    },
+    "reveal|B3-flip|42": {
+      "threshold_key": "reveal|B3|42 (inherited)",
+      "threshold_tau": 0.99,
+      "threshold_locked_before_push": true,
+      "primary_kernel_ref": "huuhieu3333/grace-b3v2-b3-flip-test-reveal",
+      "last_run_time_utc": "2026-12-04 04:31:12.153000",
+      "last_run_time_plus07": "2026-12-04T11:31:12.153000+07:00",
+      "dataset_ref": "huuhieu3333/grace-b3v2-b3-flip-test-reveal-inputs",
+      "dataset_version": 1,
+      "dataset_last_updated_utc": "2026-12-04 04:30:54.527000",
+      "kernel_stage_log_version": null,
+      "stage_log_file": null,
+      "completed_observed_plus07": "2026-12-04T16:07+07:00",
+      "fetched_at_plus07": "2026-12-04T16:09+07:00",
+      "bundle_manifest_sha256": "6a2e2f933e4760cf5bbe5f45b2f6e85c01dc7e409561e588d495fc2dc642527c",
+      "thresholds_json_sha256": "be578a305a23828affec45584c21ab193c86fc78fa688d5126d3a157b2cd774b",
+      "fallback_kernels": [],
+      "note": "Launched on huuhieu3333 at 11:31:12 +07:00 after reveal|B3|42=0.99 locked around 11:23 +07:00; fetched from huuhieu per wait_fetch.log."
+    }
+  }
+}
